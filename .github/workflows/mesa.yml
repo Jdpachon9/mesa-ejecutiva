@@ -1,0 +1,93 @@
+name: Mesa ejecutiva
+
+on:
+  schedule:
+    - cron: "17 11 * * *"   # todos los días a las 6:17 a. m. de Colombia (11:17 en hora UTC)
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Hacer otra sesión aunque ya haya acta de hoy"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mesa-ejecutiva
+  cancel-in-progress: false
+
+jobs:
+  sesion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write   # guardar el acta y la memoria en el repositorio
+      issues: write     # abrir el issue de decisiones y cerrar los ya resueltos
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar el repositorio real del producto que asesora la mesa
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PRODUCTO_REPOSITORIO || 'Jdpachon9/pricex-2' }}
+          path: asesorado
+          fetch-depth: 30
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Pruebas del código
+        run: python -m unittest discover -s pruebas
+
+      - name: Sesión de la mesa
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HOJA_DE_USO_URL: ${{ secrets.HOJA_DE_USO_URL }}
+          HOJA_DE_USO_CUENTA: ${{ secrets.HOJA_DE_USO_CUENTA }}
+          GITHUB_TOKEN: ${{ github.token }}
+          MESA_MODELO: ${{ vars.MESA_MODELO }}
+          MESA_CONSULTAS_POR_VP: ${{ vars.MESA_CONSULTAS_POR_VP }}
+          MESA_LIMITE_DIARIO: ${{ vars.MESA_LIMITE_DIARIO }}
+          MESA_LLAMADAS_POR_MINUTO: ${{ vars.MESA_LLAMADAS_POR_MINUTO }}
+          MESA_HILOS: ${{ vars.MESA_HILOS }}
+          MESA_FORZAR: ${{ inputs.forzar }}
+        run: python -m mesa.reunion
+
+      - name: Guardar el acta y la memoria
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for carpeta in actas estado uso; do
+            if [ -d "$carpeta" ]; then git add "$carpeta"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "Sin cambios que guardar."
+          else
+            git commit -m "Acta del $(TZ=America/Bogota date +%F)"
+            git pull --rebase
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+
+  publicar:
+    needs: sesion
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4
