@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+# La página se vuelve a generar en cada sesión a partir de actas/
+sitio/
+# La copia del repositorio de PriceX que el flujo descarga en cada sesión
+asesorado/
+# Nunca subir claves ni la cuenta de servicio de Google
+.env
+*.key
+cuenta*.json
+*service*account*.json
+credenciales*.json
