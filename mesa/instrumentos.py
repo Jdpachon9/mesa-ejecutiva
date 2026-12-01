@@ -39,7 +39,8 @@ RESULTADOS_AGENTE = ("usado", "sin_cambios", "rechazado", "fallo")
 # Las columnas que PriceX declara en pricex/tablero.py: todas son datos estructurados, ninguna es texto libre
 COLUMNAS_ESTRUCTURADAS = set("""momento origen version corrida conjunto accion_ok top1 grave entendio sesion turno
 movimiento accion situacion razon producto marca presupuesto total_primera brecha revisadas validas leido_del_titulo
-busquedas_extra consultas tokens_entrada tokens_salida segundos_modelo costo_usd""".split())
+busquedas_extra consultas tokens_entrada tokens_salida segundos_modelo costo_usd alternativa
+complementos""".split())  # las dos últimas: conteos de PriceX 3.0
 
 SECRETOS = [
     ("una clave de Google", re.compile(r"AIza[0-9A-Za-z_\-]{35}")),

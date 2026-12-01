@@ -304,6 +304,12 @@ def resumir(interacciones, repetidos=0):
         entendidos = sum(1 for e in eventos if e.get("producto"))
         lecturas.append(lectura("Mensajes en los que entendió el producto",
                                 f"{entendidos} de {len(eventos)} ({porcentaje(entendidos, len(eventos))} %)"))
+        if any("complementos" in e for e in eventos):  # PriceX 3.0 en adelante
+            con_complementos = sum(1 for e in eventos if e.get("complementos"))
+            con_alternativa = sum(1 for e in eventos if e.get("alternativa"))
+            lecturas.append(lectura("Sugerencias de PriceX",
+                                    f"complementos en {con_complementos} de {len(eventos)} mensajes; una opción que sí "
+                                    f"cabía en el presupuesto en {con_alternativa}"))
         con_ia = [e for e in eventos if e.get("consultas")]
         if con_ia:
             segundos = sorted(e["segundos_modelo"] for e in con_ia)

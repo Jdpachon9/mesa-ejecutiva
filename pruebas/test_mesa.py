@@ -23,6 +23,12 @@ sys.path.insert(0, str(RAIZ))
 
 from mesa import acta as actas  # noqa: E402
 from mesa import config, decisiones, expediente, instrumentos, investigacion, reunion, texto, uso, uso_producto  # noqa: E402
+
+# Las pruebas nunca tocan GitHub ni escriben en el resumen de la corrida. En GitHub Actions estas variables ya vienen
+# puestas (el dueño real, el archivo del resumen), así que se borran para que las sesiones de ejemplo no se mezclen
+# con la sesión real ni la cambien.
+for _variable in ("GITHUB_REPOSITORY", "GITHUB_REPOSITORY_OWNER", "GITHUB_STEP_SUMMARY", "GITHUB_TOKEN", "GITHUB_API_URL"):
+    os.environ.pop(_variable, None)
 from mesa.bandido import Bandido  # noqa: E402
 from mesa.memoria import Memoria  # noqa: E402
 from mesa.propuesta import Incompleta, validar, validar_revision, verificar_cita  # noqa: E402
