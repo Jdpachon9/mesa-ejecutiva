@@ -1,18 +1,30 @@
 {
- "sesiones": 2,
+ "sesiones": 3,
  "ultimo_tema": {
-  "monetizacion": "alertas_pagas",
-  "producto": "comparar",
-  "tecnologia": "costo_modelo",
-  "gobernanza": "consumidor",
-  "marketing": "alianzas"
+  "monetizacion": "servicio_empresas",
+  "producto": "explicar_descartes",
+  "tecnologia": "busqueda_semantica",
+  "gobernanza": "transparencia_ia",
+  "marketing": "comunidad"
  },
- "ultima_sesion": "2026-12-02",
+ "ultima_sesion": "2026-12-03",
  "fuentes_usadas": {
   "https://www.hollywoodreporter.com/tv/tv-news/watch-dancing-with-the-stars-finale-2026-season-35-free-abc-1236762567/": "2026-11-30",
   "https://www.hollywoodreporter.com/tv/tv-news/watch-billy-evans-cbs-sunday-morning-interview-online-free-1236755562/": "2026-11-30",
   "https://www.pcmag.com/articles/surfshark-free-trial-how-it-works-and-what-to-test-before-the-refund-window": "2026-11-30",
-  "https://www.rollingstone.com/tv-movies/tv-movie-news/how-to-watch-the-secret-lives-of-mormon-wives-orange-county-online-free-stream-1235656224/": "2026-11-30"
+  "https://www.rollingstone.com/tv-movies/tv-movie-news/how-to-watch-the-secret-lives-of-mormon-wives-orange-county-online-free-stream-1235656224/": "2026-11-30",
+  "https://www.pymnts.com/commerce/ecommerce/2026/amazon-lets-users-text-alexa-to-get-shopping-help/": "2026-12-03",
+  "https://www.manilatimes.net/2026/11/26/tmt-newswire/pr-newswire/debia-and-mastercard-sign-mou-to-advance-agentic-commerce/2478402": "2026-12-03",
+  "https://dynamicbusiness.com/ai-tools/daydream-personal-shopping-agent-for-fashion-checkout.html": "2026-12-03",
+  "https://www.nugget.ca/press-releases/pr-newswire/siteimprove-ai-accessibility-agent-now-available-for-ai-agents-through-agentic-commerce-on-aws-marketplace/": "2026-12-03",
+  "https://gestion.pe/mundo/eeuu-alertan-sobre-posible-interferencia-politica-en-evaluaciones-de-seguridad-de-la-ia-noticia/": "2026-12-03",
+  "https://www.elimparcial.com/mundo/2026/11/07/mexico-enfrenta-el-reto-de-regular-la-inteligencia-artificial-ante-los-riesgos-de-decisiones-automatizadas-ciberataques-y-perdida-de-control-humano/": "2026-12-03",
+  "https://almomento.net/nueva-era-la-ia-y-comunicacion-regulada/": "2026-12-03",
+  "https://listindiario.com/la-republica/20261106/ministerio-administracion-publica-elaborara-reglamento-general-inteligencia-artificial-2027_929137.html": "2026-12-03",
+  "https://www.antena3.com/programas/pasapalabra/nerea-convierte-18-anos-aspirantes-mas-jovenes_202611116af4bfeed3bddc0868ae26ae.html": "2026-12-03",
+  "https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/hanuman-ansh-director-vishal-chaturvedi-credits-online-buzz-and-word-of-mouth-for-the-films-success-millions-of-people-discussed-our-film-on-the-internet/articleshow/136249878.cms": "2026-12-03",
+  "https://www.antena3.com/programas/pasapalabra/sensacion-sergio-primera-vez-equipo-naranja-que-sean-mas-veces_202611276b09d7eec0d5c85b96c93170.html": "2026-12-03",
+  "https://www.digitaltrends.com/contributor-content/before-you-delete-that-archive-consider-its-ai-value/": "2026-12-03"
  },
  "fallas_de_uso": {
   "monetizacion": [
@@ -96,9 +108,6 @@
     "control inalambrico para xbox series x"
    ],
    [
-    "un dron con camara 4k pa grabar paseos"
-   ],
-   [
     "zapatillas nike air force one talla 39"
    ],
    [
@@ -112,6 +121,9 @@
    ],
    [
     "gaseosa manzana postobon de litro y medio"
+   ],
+   [
+    "necesito algo para ver series en la cama que no me cueste mas de 1 millon aca en medellin"
    ]
   ],
   "gobernanza": [
@@ -173,14 +185,14 @@
     "Quiero comprarme un perfume rico para hombre, ¿me ayudan?"
    ],
    [
-    "Buscando zapatos Nike talla 40 en Bucaramanga.",
-    "Deportivos, para salir a trotar."
-   ],
-   [
     "¿Que tal sale este asistente? Quiero ver si vale la pena volver despues."
    ],
    [
-    "Hola, llegué por Facebook. Necesito un ventilador porque aca en Cartagena hace mucho calor"
+    "Hola, un amigo me dijo que aca le ahorraron 200 lucas en un celular, es verdad eso o pura paja?"
+   ],
+   [
+    "Quiero comprar ropa para el matrimonio de mi prima en Cartagena",
+    "y que sea ropa fresca por el calor"
    ]
   ]
  }
