@@ -1,13 +1,13 @@
 {
- "sesiones": 3,
+ "sesiones": 4,
  "ultimo_tema": {
-  "monetizacion": "servicio_empresas",
-  "producto": "explicar_descartes",
-  "tecnologia": "busqueda_semantica",
-  "gobernanza": "transparencia_ia",
-  "marketing": "comunidad"
+  "monetizacion": "afiliados",
+  "producto": "comparar",
+  "tecnologia": "catalogo_real",
+  "gobernanza": "consumidor",
+  "marketing": "canales"
  },
- "ultima_sesion": "2026-12-03",
+ "ultima_sesion": "2026-12-04",
  "fuentes_usadas": {
   "https://www.hollywoodreporter.com/tv/tv-news/watch-dancing-with-the-stars-finale-2026-season-35-free-abc-1236762567/": "2026-11-30",
   "https://www.hollywoodreporter.com/tv/tv-news/watch-billy-evans-cbs-sunday-morning-interview-online-free-1236755562/": "2026-11-30",
@@ -24,7 +24,19 @@
   "https://www.antena3.com/programas/pasapalabra/nerea-convierte-18-anos-aspirantes-mas-jovenes_202611116af4bfeed3bddc0868ae26ae.html": "2026-12-03",
   "https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/hanuman-ansh-director-vishal-chaturvedi-credits-online-buzz-and-word-of-mouth-for-the-films-success-millions-of-people-discussed-our-film-on-the-internet/articleshow/136249878.cms": "2026-12-03",
   "https://www.antena3.com/programas/pasapalabra/sensacion-sergio-primera-vez-equipo-naranja-que-sean-mas-veces_202611276b09d7eec0d5c85b96c93170.html": "2026-12-03",
-  "https://www.digitaltrends.com/contributor-content/before-you-delete-that-archive-consider-its-ai-value/": "2026-12-03"
+  "https://www.digitaltrends.com/contributor-content/before-you-delete-that-archive-consider-its-ai-value/": "2026-12-03",
+  "https://www.foxcarolina.com/2026/11/19/woman-arrested-17-times-addresses-charges-boutique-bandit-nickname-new-post/": "2026-12-04",
+  "https://www.wrdw.com/2026/11/20/sc-woman-arrested-17-times-addresses-charges-boutique-bandit-nickname/": "2026-12-04",
+  "https://www.manilatimes.net/2026/11/06/tmt-newswire/globenewswire/industry-favourite-broker-xm-wins-7th-award-for-2026/2463882": "2026-12-04",
+  "https://abc11.com/post/target-black-friday-sale-2026-is-happening-now-see-best-deals/20018208/": "2026-12-04",
+  "https://mynewsla.com/government/2026/11/24/consumers-warned-of-holiday-shopping-scams/": "2026-12-04",
+  "https://economictimes.indiatimes.com/wealth/invest/gold-and-silver-rates-today-november-28-2026-check-24k-22k-20k-and-18k-gold-jewellery-prices-from-ibja-malabar-gold-diamonds-joyalukkas-kalyan-jewellers-and-tanishq/articleshow/136237109.cms": "2026-12-04",
+  "https://economictimes.indiatimes.com/wealth/invest/gold-and-silver-rates-today-november-29-2026-check-24k-22k-20k-and-18k-gold-jewellery-prices-from-ibja-malabar-gold-diamonds-joyalukkas-kalyan-jewellers-and-tanishq/articleshow/136259768.cms": "2026-12-04",
+  "https://www.aol.com/articles/save-more-black-friday-deals-000020000.html": "2026-12-04",
+  "https://www.thenews.com.pk/latest/1422683-meta-announces-major-pause-in-planned-updates": "2026-12-04",
+  "https://wwd.com/sourcing-journal/industry-news/authentic-brands-group-genesys-ai-partnership-1239464339/": "2026-12-04",
+  "https://www.finanznachrichten.de/nachrichten-2026-11/70058213-bioscience-health-innovations-inc-announces-its-subsidiary-vitalcore-research-has-executed-master-distribution-agreement-with-rule-imports-200.htm": "2026-12-04",
+  "https://www.rermag.com:443/news-analysis/supply-side/news/55421417/brass-knuckle-introduces-anti-fog-safety-eyewear-for-winter-work": "2026-12-04"
  },
  "fallas_de_uso": {
   "monetizacion": [
@@ -123,7 +135,7 @@
     "gaseosa manzana postobon de litro y medio"
    ],
    [
-    "necesito algo para ver series en la cama que no me cueste mas de 1 millon aca en medellin"
+    "regalame el precio de la ps5 mas barata aca en ibague"
    ]
   ],
   "gobernanza": [
