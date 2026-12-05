@@ -11,6 +11,7 @@ para ver si siguen fallando.
 """
 import gzip
 import hashlib
+import inspect
 import json
 import re
 import statistics
@@ -177,8 +178,10 @@ class Motor:
     def atender(self, turnos, llamar, sesion):
         """Una conversación completa, mensaje por mensaje, con un chat nuevo para esa persona."""
         registro, llamadas = self.Registro(), []
-        chat = self.Asistente(registro=registro, ia=self._ia(llamar, llamadas), politica_url=POLITICA, video_url="",
-                              sal="mesa", max_ia_al_dia=10 ** 6)
+        # Solo los parámetros que acepta la versión del chat que se descargó (el video pasó a ser un enlace)
+        extra = {"video_url": ""} if "video_url" in inspect.signature(self.Asistente).parameters else {}
+        chat = self.Asistente(registro=registro, ia=self._ia(llamar, llamadas), politica_url=POLITICA,
+                              sal="mesa", max_ia_al_dia=10 ** 6, **extra)
         telefono = "57300" + str(int(hashlib.sha256(sesion.encode()).hexdigest(), 16))[:7]
         salida = []
         for i, texto in enumerate(turnos):
@@ -253,8 +256,9 @@ def instrucciones_pedidos(vp, motor, n, tema, producto=None):
 Antes de proponer, vas a usar {chat} tú misma, como lo usaría la gente por WhatsApp.
 Escribe {n} conversaciones distintas.
 
-Qué hace el chat: inscribe al piloto (con autorización de datos), simula cuánto le llega al minero por una venta,
-explica cómo funciona, responde preguntas y recibe mensajes para el equipo.
+Qué hace el chat (lo atiende Mary, la asistente virtual): cuenta quiénes somos con el enlace al video de un minuto,
+inscribe al piloto (con autorización de datos), simula cuánto le llega al minero por una venta, explica cómo
+funciona, responde preguntas y recibe mensajes para el equipo.
 - Su menú: {', '.join(motor.menu)}.
 - Perfiles para inscribirse: {', '.join(motor.perfiles)}.
 - Preguntas frecuentes: {', '.join(motor.preguntas)}.
