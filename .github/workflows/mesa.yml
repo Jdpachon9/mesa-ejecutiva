@@ -30,7 +30,7 @@ jobs:
       - name: Descargar el repositorio real del producto que asesora la mesa
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.PRODUCTO_REPOSITORIO || 'Jdpachon9/pricex-2' }}
+          repository: ${{ vars.PRODUCTO_REPOSITORIO || 'Jdpachon9/fintech-minera' }}
           path: asesorado
           fetch-depth: 30
           persist-credentials: false
@@ -49,11 +49,11 @@ jobs:
       - name: Sesión de la mesa
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          HOJA_DE_USO_URL: ${{ secrets.HOJA_DE_USO_URL }}
-          HOJA_DE_USO_CUENTA: ${{ secrets.HOJA_DE_USO_CUENTA }}
+          HOJA_PILOTO_URL: ${{ secrets.HOJA_PILOTO_URL }}
+          HOJA_PILOTO_CUENTA: ${{ secrets.HOJA_PILOTO_CUENTA }}
           GITHUB_TOKEN: ${{ github.token }}
           MESA_MODELO: ${{ vars.MESA_MODELO }}
-          MESA_CONSULTAS_POR_VP: ${{ vars.MESA_CONSULTAS_POR_VP }}
+          MESA_CONVERSACIONES_POR_VP: ${{ vars.MESA_CONVERSACIONES_POR_VP }}
           MESA_LIMITE_DIARIO: ${{ vars.MESA_LIMITE_DIARIO }}
           MESA_LLAMADAS_POR_MINUTO: ${{ vars.MESA_LLAMADAS_POR_MINUTO }}
           MESA_HILOS: ${{ vars.MESA_HILOS }}

@@ -1,32 +1,39 @@
 """Qué debe traer una propuesta y cómo la revisa el código antes de que llegue al acta.
 
-El modelo propone; el código verifica. La regla es la misma que usa PriceX con sus agentes: lo que un agente afirma
-tiene que tener respaldo literal en un texto que no escribió él. Aquí eso significa dos cosas:
+El modelo propone; el código verifica. La regla es que lo que un agente afirma tiene que tener respaldo literal en
+un texto que no escribió él. Aquí eso significa tres cosas:
 - Cada cita de un artículo tiene que estar, palabra por palabra, en el texto que la mesa leyó de ese artículo.
-- Cada cita del uso de PriceX tiene que estar, palabra por palabra, en el pedido o en la respuesta de esa conversación.
-- Cada cifra de PriceX tiene que estar copiada tal cual del expediente del repositorio o de las mediciones del día.
-Una propuesta sin ningún respaldo verificable no entra a las decisiones del día.
+- Cada cita del uso del producto tiene que estar, palabra por palabra, en lo que escribió la vicepresidencia o en la
+  respuesta de esa conversación.
+- Cada cifra del producto tiene que estar copiada tal cual del expediente del repositorio o de las mediciones del día.
+Una propuesta sin ningún respaldo verificable no entra a las decisiones del día. Y como el foco de la mesa es el
+dinero, toda propuesta trae su efecto en plata: quién paga y cuánto, o qué costo baja.
 """
-from .texto import cifras, comparable, normalizar, una_linea
+from .texto import cifras, comparable, de, normalizar, una_linea
 
-FORMA = """{
+
+def forma(corto="el producto", chat="el producto"):
+    return f"""{{
   "titulo": "la mejora en máximo 12 palabras",
   "tendencia": "qué está pasando afuera, en 1 o 2 frases, con el id del artículo entre corchetes, por ejemplo [F2]",
   "evidencia": [
-    {"fuente": "F2", "cita": "una frase copiada tal cual del artículo, de 6 a 30 palabras, en su idioma original"},
-    {"fuente": "U-003", "cita": "una frase copiada tal cual del pedido o de la respuesta de esa conversación con PriceX"}
+    {{"fuente": "F2", "cita": "una frase copiada tal cual del artículo, de 6 a 30 palabras, en su idioma original"}},
+    {{"fuente": "U-003", "cita": "una frase copiada tal cual de lo que escribiste o de la respuesta {de(chat)}"}}
   ],
-  "problema": "qué problema u oportunidad de PriceX ataca, en 1 o 2 frases, apoyado en lo que viste usándolo y en tus mediciones",
+  "problema": "qué problema u oportunidad {de(corto)} ataca, en 1 o 2 frases, apoyado en lo que viste y en tus mediciones",
   "propuesta": "qué hacer, en 2 o 3 frases concretas",
+  "dinero": "el efecto en plata, en 1 o 2 frases: quién paga y cuánto, o qué costo baja y cuánto; si la cifra es un supuesto tuyo, dilo",
   "metrica": "una de tus métricas, escrita tal cual",
   "impacto": 3,
   "esfuerzo": "S, M o L (S: días; M: un par de semanas; L: más de un mes)",
-  "experimento": {"prueba": "cómo probarlo en pequeño", "criterio_exito": "la meta con una cifra", "dias": 14},
+  "experimento": {{"prueba": "cómo probarlo en pequeño, con clientes reales", "criterio_exito": "la meta con una cifra", "dias": 14}},
   "riesgos": ["máximo 3 riesgos, cortos"],
-  "dato_interno": "una cifra de PriceX copiada tal cual del expediente o de tus mediciones, o vacío"
-}"""
+  "dato_interno": "una cifra {de(corto)} copiada tal cual del expediente o de tus mediciones, o vacío"
+}}"""
 
-TEXTOS = {"titulo": 120, "tendencia": 400, "problema": 400, "propuesta": 700}
+
+FORMA = forma()
+TEXTOS = {"titulo": 120, "tendencia": 400, "problema": 400, "propuesta": 700, "dinero": 400}
 ESFUERZOS = {"s": "S", "m": "M", "l": "L", "bajo": "S", "medio": "M", "alto": "L", "pequeno": "S", "grande": "L"}
 PALABRAS_CITA = (5, 35)
 

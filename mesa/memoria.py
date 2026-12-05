@@ -1,6 +1,7 @@
 """La memoria de la mesa: cada propuesta que se hizo, en qué quedó y la nota del dueño. Vive en estado/.
 
-- propuestas.jsonl: una propuesta por línea (id, fecha, vicepresidencia, tema, título, resumen, estado, nota).
+- propuestas.jsonl: una propuesta por línea (id, fecha, producto, vicepresidencia, tema, título, resumen, estado,
+  nota). Las de antes del 5 de diciembre de 2026 no traen producto: eran de PriceX.
 - bandido.json: las cuentas del aprendizaje (ver bandido.py).
 - mesa.json: cuántas sesiones van y el último tema de cada vicepresidencia.
 """
@@ -10,6 +11,11 @@ from datetime import date, timedelta
 from .texto import parecido
 
 ESTADOS_ABIERTOS = {"pendiente"}
+PRODUCTO_ANTERIOR = "Jdpachon9/pricex-2"  # el de las propuestas que no dicen de cuál producto son
+
+
+def de_producto(p, producto):
+    return producto is None or (p.get("producto") or PRODUCTO_ANTERIOR).lower() == producto.lower()
 
 
 class Memoria:
@@ -42,17 +48,18 @@ class Memoria:
     def buscar(self, pid):
         return next((p for p in self.propuestas if p["id"] == pid), None)
 
-    def de_vp(self, vp, n=5):
-        return [p for p in self.propuestas if p["vp"] == vp][-n:]
+    def de_vp(self, vp, n=5, producto=None):
+        return [p for p in self.propuestas if p["vp"] == vp and de_producto(p, producto)][-n:]
 
-    def recientes(self, hoy, dias):
+    def recientes(self, hoy, dias, producto=None):
         limite = (hoy - timedelta(days=dias)).isoformat()
-        return [p for p in self.propuestas if p["fecha"] >= limite]
+        return [p for p in self.propuestas if p["fecha"] >= limite and de_producto(p, producto)]
 
-    def mas_parecida(self, texto, hoy, dias, otras=()):
-        """(propuesta, similitud) de la idea más parecida entre las de los últimos 'dias' y las de hoy."""
+    def mas_parecida(self, texto, hoy, dias, otras=(), producto=None):
+        """(propuesta, similitud) de la idea más parecida entre las de los últimos 'dias' y las de hoy, del mismo
+        producto."""
         mejor, valor = None, 0.0
-        for p in list(self.recientes(hoy, dias)) + list(otras):
+        for p in list(self.recientes(hoy, dias, producto)) + list(otras):
             s = parecido(texto, p["texto_comparable"])
             if s > valor:
                 mejor, valor = p, s

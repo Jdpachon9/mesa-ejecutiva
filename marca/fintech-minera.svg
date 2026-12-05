@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 118" role="img" aria-label="Proyecto fintech para la industria minera">
+<rect width="200" height="118" rx="14" fill="#0f5a3a"/>
+<g transform="translate(12 25) scale(2.1)">
+<path d="M6 26h20l-4-10H10z" fill="#e2ad1f"/>
+<path d="M10 16h12l.9 2.3H9.1z" fill="#f7da82"/>
+<path d="M16 16V9.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<path d="M16 11.5c0-3.4 2.3-5.6 6-5.6 0 3.4-2.3 5.6-6 5.6z" fill="#fff"/>
+<path d="M16 13c0-2.6-1.7-4.3-4.6-4.3 0 2.6 1.7 4.3 4.6 4.3z" fill="#fff" opacity=".8"/>
+</g>
+<text x="88" y="52" font-family="Archivo, Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">Proyecto</text>
+<text x="88" y="74" font-family="Archivo, Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">fintech</text>
+<text x="88" y="95" font-family="Archivo, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#f7da82">industria minera</text>
+</svg>

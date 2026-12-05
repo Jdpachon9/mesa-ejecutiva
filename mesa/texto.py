@@ -8,7 +8,25 @@ desde donde dos el ella ellas ellos en entre era es esa esas ese eso esos esta e
 hay la las le les lo los mas me mi muy nada ni no nos o otra otras otro otros para pero poco por porque que quien se
 ser si sin sobre su sus tambien tan tanto te tiene tienen todo todos tu un una unas uno unos usar ya y
 pricex producto productos usuario usuarios persona personas hacer puede pueden mejor mejorar nuevo nueva
+proyecto chat minero mineros mineria oro
 """.split())
+
+
+def de(nombre):
+    """«de PriceX», «del chat del proyecto»: la preposición con su contracción."""
+    nombre = str(nombre or "")
+    return "del " + nombre[3:] if nombre.lower().startswith("el ") else "de " + nombre
+
+
+def a(nombre):
+    """«a PriceX», «al chat del proyecto»."""
+    nombre = str(nombre or "")
+    return "al " + nombre[3:] if nombre.lower().startswith("el ") else "a " + nombre
+
+
+def mayuscula(texto):
+    texto = str(texto or "")
+    return texto[:1].upper() + texto[1:]
 
 
 def sin_tildes(texto):

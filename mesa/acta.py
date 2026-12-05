@@ -9,8 +9,8 @@ import json
 import shutil
 from datetime import date
 
-from .texto import con_punto, dolares, fecha_corta, fecha_larga, numero, plural, una_linea
-from .vps import POR_ID, VPS
+from .texto import con_punto, de, dolares, fecha_corta, fecha_larga, mayuscula, numero, plural, una_linea
+from .vps import POR_ID, VPS, nombre_tema
 
 ESTADOS = {"pendiente": "Sin decisión todavía", "aprobada": "Aprobada", "descartada": "Descartada",
            "bloqueada": "Bloqueada por Gobernanza", "sin_decision": "Se cerró sin decisión"}
@@ -25,18 +25,26 @@ def enlace_seguro(url):
     return url if url.startswith("https://") else ""
 
 
+def nombres(acta):
+    """(corto, chat, es_chat) del producto de un acta. Las actas de PriceX no traen 'corto' ni 'chat'."""
+    pr = acta.get("producto") or {}
+    nombre = pr.get("nombre") or "el producto"
+    return pr.get("corto") or nombre, pr.get("chat") or nombre, (acta.get("version") or 2) >= 3
+
+
 def como_probarla(p):
     exp = p["experimento"]
     meta = f"Meta: {con_punto(exp['criterio_exito'])}" if exp["criterio_exito"] else "Sin meta numérica."
     return f"{con_punto(exp['prueba'])} {meta} Plazo: {exp['dias']} días. Métrica: {con_punto(p['metrica'])}"
 
 
-def texto_dato(p):
+def texto_dato(p, corto="el producto"):
     if not p["dato_interno"]:
         return ""
     if p["dato_verificado"]:
-        return f"«{p['dato_interno']}» (copiada tal cual del repositorio de PriceX o de las mediciones del día)"
-    return f"«{p['dato_interno']}» (no está tal cual en el repositorio de PriceX ni en las mediciones, así que no cuenta)"
+        return f"«{p['dato_interno']}» (copiada tal cual del repositorio {de(corto)} o de las mediciones del día)"
+    return (f"«{p['dato_interno']}» (no está tal cual en el repositorio {de(corto)} ni en las mediciones, así que no "
+            "cuenta)")
 
 
 def en_orden(acta):
@@ -52,16 +60,17 @@ def md_seguro(texto):
 
 # ------------------------------------------------------------------ Markdown y issue
 
-def texto_respaldo(p):
+def texto_respaldo(p, corto="el producto", chat="el producto"):
     articulos = sum(e["verificada"] for e in p["evidencia"] if e.get("tipo") != "uso")
     uso = sum(e["verificada"] for e in p["evidencia"] if e.get("tipo") == "uso")
     partes = []
     if articulos:
         partes.append("1 cita comprobada en un artículo" if articulos == 1 else f"{articulos} citas comprobadas en artículos")
     if uso:
-        partes.append("1 cita comprobada en su uso de PriceX" if uso == 1 else f"{uso} citas comprobadas en su uso de PriceX")
+        partes.append(f"1 cita comprobada en su uso {de(chat)}" if uso == 1 else
+                      f"{uso} citas comprobadas en su uso {de(chat)}")
     if p["dato_verificado"]:
-        partes.append("1 cifra de PriceX comprobada")
+        partes.append(f"1 cifra {de(corto)} comprobada")
     if not partes:
         return "sin respaldo verificable"
     return partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " y " + partes[-1]
@@ -69,6 +78,7 @@ def texto_respaldo(p):
 
 def markdown(acta, estados=None):
     estados = estados or {}
+    corto, chat, nueva = nombres(acta)
     fecha = date.fromisoformat(acta["fecha"])
     l = [f"# Acta n.º {acta['numero']} de la mesa ejecutiva", "",
          f"{fecha_larga(fecha, con_dia=True).capitalize()}, {acta['hora']}. Asesora a {acta['producto']['nombre']}.",
@@ -84,22 +94,24 @@ def markdown(acta, estados=None):
         estado = estados.get(p["id"], {}).get("estado", p["estado"])
         l += [f"### {p['id']}: {md_seguro(p['titulo'])}", "",
               f"{p['vp_nombre']}. Tema: {p['tema_nombre']}. ICE {p['ice']['total']} de 125: "
-              f"{p['ice']['explicacion']} Respaldo: {texto_respaldo(p)}. "
+              f"{p['ice']['explicacion']} Respaldo: {texto_respaldo(p, corto, chat)}. "
               f"Estado: {ESTADOS.get(estado, estado).lower()}.", "",
               f"**Lo que pasa afuera.** {md_seguro(p['tendencia'])}", ""]
         for ev in p["evidencia"]:
             marca = "comprobada en su fuente" if ev["verificada"] else "no aparece en su fuente, no cuenta"
-            origen = (f"su uso de PriceX, {ev['fuente']}" if ev.get("tipo") == "uso" else
+            origen = (f"su uso {de(chat)}, {ev['fuente']}" if ev.get("tipo") == "uso" else
                       f"[{md_seguro(ev['medio'])}, {ev['fecha']}]({enlace_seguro(ev['enlace'])})")
             l += [f"> «{md_seguro(ev['cita'])}» ({origen}): {marca}.", ""]
         l += [f"**El problema.** {md_seguro(p['problema'])}", "",
-              f"**La propuesta.** {md_seguro(p['propuesta'])}", "",
-              f"**Cómo probarla.** {md_seguro(como_probarla(p))}", ""]
+              f"**La propuesta.** {md_seguro(p['propuesta'])}", ""]
+        if p.get("dinero"):
+            l += [f"**El dinero.** {md_seguro(p['dinero'])}", ""]
+        l += [f"**Cómo probarla.** {md_seguro(como_probarla(p))}", ""]
         if p["riesgos"]:
             l += ["**Riesgos.** " + "; ".join(md_seguro(r) for r in p["riesgos"]) + ".", ""]
         l += [f"**Gobernanza.** {texto_revision(p['revision'])}", ""]
         if p["dato_interno"]:
-            l += [f"**Cifra de PriceX.** {md_seguro(texto_dato(p))}", ""]
+            l += [f"**Cifra {de(corto)}.** {md_seguro(texto_dato(p, corto))}", ""]
         if p["avisos"]:
             l += ["*Avisos del director:* " + " ".join(p["avisos"]), ""]
     for v in acta["vps"]:
@@ -108,9 +120,13 @@ def markdown(acta, estados=None):
     uso_acta = acta.get("uso") or {}
     if uso_acta.get("resumen"):
         r = uso_acta["resumen"]
-        l += ["## Lo que vio cada vicepresidencia usando PriceX", "",
-              f"Hicieron {numero(r['pedidos'])} de {numero(r['planeados'])} pedidos al mismo equipo de agentes de la página "
-              f"en vivo. Registro completo: `{r['archivo']}`.", ""]
+        if r.get("unidad") == "conversaciones":
+            hecho = (f"Tuvieron {numero(r['pedidos'])} de {numero(r['planeados'])} conversaciones con {chat}, con su "
+                     "mismo código y la misma ficha de la IA, sin pasar por WhatsApp.")
+        else:
+            hecho = (f"Hicieron {numero(r['pedidos'])} de {numero(r['planeados'])} pedidos al mismo equipo de agentes "
+                     "de la página en vivo.")
+        l += [f"## Lo que vio cada vicepresidencia usando {chat}", "", f"{hecho} Registro completo: `{r['archivo']}`.", ""]
         for vp in VPS:
             datos = (uso_acta.get("por_vp") or {}).get(vp["id"])
             if datos:
@@ -128,18 +144,20 @@ def markdown(acta, estados=None):
 
 
 def texto_costo(acta):
+    _, chat, _ = nombres(acta)
     c = acta["costo"]
     texto = (f"La reunión hizo {numero(c['consultas'])} consultas a {acta['modelo']}: {dolares(c['usd'])} a precio de "
              "lista")
     u = ((acta.get("uso") or {}).get("resumen") or {}).get("costo")
     if u:
-        texto += (f". Usar PriceX tomó {numero(u['consultas'])} consultas más: {dolares(u['usd'])}. En total, "
+        texto += (f". Usar {chat} tomó {numero(u['consultas'])} consultas más: {dolares(u['usd'])}. En total, "
                   f"{dolares(c['usd'] + u['usd'])} (unos ${numero(c['pesos'] + u['pesos'])})")
     return texto + ". En el nivel gratis de Gemini no se cobra."
 
 
 def procedencia(acta):
     """Lo que leyó la mesa en la sesión, en frases."""
+    _, chat, nueva = nombres(acta)
     lecturas = acta.get("lecturas") or {}
     lineas = []
     repo = lecturas.get("repositorio") or {}
@@ -147,18 +165,29 @@ def procedencia(acta):
         version = f", versión {repo['commit']} del {fecha_corta(date.fromisoformat(repo['fecha_commit']))}" \
             if repo.get("commit") and repo.get("fecha_commit") else ""
         cambios = repo.get("commits_leidos") or 0
-        lineas.append(f"El repositorio {repo['repositorio']}{version}: el README, el resumen de la última corrida con "
-                      "Gemini, los límites de la página en vivo"
+        leido = repo.get("que_leyo") or "el README, el resumen de la última corrida con Gemini, los límites de la página en vivo"
+        lineas.append(f"El repositorio {repo['repositorio']}{version}: {leido}"
                       + (f" y {plural(cambios, 'cambio reciente', 'cambios recientes')}." if cambios else "."))
     hoja = lecturas.get("hoja")
-    if hoja:
+    if hoja and "visitantes" in hoja:
         lineas.append(f"La hoja de uso de la página en vivo: {plural(hoja['filas'], 'fila', 'filas')}, de ellas "
                       f"{numero(hoja['visitantes'])} de visitantes reales (las pruebas no cuentan).")
+    elif hoja:
+        lineas.append(f"La hoja de inscritos del piloto: {plural(hoja.get('inscritos', 0), 'inscrito', 'inscritos')}, "
+                      f"{plural(hoja.get('mensajes', 0), 'mensaje', 'mensajes')} para el equipo y "
+                      f"{plural(hoja.get('solicitudes', 0), 'pedido', 'pedidos')} de borrar datos. Al acta solo llegan "
+                      "totales y porcentajes.")
+    elif nueva:
+        lineas.append("La hoja de inscritos del piloto no estaba conectada.")
     else:
         lineas.append("La hoja de uso de la página en vivo no estaba conectada.")
     r = (acta.get("uso") or {}).get("resumen")
-    if r:
-        lineas.append(f"{plural(r['pedidos'], 'pedido hecho', 'pedidos hechos')} por las vicepresidencias a PriceX, con "
+    if r and r.get("unidad") == "conversaciones":
+        lineas.append(f"{plural(r['pedidos'], 'conversación', 'conversaciones')} de las vicepresidencias con {chat} "
+                      f"({plural(r.get('mensajes', 0), 'mensaje', 'mensajes')}), con su mismo código y la misma ficha de "
+                      f"la IA, sin pasar por WhatsApp. Todo quedó en {r['archivo']}.")
+    elif r:
+        lineas.append(f"{plural(r['pedidos'], 'pedido hecho', 'pedidos hechos')} por las vicepresidencias a {chat}, con "
                       "el mismo código, catálogo y modelo de la página en vivo, sin pasar por ella. Todo quedó en "
                       f"{r['archivo']}.")
     leidos = [f for v in acta["vps"] for f in v["leidos"]]
@@ -189,6 +218,7 @@ def texto_revision(r):
 
 
 def cuerpo_issue(acta, url_acta):
+    corto, chat, _ = nombres(acta)
     fecha = date.fromisoformat(acta["fecha"])
     enlace = f" [Ver el acta completa]({url_acta})" if url_acta else ""
     l = [f"**Acta n.º {acta['numero']}, {fecha_larga(fecha, con_dia=True)}.**{enlace}", "",
@@ -205,8 +235,10 @@ def cuerpo_issue(acta, url_acta):
         for p in grupo:
             l += [f"### {p['id']}: {md_seguro(p['titulo'])}",
                   f"> {p['vp_nombre']}. Tema: {p['tema_nombre']}. ICE {p['ice']['total']} de 125. "
-                  f"Respaldo: {texto_respaldo(p)}.",
+                  f"Respaldo: {texto_respaldo(p, corto, chat)}.",
                   f"> {md_seguro(p['propuesta'])}"]
+            if p.get("dinero"):
+                l.append(f"> Dinero: {md_seguro(p['dinero'])}")
             if p["revision"]["veredicto"] == "con condiciones":
                 l.append(f"> Gobernanza pide: {con_punto(md_seguro(p['revision']['condicion'] or p['revision']['riesgo']))}")
             if p.get("parecida_a"):
@@ -239,7 +271,7 @@ ICONOS = {
 }
 
 
-def mesa_svg(sillas, base, logo):
+def mesa_svg(sillas, base, logo, nombre="el producto"):
     """La mesa vista desde arriba: el director a la cabecera, las cinco vicepresidencias alrededor y el producto
     asesorado en el centro. 'sillas' es {vp_id: (tema del día o None, presente)}."""
     ancho, alto, cx, cy, w, h = 660, 640, 330, 322, 236, 404
@@ -254,7 +286,7 @@ def mesa_svg(sillas, base, logo):
     }
     partes = [f'<svg viewBox="0 0 {ancho} {alto}" role="img" aria-labelledby="mesa-titulo">',
               '<title id="mesa-titulo">La mesa vista desde arriba: el director en código a la cabecera y las cinco '
-              'vicepresidencias alrededor, con PriceX en el centro.</title>',
+              f'vicepresidencias alrededor, con {e(nombre)} en el centro.</title>',
               '<defs><filter id="sombra" x="-20%" y="-20%" width="140%" height="140%">'
               '<feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#2b1a10" flood-opacity=".28"/></filter></defs>',
               f'<rect x="{cx - w / 2 - 3}" y="{cy - h / 2 + 5}" width="{w + 6}" height="{h + 4}" rx="{w / 2 - 12}" '
@@ -485,12 +517,12 @@ def _cuando(fecha):
     return fecha_corta(date.fromisoformat(fecha)) if fecha else ""
 
 
-def articulo(p, estados, para_hoy, fila):
+def articulo(p, estados, para_hoy, fila, corto="el producto", chat="el producto"):
     vp = POR_ID[p["vp"]]
     riesgos = "".join(f"<li>{e(r)}</li>" for r in p["riesgos"])
     evidencia = "".join(
         f'<li class="{"si" if ev["verificada"] else "no"}">{ICONO_CITA[ev["verificada"]]}<span><q>{e(ev["cita"])}</q> '
-        + (f'<a href="#{e(ev["fuente"])}">Su uso de PriceX, {e(ev["fuente"])}</a>.' if ev.get("tipo") == "uso" else
+        + (f'<a href="#{e(ev["fuente"])}">Su uso {e(de(chat))}, {e(ev["fuente"])}</a>.' if ev.get("tipo") == "uso" else
            f'<a href="{e(enlace_seguro(ev["enlace"]))}" rel="noopener nofollow">{e(ev["medio"])}</a>'
            f'{", " + e(_cuando(ev["fecha"])) if ev["fecha"] else ""}.')
         + (f'{"" if ev["verificada"] else " No aparece tal cual en su fuente, así que no cuenta."}</span></li>')
@@ -506,7 +538,8 @@ def articulo(p, estados, para_hoy, fila):
         leyo = '<h4>Artículos que leyó</h4><p class="porque">Ninguno completo: solo encontró titulares que no se pudieron abrir.</p>'
     else:
         leyo = '<h4>Artículos que leyó</h4><p class="porque">No encontró artículos recientes sobre el tema.</p>'
-    dato = f'<h4>Cifra de PriceX que usó</h4><p class="porque">{e(texto_dato(p))}</p>' if p["dato_interno"] else ""
+    dato = (f'<h4>Cifra {e(de(corto))} que usó</h4><p class="porque">{e(texto_dato(p, corto))}</p>'
+            if p["dato_interno"] else "")
     avisos = "".join(f'<p class="aviso">{e(a)}</p>' for a in p["avisos"])
     ancho = round(100 * p["ice"]["total"] / 125, 1)
     return f"""<article class="propuesta" id="{e(p['id'])}" style="--vp:{vp['color']}">
@@ -518,6 +551,7 @@ def articulo(p, estados, para_hoy, fila):
 <dt>Lo que pasa afuera</dt><dd>{e(p['tendencia'])}{f'<ul class="evidencia">{evidencia}</ul>' if evidencia else ''}</dd>
 <dt>El problema</dt><dd>{e(p['problema'])}</dd>
 <dt>La propuesta</dt><dd>{e(p['propuesta'])}</dd>
+{f"<dt>El dinero</dt><dd>{e(p['dinero'])}</dd>" if p.get('dinero') else ''}
 <dt>Cómo probarla</dt><dd>{e(como_probarla(p))}</dd>
 {f'<dt>Riesgos</dt><dd><ul>{riesgos}</ul></dd>' if riesgos else ''}
 </dl>
@@ -537,7 +571,7 @@ def panel_aprendizaje(vp_id, filas, tema_hoy):
     vp = POR_ID[vp_id]
     items = []
     for f in filas:
-        nombre = next(t["nombre"] for t in vp["temas"] if t["id"] == f["tema"])
+        nombre = nombre_tema(vp_id, f["tema"])
         partes = []
         if f["aprobadas"]:
             partes.append(f"{f['aprobadas']} {'aprobada' if f['aprobadas'] == 1 else 'aprobadas'}")
@@ -561,29 +595,39 @@ def panel_aprendizaje(vp_id, filas, tema_hoy):
 
 
 def seccion_uso(acta):
+    _, chat, nueva = nombres(acta)
     uso_acta = acta.get("uso") or {}
     r = uso_acta.get("resumen")
     if not r:
-        return '<p class="entrada">En esta sesión las vicepresidencias no usaron PriceX.</p>'
+        return f'<p class="entrada">En esta sesión las vicepresidencias no usaron {e(chat)}.</p>'
+    quien = "El chat" if r.get("unidad") == "conversaciones" else mayuscula(chat)
+    verbo = "Escribió" if r.get("unidad") == "conversaciones" else "Pidió"
     paneles = []
     for vp in VPS:
         datos = (uso_acta.get("por_vp") or {}).get(vp["id"]) or {}
         items = "".join(f"<div><dt>{e(m['etiqueta'])}</dt><dd>{e(m['valor'])}</dd></div>" for m in datos.get("lecturas", []))
         casos = "".join(
             f'<li id="{e(f["id"])}"><span class="caso">{e(f["id"])}, {e(f["clase"])}</span>'
-            + "".join(f'<span class="dijo">Pidió: «{e(t["pedido"])}»</span>'
-                      f'<span class="respondio">PriceX: «{e(una_linea(t["respuesta"] or "sin respuesta", 220))}»</span>'
+            + "".join(f'<span class="dijo">{verbo}: «{e(t["pedido"])}»</span>'
+                      f'<span class="respondio">{e(quien)}: «{e(una_linea(t["respuesta"] or "sin respuesta", 220))}»</span>'
                       for t in f["turnos"]) + "</li>"
             for f in datos.get("fuentes", [])[:6])
         paneles.append(f'<div class="panel" style="--vp:{vp["color"]}"><h3><span class="punto" aria-hidden="true">'
                        f'</span>{e(vp["corto"])}</h3><dl class="medidas">{items}</dl>'
                        + (f'<h4 class="casos-titulo">Conversaciones que vio</h4><ul class="casos">{casos}</ul>' if casos else "")
                        + "</div>")
-    return (f'<p class="entrada">Antes de la reunión, las vicepresidencias le hicieron {numero(r["pedidos"])} pedidos a '
-            f'PriceX ({numero(r["por_vp"])} por cada una, si alcanza la cuota): cada una escribió los suyos según su '
-            'área, más los que le habían fallado en la sesión anterior. Los atendió el mismo equipo de agentes de la '
-            'página en vivo, con el mismo catálogo y el mismo modelo, sin pasar por la página. '
-            f'Todo quedó guardado en {e(r["archivo"])}.</p><div class="paneles">{"".join(paneles)}</div>')
+    if r.get("unidad") == "conversaciones":
+        entrada = (f'Antes de la reunión, las vicepresidencias tuvieron {numero(r["pedidos"])} conversaciones con '
+                   f'{e(chat)} ({numero(r["por_vp"])} por cada una, si alcanza la cuota): cada una escribió las suyas '
+                   'según su área, más las que le habían fallado en la sesión anterior. Las atendió el mismo código del '
+                   'chat de WhatsApp, con la misma ficha de la IA y el mismo modelo, sin pasar por WhatsApp. ')
+    else:
+        entrada = (f'Antes de la reunión, las vicepresidencias le hicieron {numero(r["pedidos"])} pedidos a '
+                   f'{e(chat)} ({numero(r["por_vp"])} por cada una, si alcanza la cuota): cada una escribió los suyos '
+                   'según su área, más los que le habían fallado en la sesión anterior. Los atendió el mismo equipo de '
+                   'agentes de la página en vivo, con el mismo catálogo y el mismo modelo, sin pasar por la página. ')
+    return (f'<p class="entrada">{entrada}Todo quedó guardado en {e(r["archivo"])}.</p>'
+            f'<div class="paneles">{"".join(paneles)}</div>')
 
 
 def seccion_mediciones(acta):
@@ -631,14 +675,18 @@ def cabeza(titulo, descripcion, base):
 
 
 def pie(producto):
+    nombre = producto.get("nombre") or "el producto"
+    corto = producto.get("corto") or nombre
+    aviso = producto.get("aviso") or (f"{nombre} es otro proyecto del mismo portafolio y no está afiliado a Mercado "
+                                      "Libre." if nombre == "PriceX" else "")
+    texto_enlace = producto.get("enlace_texto") or f"Probar {nombre}"
     return f"""</main>
 <footer class="pie"><div class="envoltura">
 <p>Mesa ejecutiva es un proyecto de portafolio de Juan David Pachón Moya. Las propuestas las redacta Gemini a partir de
-artículos recientes que la mesa lee y de los datos reales de {e(producto['nombre'])}; el código comprueba citas y
-cifras, calcula el puntaje y lleva la memoria, y una persona decide. Nada de esto cambia {e(producto['nombre'])} por sí
-solo.</p>
-<p>{e(producto['nombre'])} es otro proyecto del mismo portafolio y no está afiliado a Mercado Libre.
-<a href="{e(enlace_seguro(producto.get('enlace')))}">Probar {e(producto['nombre'])}</a></p>
+artículos recientes que la mesa lee y de los datos reales {e(de(corto))}; el código comprueba citas y cifras, calcula el
+puntaje y lleva la memoria, y una persona decide. Nada de esto cambia {e(corto)} por sí solo.</p>
+<p>{e(aviso)}
+<a href="{e(enlace_seguro(producto.get('enlace')))}">{e(texto_enlace)}</a></p>
 </div></footer>
 </body>
 </html>"""
@@ -659,6 +707,7 @@ def lista_actas(actas, base, actual=None):
 def pagina_acta(acta, estados, actas, base, repo):
     fecha = date.fromisoformat(acta["fecha"])
     producto = acta["producto"]
+    corto, chat, nueva = nombres(acta)
     sillas = {v["vp"]: (v["tema_nombre"], v["estado"] == "presente") for v in acta["vps"]}
     hoy = en_orden(acta)
     lista_hoy = "".join(
@@ -667,7 +716,7 @@ def pagina_acta(acta, estados, actas, base, repo):
         f'<span class="ice">ICE {p["ice"]["total"]}</span></a></li>' for p in hoy)
     orden = {vp["id"]: i for i, vp in enumerate(VPS)}
     filas = {v["vp"]: v for v in acta["vps"]}
-    articulos = "".join(articulo(p, estados, acta["para_hoy"], filas.get(p["vp"]))
+    articulos = "".join(articulo(p, estados, acta["para_hoy"], filas.get(p["vp"]), corto, chat)
                         for p in sorted(acta["propuestas"], key=lambda p: orden[p["vp"]]))
     ausentes = "".join(f'<p class="ausente">La {e(POR_ID[v["vp"]]["nombre"])} no presentó propuesta en esta sesión: '
                        f'{e(v["motivo"])}</p>' for v in acta["vps"] if v["estado"] != "presente")
@@ -694,27 +743,26 @@ def pagina_acta(acta, estados, actas, base, repo):
 <p class="resumen">{e(acta['resumen'])}</p>
 <p class="acciones">{boton}<a href="#propuestas">Leer las propuestas</a></p>
 </div>
-<figure class="mesa">{mesa_svg(sillas, base, producto['logo'])}
-<figcaption>Cada mañana, cinco vicepresidencias de IA leen artículos recientes de su área, miden el uso real de {e(producto['nombre'])} y le proponen una mejora. Una persona decide, y la mesa aprende de sus decisiones.</figcaption>
+<figure class="mesa">{mesa_svg(sillas, base, producto['logo'], producto['nombre'])}
+<figcaption>Cada mañana, cinco vicepresidencias de IA leen artículos recientes de su área, miden el uso real {e(de(corto))} y le proponen una mejora{' que deje dinero' if nueva else ''}. Una persona decide, y la mesa aprende de sus decisiones.</figcaption>
 </figure>
 </section>
 {f'<section class="seccion" id="para-hoy"><h2>Para decidir hoy</h2><p class="entrada">Las {len(hoy)} propuestas con mayor puntaje ICE que tienen respaldo verificable y que Gobernanza no bloqueó.</p><ol class="para-hoy">{lista_hoy}</ol></section>' if hoy else ''}
 <section class="seccion" id="propuestas">
 <h2>Propuestas de cada vicepresidencia</h2>
-<p class="entrada">Cada una leyó artículos de los últimos 30 días sobre su tema y midió algo real de PriceX antes de
-proponer. El código comprobó que cada cita esté tal cual en el artículo y que cada cifra de PriceX esté copiada tal
-cual de su repositorio o de las mediciones del día, y Gobernanza revisó las otras cuatro.</p>
+<p class="entrada">Cada una leyó artículos de los últimos 30 días sobre su tema y midió algo real {e(de(corto))} antes
+de proponer. El código comprobó que cada cita esté tal cual en el artículo y que cada cifra {e(de(corto))} esté copiada
+tal cual de su repositorio o de las mediciones del día, y Gobernanza revisó las otras cuatro.</p>
 {ausentes}{articulos}
 </section>
 <section class="seccion" id="uso">
-<h2>Lo que vio cada vicepresidencia usando PriceX</h2>
+<h2>Lo que vio cada vicepresidencia usando {e(chat)}</h2>
 {seccion_uso(acta)}
 </section>
 <section class="seccion" id="mediciones">
 <h2>Lo que midió cada vicepresidencia</h2>
-<p class="entrada">Antes de proponer, cada una midió algo real de {e(producto['nombre'])}: el uso de la página en vivo
-(solo visitantes, nunca las pruebas), su código y su ficha pública en GitHub. Si una fuente faltaba, la medición lo
-dice; ninguna cifra se rellena.</p>
+<p class="entrada">Antes de proponer, cada una midió algo real {e(de(corto))}: {'la hoja de inscritos del piloto (solo totales y porcentajes)' if nueva else 'el uso de la página en vivo (solo visitantes, nunca las pruebas)'},
+su código y su ficha pública en GitHub. Si una fuente faltaba, la medición lo dice; ninguna cifra se rellena.</p>
 {seccion_mediciones(acta)}
 </section>
 <section class="seccion" id="aprendizaje">
@@ -734,8 +782,8 @@ poco explorado.</p>
 <h3 class="sub">Cómo se puntúa</h3>
 <p class="entrada">ICE es impacto por confianza por facilidad, de 1 a 125. La vicepresidencia estima el impacto, de 1
 a 5, y el código lo limita a 3 si la métrica no es de las suyas. La confianza empieza en 1 y suma un punto por cada
-respaldo verificado: una cita que está tal cual en un artículo leído, una cifra de PriceX copiada tal cual de su
-repositorio o de las mediciones, un experimento con meta numérica y la revisión de Gobernanza sin reparos. La facilidad sale del
+respaldo verificado: una cita que está tal cual en un artículo leído o en una conversación con {e(chat)}, una cifra
+{e(de(corto))} copiada tal cual de su repositorio o de las mediciones, un experimento con meta numérica y la revisión de Gobernanza sin reparos. La facilidad sale del
 esfuerzo: 5 si toma días, 3 si toma un par de semanas y 1 si toma más de un mes.</p>
 {notas_director(acta)}
 <p class="entrada">{e(texto_costo(acta))}</p>
@@ -766,7 +814,7 @@ esas decisiones.</p>
 <p class="resumen">Todavía no hay actas: la primera aparece aquí cuando la reunión corre por primera vez.</p>
 <p class="acciones"><a class="boton" href="{e(repo)}">Ver cómo funciona</a></p>
 </div>
-<figure class="mesa">{mesa_svg(sillas, "", producto['logo'])}
+<figure class="mesa">{mesa_svg(sillas, "", producto['logo'], producto['nombre'])}
 <figcaption>La mesa vista desde arriba: el director en código a la cabecera y las cinco vicepresidencias alrededor.</figcaption>
 </figure>
 </section>
@@ -788,21 +836,24 @@ def construir_sitio(raiz, producto, estados, repo):
     sitio = raiz / "sitio"
     (sitio / "actas").mkdir(parents=True, exist_ok=True)
     (sitio / "marca").mkdir(parents=True, exist_ok=True)
-    if producto.logo:
-        shutil.copyfile(raiz / producto.logo, sitio / producto.logo)
     shutil.copyfile(raiz / "marca" / "mesa.svg", sitio / "marca" / "mesa.svg")
     (sitio / ".nojekyll").write_text("", encoding="utf-8")
     actas = []
     for archivo in sorted((raiz / "actas").glob("*.json")):
         datos = json.loads(archivo.read_text(encoding="utf-8"))
         actas.append(datos)
+    # Los logos del producto de hoy y de los que la mesa asesoró antes, para que las actas viejas se vean bien
+    for logo in {producto.logo} | {(a.get("producto") or {}).get("logo") for a in actas}:
+        if logo and (raiz / logo).is_file():
+            (sitio / logo).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(raiz / logo, sitio / logo)
     actas.sort(key=lambda a: a["numero"], reverse=True)
     resumen = [{"clave": a["clave"], "numero": a["numero"], "fecha": a["fecha"], "propuestas": len(a["propuestas"])}
                for a in actas]
     for a in actas:
         (sitio / "actas" / f"{a['clave']}.html").write_text(pagina_acta(a, estados, resumen, "../", repo),
                                                            encoding="utf-8")
-    ficha = {"nombre": producto.nombre, "enlace": producto.enlace, "logo": producto.logo}
+    ficha = producto.como_acta()
     indice = pagina_acta(actas[0], estados, resumen, "", repo) if actas else pagina_vacia(ficha, repo)
     (sitio / "index.html").write_text(indice, encoding="utf-8")
     return sitio

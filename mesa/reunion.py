@@ -2,7 +2,7 @@
 que traen, pide a Gobernanza que revise, calcula el puntaje, escribe el acta y abre el issue para decidir.
 
 Uso: python -m mesa.reunion
-Variables: GEMINI_API_KEY (obligatoria), HOJA_DE_USO_URL y HOJA_DE_USO_CUENTA (opcionales), GITHUB_TOKEN y
+Variables: GEMINI_API_KEY (obligatoria), HOJA_PILOTO_URL y HOJA_PILOTO_CUENTA (opcionales), GITHUB_TOKEN y
 GITHUB_REPOSITORY (las pone GitHub Actions), MESA_FORZAR=true para una segunda sesión el mismo día.
 """
 import json
@@ -20,7 +20,7 @@ from .memoria import Memoria
 from .producto import leer as leer_producto
 from .propuesta import Incompleta, validar, validar_revision
 from .puntaje import calcular
-from .texto import dolares, fecha_larga, hora, numero
+from .texto import de, dolares, fecha_larga, hora, numero
 from .vps import POR_ID, REVISORA, VPS
 
 
@@ -108,9 +108,11 @@ def _cerrar(gh, numero_issue, suyas, avisos):
 
 # ------------------------------------------------------------------ 2. Cada vicepresidencia propone
 
-SIN_RESPALDO = ("tu propuesta no se apoya en nada verificable: ninguna cita está tal cual en los artículos que leíste "
-                "ni en tus conversaciones con PriceX, y no trae una cifra de PriceX del expediente, de tus mediciones o "
-                "de tu uso. Rehazla apoyándote en una cita real, en una conversación tuya o en una cifra real.")
+def sin_respaldo(producto):
+    return (f"tu propuesta no se apoya en nada verificable: ninguna cita está tal cual en los artículos que leíste ni "
+            f"en tus conversaciones con {producto.chat}, y no trae una cifra {de(producto.corto)} del expediente, de "
+            "tus mediciones o de tu uso. Rehazla apoyándote en una cita real, en una conversación tuya o en una cifra "
+            "real.")
 
 
 def proponer(vp, tema, producto, expediente_vp, mediciones, fuentes, memoria, hoy, hoy_de_la_mesa, comparables,
@@ -122,7 +124,7 @@ def proponer(vp, tema, producto, expediente_vp, mediciones, fuentes, memoria, ho
     correccion, pedido_respaldo, pedido_novedad, ultima = None, False, False, None
     for intento in range(3):
         contenido = instrucciones.contenido_vp(vp, tema, expediente_vp, mediciones, articulos, memoria, hoy,
-                                               hoy_de_la_mesa, correccion, uso_propio)
+                                               hoy_de_la_mesa, correccion, uso_propio, producto.repositorio)
         try:
             crudo = modelo.json(sistema, contenido)
         except JSONInvalido:
@@ -139,11 +141,12 @@ def proponer(vp, tema, producto, expediente_vp, mediciones, fuentes, memoria, ho
             correccion = f"tu respuesta anterior no sirvió porque {error}. Responde solo con el JSON pedido."
             continue
         p["texto_comparable"] = f"{p['titulo']} {p['problema']} {p['propuesta']}"
-        parecida, valor = memoria.mas_parecida(p["texto_comparable"], hoy, config.DIAS_DE_MEMORIA, comparables)
+        parecida, valor = memoria.mas_parecida(p["texto_comparable"], hoy, config.DIAS_DE_MEMORIA, comparables,
+                                               producto.repositorio)
         repetida = (parecida, valor) if parecida and valor >= config.UMBRAL_PARECIDO else None
         ultima = (p, avisos, repetida)
         if intento < 2 and not p["respaldo"] and not pedido_respaldo:
-            pedido_respaldo, correccion = True, SIN_RESPALDO
+            pedido_respaldo, correccion = True, sin_respaldo(producto)
             continue
         if intento < 2 and repetida and not pedido_novedad:
             pedido_novedad = True
@@ -164,27 +167,32 @@ def proponer(vp, tema, producto, expediente_vp, mediciones, fuentes, memoria, ho
     return p, None
 
 
-# ------------------------------------------------------------------ 3. Las vicepresidencias usan PriceX
+# ------------------------------------------------------------------ 3. Las vicepresidencias usan el producto
 
-def usar_pricex(temas, carpeta_producto, modelo, memoria, clave, raiz, avisos, motor=None, llamador=None):
-    """Cada vicepresidencia escribe sus pedidos y se los hace a PriceX. Devuelve ({vp: lo que vio}, resumen)."""
+def usar_producto(temas, carpeta_producto, modelo, memoria, clave, raiz, avisos, motor=None, llamador=None,
+                  producto=None):
+    """Cada vicepresidencia escribe sus conversaciones y se las hace al chat del producto. Devuelve
+    ({vp: lo que vio}, resumen)."""
     n = config.CONSULTAS_POR_VP
     if n <= 0:
         return {}, None
+    chat = producto.chat if producto else "el producto"
     if motor is None:
         try:
             motor = uso_producto.Motor(carpeta_producto)
-        except Exception as error:  # si PriceX cambió y no carga, la reunión sigue y el acta lo dice
-            avisos.append(f"No se pudo cargar PriceX para usarlo hoy ({type(error).__name__}: {error}).")
+        except Exception as error:  # si el chat cambió y no carga, la reunión sigue y el acta lo dice
+            avisos.append(f"No se pudo cargar {chat} para usarlo hoy ({type(error).__name__}: {error}).")
             return {}, None
     anteriores = memoria.mesa.get("fallas_de_uso") or {}
     pedidos, repetidos = {}, {}
     for vp in VPS:
         repetir = anteriores.get(vp["id"]) or []
         try:
-            pedidos[vp["id"]] = uso_producto.escribir_pedidos(vp, temas[vp["id"]], motor, modelo, n, repetir)
+            pedidos[vp["id"]] = uso_producto.escribir_pedidos(vp, temas[vp["id"]], motor, modelo, n, repetir,
+                                                              producto)
         except ErrorDelModelo as error:
-            avisos.append(f"{vp['corto']} no pudo escribir sus pedidos ({error}); solo repitió los de la sesión anterior.")
+            avisos.append(f"{vp['corto']} no pudo escribir sus conversaciones ({error}); solo repitió las de la sesión "
+                          "anterior.")
             pedidos[vp["id"]] = [list(t) for t in repetir][:n]
         repetidos[vp["id"]] = min(len(repetir), n)
     if llamador is None:
@@ -197,14 +205,14 @@ def usar_pricex(temas, carpeta_producto, modelo, memoria, clave, raiz, avisos, m
     hechos = sum(len(v) for v in resultados.values())
     planeados = sum(len(v) for v in pedidos.values())
     if hechos < planeados:
-        avisos.append(f"Las vicepresidencias hicieron {hechos} de {planeados} pedidos a PriceX: "
-                      f"{llamador.agotada or 'algunos no terminaron'}.")
+        avisos.append(f"Las vicepresidencias tuvieron {hechos} de {planeados} conversaciones con {chat}: "
+                      f"{llamador.agotada or 'algunas no terminaron'}.")
     por_vp, numero_ejemplo = {}, 1
     fallas = {}
     for vp in VPS:
         lista = resultados.get(vp["id"]) or []
         seleccion = uso_producto.ejemplos(lista, config.EJEMPLOS_DE_USO)
-        fuentes = uso_producto.fuentes_de_uso(seleccion, numero_ejemplo)
+        fuentes = uso_producto.fuentes_de_uso(seleccion, numero_ejemplo, f"Uso {de(chat)}")
         numero_ejemplo += len(fuentes)
         lecturas = uso_producto.resumir(lista, repetidos[vp["id"]])
         por_vp[vp["id"]] = {"pedidos": len(lista), "planeados": len(pedidos[vp["id"]]), "lecturas": lecturas,
@@ -212,14 +220,16 @@ def usar_pricex(temas, carpeta_producto, modelo, memoria, clave, raiz, avisos, m
         fallas[vp["id"]] = uso_producto.fallas_para_repetir(lista)
     memoria.mesa["fallas_de_uso"] = fallas
     archivo = uso_producto.guardar(raiz / "uso", clave, resultados)
-    resumen = {"pedidos": hechos, "planeados": planeados, "por_vp": config.CONSULTAS_POR_VP,
-               "costo": costo(llamador.uso), "frenado": llamador.agotada, "archivo": f"uso/{archivo.name}"}
+    mensajes = sum(len(it["turnos"]) for lista in resultados.values() for it in lista)
+    resumen = {"pedidos": hechos, "planeados": planeados, "por_vp": config.CONSULTAS_POR_VP, "unidad": "conversaciones",
+               "mensajes": mensajes, "costo": costo(llamador.uso), "frenado": llamador.agotada,
+               "archivo": f"uso/{archivo.name}"}
     return por_vp, resumen
 
 
 # ------------------------------------------------------------------ 4. El resumen, escrito por el código
 
-def resumen_ejecutivo(propuestas, para_hoy, vps, cambios, costo_sesion, uso_resumen=None):
+def resumen_ejecutivo(propuestas, para_hoy, vps, cambios, costo_sesion, uso_resumen=None, chat="el producto"):
     presentes = [v for v in vps if v["estado"] == "presente"]
     leidos = sum(len(v["leidos"]) for v in vps)
     evidencia = [e for p in propuestas for e in p["evidencia"] if e["verificada"]]
@@ -228,13 +238,13 @@ def resumen_ejecutivo(propuestas, para_hoy, vps, cambios, costo_sesion, uso_resu
     if not de_uso:
         donde = " en los artículos"
     elif de_uso == citas:
-        donde = " en sus conversaciones con PriceX"
+        donde = f" en sus conversaciones con {chat}"
     else:
-        donde = f": {numero(citas - de_uso)} en artículos y {numero(de_uso)} en sus conversaciones con PriceX"
+        donde = f": {numero(citas - de_uso)} en artículos y {numero(de_uso)} en sus conversaciones con {chat}"
     partes = []
     if uso_resumen:
-        partes.append(f"Antes de la reunión, las vicepresidencias le hicieron {numero(uso_resumen['pedidos'])} pedidos a "
-                      "PriceX.")
+        partes.append(f"Antes de la reunión, las vicepresidencias tuvieron {numero(uso_resumen['pedidos'])} "
+                      f"conversaciones con {chat}.")
     partes += [f"Se sentaron {len(presentes)} de 5 vicepresidencias, leyeron {leidos} "
               f"{'artículo' if leidos == 1 else 'artículos'} de los últimos 30 días y trajeron {len(propuestas)} "
               f"{'propuesta' if len(propuestas) == 1 else 'propuestas'}, con {citas} "
@@ -292,20 +302,26 @@ def sesionar(raiz=config.RAIZ, modelo=None, gh=None, ahora=None, uso_real=None, 
         clave = f"{clave}-{n}"
 
     carpeta_producto = raiz / config.CARPETA_PRODUCTO
-    expedientes, procedencia_repo = expediente.leer(carpeta_producto, producto.repositorio)
+    expedientes, procedencia_repo = expediente.leer(carpeta_producto, producto.repositorio, producto.corto)
 
     bandido = Bandido(memoria.bandido)
     avisos = []
+    if memoria.mesa.get("sesiones") and \
+            (memoria.mesa.get("producto") or "Jdpachon9/pricex-2").lower() != producto.repositorio.lower():
+        # Cambió el producto que asesora la mesa: lo que falló con el anterior ya no se repite
+        avisos.append(f"Desde esta sesión la mesa asesora {producto.corto} ({producto.repositorio}).")
+        memoria.mesa["fallas_de_uso"], memoria.mesa["ultimo_tema"] = {}, {}
+    memoria.mesa["producto"] = producto.repositorio
     archivo_csv = carpeta_estado / "decisiones.csv"
     csv_texto = archivo_csv.read_text(encoding="utf-8") if archivo_csv.exists() else ""
     dueno = os.environ.get("GITHUB_REPOSITORY_OWNER") or (os.environ.get("GITHUB_REPOSITORY") or "").split("/")[0]
     cambios = recoger_decisiones(memoria, bandido, gh, dueno, hoy, csv_texto, avisos)
 
-    encabezado, filas, procedencia_hoja, nota_hoja = uso_real if uso_real is not None else uso.tomar()
+    datos_hoja, procedencia_hoja, nota_hoja = uso_real if uso_real is not None else uso.tomar()
     if nota_hoja:
         avisos.append(nota_hoja)
     repo_info = info if info is not None else info_repo(producto.repositorio, os.environ.get("GITHUB_TOKEN"))
-    mediciones = instrumentos.medir(filas, encabezado, ahora_utc, carpeta_producto, repo_info)
+    mediciones = instrumentos.medir(datos_hoja, ahora_utc, carpeta_producto, repo_info)
     comun = instrumentos.como_texto(mediciones["comun"])
     leidas_antes = memoria.mesa.setdefault("fuentes_usadas", {})
 
@@ -316,10 +332,10 @@ def sesionar(raiz=config.RAIZ, modelo=None, gh=None, ahora=None, uso_real=None, 
         temas[vp["id"]] = next(t for t in vp["temas"] if t["id"] == tema_id)
         muestras_de[vp["id"]] = muestras
 
-    uso_por_vp, uso_resumen = usar_pricex(temas, carpeta_producto, modelo, memoria, clave, raiz, avisos, motor,
-                                          llamador)
+    uso_por_vp, uso_resumen = usar_producto(temas, carpeta_producto, modelo, memoria, clave, raiz, avisos, motor,
+                                            llamador, producto)
     if uso_resumen:
-        salida(f"Las vicepresidencias hicieron {uso_resumen['pedidos']} pedidos a PriceX.")
+        salida(f"Las vicepresidencias tuvieron {uso_resumen['pedidos']} conversaciones con {producto.chat}.")
 
     propuestas, registro, hoy_de_la_mesa, comparables = [], [], [], []
     for vp in VPS:
@@ -374,7 +390,7 @@ def sesionar(raiz=config.RAIZ, modelo=None, gh=None, ahora=None, uso_real=None, 
             p["revision"] = {"veredicto": "propia", "riesgo": "", "condicion": ""}
         else:
             p["revision"] = revisiones.get(p["id"]) or {"veredicto": "sin revisión", "riesgo": "", "condicion": ""}
-        p["ice"] = calcular(p, revisada_por_otra=p["vp"] != REVISORA)
+        p["ice"] = calcular(p, revisada_por_otra=p["vp"] != REVISORA, corto=producto.corto, chat=producto.chat)
         p["estado"] = "bloqueada" if p["revision"]["veredicto"] == "bloquear" else "pendiente"
 
     orden = {vp["id"]: i for i, vp in enumerate(VPS)}
@@ -390,11 +406,11 @@ def sesionar(raiz=config.RAIZ, modelo=None, gh=None, ahora=None, uso_real=None, 
 
     costo_sesion = costo(modelo.uso)
     acta = {
-        "version": 2, "numero": memoria.mesa["sesiones"] + 1, "clave": clave, "fecha": hoy.isoformat(),
+        "version": 3, "numero": memoria.mesa["sesiones"] + 1, "clave": clave, "fecha": hoy.isoformat(),
         "hora": hora(ahora), "modelo": getattr(modelo, "modelo", config.MODELO),
-        "producto": {"nombre": producto.nombre, "enlace": producto.enlace, "logo": producto.logo,
-                     "repositorio": producto.repositorio},
-        "resumen": resumen_ejecutivo(propuestas, para_hoy, registro, cambios, costo_sesion, uso_resumen),
+        "producto": producto.como_acta(),
+        "resumen": resumen_ejecutivo(propuestas, para_hoy, registro, cambios, costo_sesion, uso_resumen,
+                                     producto.chat),
         "decisiones_previas": cambios, "mediciones": mediciones,
         "lecturas": {"repositorio": procedencia_repo, "hoja": procedencia_hoja, "github": repo_info},
         "vps": registro, "propuestas": propuestas, "para_hoy": para_hoy, "costo": costo_sesion,
@@ -416,8 +432,9 @@ def sesionar(raiz=config.RAIZ, modelo=None, gh=None, ahora=None, uso_real=None, 
 
     for p in propuestas:
         memoria.propuestas.append({
-            "id": p["id"], "sesion": clave, "fecha": hoy.isoformat(), "vp": p["vp"], "vp_corto": p["vp_corto"],
-            "tema": p["tema"], "titulo": p["titulo"], "resumen": p["propuesta"],
+            "id": p["id"], "sesion": clave, "fecha": hoy.isoformat(), "producto": producto.repositorio,
+            "vp": p["vp"], "vp_corto": p["vp_corto"], "tema": p["tema"], "titulo": p["titulo"],
+            "resumen": p["propuesta"], "dinero": p.get("dinero", ""),
             "texto_comparable": p["texto_comparable"], "ice": p["ice"]["total"], "estado": p["estado"], "nota": "",
             "issue": (acta["issue"] or {}).get("numero")})
     memoria.mesa["sesiones"] = acta["numero"]

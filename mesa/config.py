@@ -6,11 +6,11 @@ RAIZ = Path(__file__).resolve().parent.parent
 ZONA = "America/Bogota"
 
 MODELO = os.environ.get("MESA_MODELO") or "gemini-3.5-flash-lite"
-FICHA_PRODUCTO = os.environ.get("MESA_PRODUCTO") or "producto/pricex.md"
+FICHA_PRODUCTO = os.environ.get("MESA_PRODUCTO") or "producto/fintech-minera.md"
 # Dónde está la copia del repositorio real del producto. El flujo diario la descarga en cada sesión.
 CARPETA_PRODUCTO = os.environ.get("MESA_CARPETA_PRODUCTO") or "asesorado"
 
-# Precios de lista de Gemini 3.5 Flash-Lite por millón de tokens (los mismos que usa PriceX para su caso de negocio)
+# Precios de lista de Gemini 3.5 Flash-Lite por millón de tokens (el mismo modelo que usa el chat del proyecto)
 PRECIO_ENTRADA_USD = 0.30
 PRECIO_SALIDA_USD = 2.50
 DOLAR_EN_PESOS = 3300
@@ -28,19 +28,22 @@ MAX_CARACTERES_ARTICULO = 3500
 MAX_BYTES_PAGINA = 3_000_000
 AGENTE_WEB = "mesa-ejecutiva/1.0 (+https://github.com/Jdpachon9/mesa-ejecutiva)"
 
-# Las vicepresidencias usan PriceX antes de proponer. Con el nivel gratis de Gemini (unas 500 consultas al día por
-# proyecto) caben unos 40 pedidos por vicepresidencia; con facturación activa caben los 100 y se puede ir más rápido.
-CONSULTAS_POR_VP = int(os.environ.get("MESA_CONSULTAS_POR_VP") or 100)
+# Las vicepresidencias conversan con el chat del proyecto antes de proponer. Solo gastan consultas al modelo las
+# preguntas libres (las opciones del menú, la inscripción y las simulaciones las responde el código), así que con el
+# nivel gratis de Gemini (unas 500 consultas al día por proyecto) caben las 30 conversaciones de cada una.
+CONSULTAS_POR_VP = int(os.environ.get("MESA_CONVERSACIONES_POR_VP") or 30)   # conversaciones por vicepresidencia
+MAX_MENSAJES_POR_CONVERSACION = 12  # una inscripción completa de minero toma 10
 LIMITE_DIARIO = int(os.environ.get("MESA_LIMITE_DIARIO") or 500)        # 0: sin límite (proyecto con facturación)
 LLAMADAS_POR_MINUTO = int(os.environ.get("MESA_LLAMADAS_POR_MINUTO") or 12)
 HILOS_DE_USO = int(os.environ.get("MESA_HILOS") or 2)
 RESERVA_REUNION = 60          # consultas que se guardan para la reunión, para que el uso no la deje sin cuota
 EJEMPLOS_DE_USO = 12          # conversaciones que ve cada vicepresidencia (y que puede citar)
+LOTE_DE_CONVERSACIONES = 15   # cuántas conversaciones se le piden al modelo de una vez
 
-# Mediciones con el uso real
+# Mediciones con la hoja de inscritos del piloto
 DIAS_DE_USO = 30
 DIAS_DE_PULSO = 7
-COMISION_SUPUESTA = 0.04      # el supuesto del caso de negocio de PriceX: 4 % por venta
+MINIMO_PARA_DETALLE = 5       # con menos respuestas, el acta (que es pública) no muestra cómo se repartieron
 
 # Memoria y decisiones
 DIAS_PARA_DECIDIR = 7         # después, el issue se cierra y lo que no se decidió queda «sin decisión»

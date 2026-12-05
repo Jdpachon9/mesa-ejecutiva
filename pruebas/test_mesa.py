@@ -2,7 +2,7 @@
 
 Para comprobar las reglas sin gastar consultas, estas pruebas usan respuestas y textos de ejemplo escritos a mano, que
 viven solo en este archivo: nunca se publican, nunca alimentan un acta y no cuentan como resultado. Las actas reales
-salen únicamente de la sesión diaria, con Gemini, los artículos que lee la mesa y los datos reales de PriceX.
+salen únicamente de la sesión diaria, con Gemini, los artículos que lee la mesa y los datos reales del producto.
 
 Correr desde la raíz del repositorio: python -m unittest discover -s pruebas -v
 """
@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -27,7 +28,8 @@ from mesa import config, decisiones, expediente, instrumentos, investigacion, re
 # Las pruebas nunca tocan GitHub ni escriben en el resumen de la corrida. En GitHub Actions estas variables ya vienen
 # puestas (el dueño real, el archivo del resumen), así que se borran para que las sesiones de ejemplo no se mezclen
 # con la sesión real ni la cambien.
-for _variable in ("GITHUB_REPOSITORY", "GITHUB_REPOSITORY_OWNER", "GITHUB_STEP_SUMMARY", "GITHUB_TOKEN", "GITHUB_API_URL"):
+for _variable in ("GITHUB_REPOSITORY", "GITHUB_REPOSITORY_OWNER", "GITHUB_STEP_SUMMARY", "GITHUB_TOKEN", "GITHUB_API_URL",
+                  "HOJA_PILOTO_URL", "HOJA_PILOTO_CUENTA"):
     os.environ.pop(_variable, None)
 from mesa.bandido import Bandido  # noqa: E402
 from mesa.memoria import Memoria  # noqa: E402
@@ -39,36 +41,52 @@ BOGOTA = ZoneInfo("America/Bogota")
 
 # ------------------------------------------------------------------ Ejemplos escritos a mano (solo para las pruebas)
 
-README_DE_EJEMPLO = """# Producto de ejemplo para las pruebas
+README_DE_EJEMPLO = """# Proyecto de ejemplo para las pruebas
 
-**Proyecto de portafolio · No afiliado a Mercado Libre**
+**Un eslogan de ejemplo.**
 
-> **En corto:** texto de ejemplo. Costo por pedido: US$ 0,0012 (unos $4).
+Texto de ejemplo del proyecto. Costo por respuesta: US$ 0,0012 (unos $4).
 
-## 1. El problema
-Ejemplo del problema.
+## El problema, en cifras
+Ejemplo del problema: 75 % de ejemplo.
 
-## 2. Para quién
-Ejemplo de usuarios.
+## Cómo funciona
+Ejemplo de cómo funciona.
 
-## 3. Qué hace
-Ejemplo de lo que hace.
+## Qué está construido
+Ejemplo de lo que está construido.
 
-## 4. El equipo de agentes
-Ejemplo del equipo.
+## Cómo se mide la tracción
+Ejemplo de cómo se mide.
 
-## 6. Resultados
-Ejemplo de resultados: 59 de 59.
+## Por qué ahora
+Ejemplo de por qué ahora.
 
-## 7. Caso de negocio
-Comisión de afiliado: 4 % por venta.
+## Modelo de negocio y ruta regulatoria
+El proyecto no recibe depósitos ni presta plata propia. Con 5 toneladas, una comisión de 0,5 % deja unos 10.000 millones.
 
-## 8. Cómo lo lanzaría
-Ejemplo de lanzamiento.
-
-## 9. Gobierno y seguridad
-Ejemplo de controles.
+## Qué buscamos
+Ejemplo de lo que se busca.
 """
+
+# Archivos del chat que la mesa lee como texto (con ast), sin ejecutarlos
+CODIGO_DE_EJEMPLO = {
+    "bot/reparto.py": 'PRECIO_GRAMO = 400_000\nTASAS = {"titular": {"regalias": 4, "fondo": 3, "cuota": 12},\n'
+                      '         "barequero": {"regalias": 4, "fondo": 0, "cuota": 10}}\nTOPE_MES_BAREQUERO = 35\n'
+                      'TOPE_ANIO_BAREQUERO = 420\nSUBCUENTA = 0.75\n',
+    "bot/textos.py": 'FAQ_LISTA = [("faq_costo", "¿Cuánto cuesta?", "x"), ("faq_banco", "¿Es un banco?", "x")]\n'
+                     'FAQ = {"faq_costo": ("Para el minero, registrarse no cuesta. Pagan el comprador y la "\n'
+                     '                     "entidad financiera."), "faq_banco": "No. No recibimos depósitos."}\n'
+                     'FICHA = """' + "Ficha de ejemplo. " * 40 + '"""\n',
+    "bot/flujo.py": "MAX_POR_PERSONA = 60\nMAX_IA_AL_DIA = 300\n",
+    "bot/ia.py": 'MODELO = "gemini-de-ejemplo"\n',
+    "bot/hoja.py": 'COLUMNAS = {"inscritos": ["fecha", "telefono", "nombre", "perfil", "municipio", "pago", "gramos_mes", '
+                   '"negado", "credito_para", "asociados", "compra_mes", "origen_util", "atiende_mineros", '
+                   '"autorizacion", "canal"]}\nPERFILES_MINEROS = {"Minero con título", "Minero en formalización", '
+                   '"Barequero o subsistencia", "Asociación o cooperativa"}\n',
+    "docs/privacidad.html": "<html><body>Política de datos de ejemplo.</body></html>\n",
+    "pruebas/test_chat.py": "def test_uno():\n    pass\n\n\ndef test_dos():\n    pass\n\n\ndef test_tres():\n    pass\n",
+}
 
 
 def texto_de_ejemplo(n, tema):
@@ -87,47 +105,67 @@ def investigar_de_ejemplo(tema, ahora=None, usados=()):
     return fuentes, {"candidatos": 5, "intentos": 4, "leidos": 2, "no_leidos": {}}, []
 
 
-def filas_de_ejemplo():
+def hoja_de_ejemplo():
+    """Una hoja de inscritos escrita a mano, con la forma de la del chat: 6 mineros, 5 compradores y 1 entidad."""
+    base = datetime(2026, 11, 30, 9, 0)
     filas = []
-    for i in range(10):
-        filas.append({"momento": f"2026-11-{24 + i % 7:02d}T{14 + i % 5:02d}:00:00+00:00", "origen": "visitante",
-                      "sesion": f"s{i // 2}", "accion": "recomendar" if i % 3 else "preguntar",
-                      "situacion": "recomendar" if i % 3 == 1 else ("fuera_de_presupuesto" if i % 3 == 2 else ""),
-                      "producto": "celular" if i % 2 else "televisor", "presupuesto": str(1_000_000 + 100_000 * i),
-                      "brecha": "200000" if i % 3 == 2 else "", "consultas": "2", "costo_usd": "0.0012",
-                      "segundos_modelo": str(3 + i % 3), "version": "v2", "descartes_otro_producto": "4",
-                      "interprete_usado": "1", "interprete_fallo": "1" if i == 0 else "0"})
-    filas.append({"momento": "2026-11-29T10:00:00Z", "origen": "prueba", "sesion": "x"})
+    mineros = [("Minero con título", "Efectivo", "De 35 a 100 g", "Sí"),
+               ("Minero con título", "Los dos", "De 100 a 500 g", "No"),
+               ("Barequero o subsistencia", "Efectivo", "De 20 a 35 g", "Sí"),
+               ("Barequero o subsistencia", "Transferencia", "Menos de 10 g", "No he pedido"),
+               ("Asociación o cooperativa", "Efectivo", "De 500 g a 2 kg", "Sí"),
+               ("Minero en formalización", "Efectivo", "Prefiero no decir", "Sí")]
+    for i, (perfil, pago, gramos, negado) in enumerate(mineros):
+        filas.append({"fecha": (base - timedelta(days=3 * i)).strftime("%Y-%m-%d %H:%M"), "telefono": f"5730000000{i}",
+                      "nombre": f"Persona de ejemplo {i}", "perfil": perfil, "municipio": "Municipio de ejemplo",
+                      "pago": pago, "gramos_mes": gramos, "negado": negado, "credito_para": "Equipos y maquinaria",
+                      "asociados": "40" if perfil.startswith("Asociación") else "", "autorizacion": "2026-11-30 09:00",
+                      "canal": "WhatsApp"})
+    for i, (compra, util) in enumerate([("De 2 a 10 kg", "Sí, me sirve"), ("De 500 g a 2 kg", "Sí, me sirve"),
+                                        ("Menos de 500 g", "Depende del costo"), ("Más de 10 kg", "Sí, me sirve"),
+                                        ("De 2 a 10 kg", "No lo necesito")]):
+        filas.append({"fecha": (base - timedelta(days=i)).strftime("%Y-%m-%d %H:%M"), "telefono": f"5731000000{i}",
+                      "nombre": f"Compradora de ejemplo {i}", "perfil": "Comprador de oro", "municipio": "Ciudad",
+                      "compra_mes": compra, "origen_util": util, "autorizacion": "2026-11-30 09:00", "canal": "WhatsApp"})
+    filas.append({"fecha": "2026-11-29 10:00", "telefono": "573200000000", "nombre": "Entidad de ejemplo",
+                  "perfil": "Entidad financiera", "atiende_mineros": "Solo algunos", "autorizacion": "",
+                  "canal": "WhatsApp"})
     encabezado = sorted({c for f in filas for c in f})
-    return encabezado, uso.visitantes(filas), {"filas": len(filas), "visitantes": 10}, None
+    crudo = {"inscritos": (encabezado, filas),
+             "mensajes": (["fecha", "telefono", "nombre", "mensaje"], [{"fecha": "2026-11-29 11:00", "mensaje": "x"},
+                                                                       {"fecha": "2026-11-20 11:00", "mensaje": "y"}]),
+             "solicitudes": (["fecha", "telefono", "tipo", "estado"], [{"fecha": "2026-11-28 08:00", "tipo": "borrar",
+                                                                        "estado": "pendiente"}])}
+    datos = uso.preparar(crudo)
+    return datos, {"inscritos": 12, "mensajes": 2, "solicitudes": 1}, None
 
 
 class ModeloDeEjemplo:
     """Responde con la forma de Gemini y propuestas fijas por vicepresidencia. Solo existe en las pruebas."""
 
     IDEAS = {
-        "monetizacion": ("Cobrar una comisión visible por cada compra", "afiliados comisión venta ingreso",
-                         "Mostrar junto al precio cuánto gana PriceX por la venta y medir si cambia la compra."),
-        "producto": ("Avisar cuando baje el precio de lo que buscaste", "aviso rebaja correo seguimiento",
-                     "Guardar el pedido con permiso de la persona y escribirle cuando aparezca una opción más barata."),
-        "tecnologia": ("Guardar en caché las búsquedas repetidas del catálogo", "caché latencia servidor tokens",
-                       "Reusar la respuesta del catálogo durante una hora para las búsquedas idénticas."),
-        "gobernanza": ("Publicar una página de transparencia sobre la IA", "transparencia explicación reglas auditoría",
-                       "Explicar en una página qué hace la IA, qué hacen las reglas y qué datos se guardan."),
-        "marketing": ("Grabar videos cortos comparando precios reales", "videos redes alcance creadores",
-                      "Publicar tres videos semanales con comparaciones hechas en la página en vivo."),
+        "monetizacion": ("Cobrar al comprador una tarifa por lote trazado", "tarifa lote comprador cobro",
+                         "Ofrecer a tres compradores el lote con el origen verificado por una tarifa fija y medir cuántos pagan."),
+        "producto": ("Entregar el expediente de crédito en un PDF de una página", "expediente banco documento hoja",
+                     "Armar el expediente en una página que la cooperativa pueda leer en dos minutos."),
+        "tecnologia": ("Acortar la ficha que lee la IA en cada respuesta", "ficha tokens costo respuesta",
+                       "Dejar en la ficha solo lo que se pregunta y medir el costo por respuesta antes y después."),
+        "gobernanza": ("Publicar cómo se calculan los topes de subsistencia", "topes transparencia regla publicación",
+                       "Explicar en la página la regla de los 35 g y los 420 g con su fuente."),
+        "marketing": ("Llevar el video a los compradores del congreso", "video compradores congreso contacto",
+                      "Mandar el video y una propuesta de precio a los cinco compradores que se conocieron en Ibagué."),
     }
     OTRAS = {
-        "monetizacion": ("Plan pago para tiendas pequeñas", "suscripción tiendas plan mensual",
-                         "Ofrecer a tiendas pequeñas un tablero de demanda por una cuota mensual."),
-        "producto": ("Comparar dos opciones lado a lado", "tabla comparación lado diferencias",
-                     "Agregar una tabla que ponga dos opciones juntas con sus diferencias marcadas."),
-        "tecnologia": ("Medir cada día la calidad con un examen fijo", "examen diario calidad alarma",
-                       "Correr cada noche diez pedidos de examen y avisar si baja el acierto."),
-        "gobernanza": ("Borrar los registros de uso a los 90 días", "borrado registros plazo retención",
-                       "Fijar un plazo de 90 días para los registros de uso y borrarlos solos."),
-        "marketing": ("Alianza con creadores de tecnología", "alianza creadores reseñas código",
-                      "Dar a cinco creadores un código para que prueben PriceX en sus reseñas."),
+        "monetizacion": ("Cobrar a la cooperativa por cliente verificado", "cooperativa cliente pago verificado",
+                         "Proponer a una cooperativa un pago por cada minero que le llegue con el expediente listo."),
+        "producto": ("Avisar al minero cuando su expediente esté listo", "aviso expediente listo mensaje",
+                     "Mandarle un mensaje al minero cuando complete tres meses de ventas trazadas."),
+        "tecnologia": ("Responder sin IA las preguntas de costos", "preguntas costos respuesta guardada",
+                       "Guardar respuestas fijas para las cinco preguntas de plata más comunes."),
+        "gobernanza": ("Revisar cada mes las solicitudes de borrado", "borrado revisión plazo solicitudes",
+                       "Fijar un día al mes para atender los pedidos de borrar datos."),
+        "marketing": ("Alianza con la asociación de profesionales mineros", "alianza gremio asociación evento",
+                      "Pedir un espacio en la próxima reunión del gremio para mostrar el piloto."),
     }
 
     def __init__(self, dia=1, repetir=None, incompleta=None, sin_respaldo_una_vez=(), sin_respaldo_siempre=(),
@@ -145,16 +183,17 @@ class ModeloDeEjemplo:
         self.uso["tokens_salida"] += 400
         if "revisas" in sistema:
             ids = re.findall(r"^## (P-\d{4}) \(([^)]+)\)", contenido, re.M)
-            veredictos = {"VP de Monetización": ("con condiciones", "", "Mostrar la comisión al lado del precio"),
-                          "VP de Marketing y Comercial": ("bloquear", "Pide guardar el texto de los mensajes", "")}
+            veredictos = {"VP de Monetización": ("con condiciones", "", "Cobrar con un aliado vigilado"),
+                          "VP de Marketing y Comercial": ("bloquear", "Pide listar a los inscritos por municipio", "")}
             return [{"id": pid, "veredicto": veredictos.get(nombre, ("sin reparos", "", ""))[0],
                      "riesgo": veredictos.get(nombre, ("", "", ""))[1],
                      "condicion": veredictos.get(nombre, ("", "", ""))[2]} for pid, nombre in ids]
         vp = next(v for v in VPS if f"Eres la {v['nombre']} " in sistema)
-        if "vas a usar PriceX tú misma" in sistema:
-            n = int(re.search(r"Escribe (\d+) pedidos", sistema).group(1))
-            return {"pedidos": [f"pedido {k} de {vp['corto']} dia {self.dia}" + (" nevera" if k % 3 == 0 else "")
-                                for k in range(n)] + [["primer mensaje de ejemplo", "¿y en azul?"]]}
+        escribir = re.search(r"Escribe (\d+) conversaciones distintas", sistema)
+        if escribir:
+            n = int(escribir.group(1))
+            return {"conversaciones": [f"mensaje {k} de {vp['corto']} dia {self.dia}" + (" nevera" if k % 3 == 0 else "")
+                                       for k in range(n)] + [["primer mensaje de ejemplo", "¿y cuánto cobran?"]]}
         self.vistas[vp["id"]] = self.vistas.get(vp["id"], 0) + 1
         if vp["id"] == self.incompleta and self.vistas[vp["id"]] == 1:
             return {"titulo": "Algo a medias"}
@@ -168,17 +207,17 @@ class ModeloDeEjemplo:
             titulo = self.titulo_raro
         sin_respaldo = vp["id"] in self.siempre or (vp["id"] in self.una_vez and "nada verificable" not in contenido)
         leidos = re.findall(r"^\[(F\d+)\][^\n]*\n<<<\n(.*?)\n>>>", contenido, re.M | re.S)
-        medida = re.search(r"últimos 7 días: ([^\n]+)", contenido)
+        medida = re.search(r"^- Inscritos al piloto: ([^\n]+)", contenido, re.M)
         if sin_respaldo or not leidos:
             evidencia, dato = [{"fuente": "F1", "cita": "una frase que ningún artículo de ejemplo dijo nunca"}], ""
         else:
             fid, texto_ = leidos[0]
             evidencia = [{"fuente": fid, "cita": "«" + texto_.split(". ")[0] + "»"}, {"fuente": "F3", "cita": "x " * 8}]
-            caso = re.search(r"^\[(U-\d{3})\] \([^)]*\) Pedido: «[^»]*» → PriceX: «([^»]*)»", contenido, re.M)
+            caso = re.search(r"^\[(U-\d{3})\] \([^)]*\) Escribió: «[^»]*» → Chat: «([^»]*)»", contenido, re.M)
             if caso and vp["id"] != "gobernanza":
                 evidencia.append({"fuente": caso.group(1), "cita": caso.group(2)})
-            dato = ("Costo por pedido: US$ 0,0012 (unos $4)" if vp["id"] == "tecnologia" else
-                    "El 80 % de los visitantes vuelve" if vp["id"] == "marketing" else
+            dato = ("Costo por respuesta: US$ 0,0012 (unos $4)" if vp["id"] == "tecnologia" else
+                    "El 80 % de los compradores paga" if vp["id"] == "marketing" else
                     medida.group(1) if medida and vp["id"] == "producto" else "")
         return {
             "titulo": titulo,
@@ -186,31 +225,35 @@ class ModeloDeEjemplo:
             "evidencia": evidencia + [{"fuente": "F99", "cita": "fuente inventada por el modelo de ejemplo"}],
             "problema": f"Hoy falta {palabras_}.",
             "propuesta": propuesta,
+            "dinero": f"Supuesto: tres compradores pagarían $50.000 por lote ({vp['corto']}).",
             "metrica": vp["metricas"][0] if vp["id"] != "marketing" else "Seguidores en redes",
             "impacto": 4, "esfuerzo": "S" if vp["id"] == "producto" else "M",
-            "experimento": {"prueba": "Una semana con la mitad de las visitas.",
-                            "criterio_exito": "Subir 10 % frente a la otra mitad" if vp["id"] != "gobernanza" else "",
+            "experimento": {"prueba": "Dos semanas con los contactos del congreso.",
+                            "criterio_exito": "Que paguen 3 de 10" if vp["id"] != "gobernanza" else "",
                             "dias": 14},
-            "riesgos": ["Que pocos visitantes lo usen"],
+            "riesgos": ["Que nadie quiera pagar"],
             "dato_interno": dato,
         }
 
 
 class MotorDeEjemplo:
-    """Hace las veces de PriceX en las pruebas: responde con eventos de ejemplo y gasta una consulta por mensaje."""
-    productos, ciudades = ["celular", "televisor"], ["Bogotá", "Ibagué"]
+    """Hace las veces del chat en las pruebas: responde con eventos de ejemplo y gasta una consulta por mensaje."""
+    menu = ["Inscribirme al piloto", "Simular una venta"]
+    perfiles = ["Minero con título", "Comprador de oro"]
+    preguntas = ["¿Cuánto cuesta?"]
 
     def atender(self, turnos, llamar, sesion):
         salida = []
-        for texto_ in turnos:
+        for i, texto_ in enumerate(turnos):
             llamar("instrucciones", texto_)
             falla = "nevera" in texto_
+            evento = {"turno": i + 1, "ia": not falla, "ia_descartada": False, "no_se": falla, "otra_vez": False,
+                      "faq": "", "simulacion": False, "inscripcion": "", "equipo": False, "borrado": False,
+                      "limite": False, "pregunta_precio": bool(uso_producto.PRECIOS.search(texto.normalizar(texto_))),
+                      "consultas": 1, "segundos_modelo": 1.5, "tokens_entrada": 2400, "tokens_salida": 120,
+                      "costo_usd": 0.0012}
             salida.append({"pedido": texto_, "respuesta": f"Respuesta de ejemplo número uno para {texto_}",
-                           "primera": None,
-                           "evento": {"producto": None if falla else "celular", "accion": "recomendar",
-                                      "situacion": "sin_resultados" if falla else "recomendar", "consultas": 2,
-                                      "segundos_modelo": 3.0, "costo_usd": 0.0012,
-                                      "agentes": {"Intérprete": {"usado": 1}}, "descartes": {"otro_producto": 2}}})
+                           "evento": evento})
         return salida
 
 
@@ -254,13 +297,11 @@ def repo_de_prueba():
     shutil.copytree(RAIZ / "producto", carpeta / "producto")
     shutil.copytree(RAIZ / "marca", carpeta / "marca")
     producto = carpeta / "asesorado"
-    (producto / "resultados" / "gemini").mkdir(parents=True)
+    producto.mkdir()
     (producto / "README.md").write_text(README_DE_EJEMPLO, encoding="utf-8")
-    (producto / "resultados" / "gemini" / "resumen.json").write_text(json.dumps({
-        "fecha_corrida": "2026-11-26T20:46:48",
-        "resumenes": {"v2, pedidos": {"recomendables": 25, "top1": 25, "graves": 0, "segundos_mediana": 4.01}}}))
-    (producto / "app.py").write_text("MAX_CARACTERES = 300\nMAX_MENSAJES_SESION = 20\nMAX_MENSAJES_DIA = 300\n")
-    (producto / ".gitignore").write_text(".streamlit/secrets.toml\n")
+    for ruta, contenido in CODIGO_DE_EJEMPLO.items():
+        (producto / ruta).parent.mkdir(parents=True, exist_ok=True)
+        (producto / ruta).write_text(contenido, encoding="utf-8")
     return carpeta
 
 
@@ -268,7 +309,7 @@ def sesion(carpeta, dia, modelo, gh, uso_real=None):
     ahora = datetime(2026, 12, 1, 6, 20, tzinfo=BOGOTA) + timedelta(days=dia - 1)
     gh._creado = ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     return reunion.sesionar(raiz=carpeta, modelo=modelo, gh=gh, ahora=ahora,
-                            uso_real=uso_real or filas_de_ejemplo(), investigar=investigar_de_ejemplo,
+                            uso_real=uso_real or hoja_de_ejemplo(), investigar=investigar_de_ejemplo,
                             info={"estrellas": 3, "forks": 1, "seguidores": 2, "issues_abiertos": 0},
                             salida=lambda *_: None, motor=MotorDeEjemplo(), llamador=llamador_de_ejemplo())
 
@@ -374,7 +415,8 @@ class PruebaPropuesta(unittest.TestCase):
 
     def crudo(self, **cambios):
         base = {"titulo": "Una mejora", "tendencia": "Pasa algo [F1] https://malo.com", "problema": "Un problema",
-                "propuesta": "Hacer algo", "metrica": "costo por pedido", "impacto": 5, "esfuerzo": "medio",
+                "propuesta": "Hacer algo", "dinero": "Baja el costo por respuesta a la mitad (supuesto)",
+                "metrica": "costo por respuesta con IA", "impacto": 5, "esfuerzo": "medio",
                 "experimento": {"prueba": "Probar", "criterio_exito": "Bajar 20 %", "dias": 200},
                 "riesgos": ["uno", "dos", "tres", "cuatro"],
                 "evidencia": [{"fuente": "F1", "cita": "«el 70 %, de los compradores usa alertas de precio»"},
@@ -410,6 +452,11 @@ class PruebaPropuesta(unittest.TestCase):
     def test_incompleta(self):
         with self.assertRaises(Incompleta):
             validar({"titulo": "solo esto"}, POR_ID["producto"], [], "")
+
+    def test_sin_dinero_es_incompleta(self):
+        with self.assertRaises(Incompleta) as error:
+            validar(self.crudo(dinero=""), POR_ID["monetizacion"], self.FUENTES, "")
+        self.assertIn("dinero", str(error.exception))
 
     def test_puntaje(self):
         p, _ = validar(self.crudo(), POR_ID["tecnologia"], self.FUENTES, "Costo: US$ 0,0012 por pedido.")
@@ -504,26 +551,45 @@ class PruebaInvestigacion(unittest.TestCase):
 class PruebaMediciones(unittest.TestCase):
     def setUp(self):
         self.carpeta = repo_de_prueba() / "asesorado"
-        self.encabezado, self.filas, _, _ = filas_de_ejemplo()
+        self.datos, _, _ = hoja_de_ejemplo()
         self.ahora = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
 
-    def test_solo_visitantes(self):
-        self.assertEqual(len(self.filas), 10)
-
     def test_mediciones_con_datos_reales(self):
-        m = instrumentos.medir(self.filas, self.encabezado, self.ahora, self.carpeta,
-                               {"estrellas": 3, "forks": 1, "seguidores": 2})
+        m = instrumentos.medir(self.datos, self.ahora, self.carpeta, {"estrellas": 3, "forks": 1, "seguidores": 2})
         texto_ = {vp: instrumentos.como_texto(l) for vp, l in m.items()}
-        self.assertIn("10 mensajes en 5 sesiones", texto_["comun"])
-        self.assertIn("10 mensajes; 10 con un producto entendido", texto_["producto"])
-        self.assertIn("Intérprete: 1 de 11 (9 %)", texto_["tecnologia"])
-        self.assertIn("comisión de 4 %", texto_["monetizacion"])
-        self.assertIn("3 estrellas", texto_["marketing"])
+        self.assertIn("Inscritos al piloto: 12 personas en total", texto_["comun"])
+        self.assertIn("compradores de oro: 5; entidades financieras: 1", texto_["monetizacion"])
+        self.assertIn("(dicen representar a 40 mineros)", texto_["monetizacion"])
+        self.assertIn("Sí, me sirve: 3 (60 %)", texto_["monetizacion"])
+        # 35 + 100 + 20 + 0 + 500 g (quien prefirió no decir no cuenta), a $400.000 y con la comisión de 0,5 % del README
+        self.assertIn("655 g al mes entre 5 respuestas, unos $262.000.000", texto_["monetizacion"])
+        self.assertIn("dejarían $1.310.000 al mes. Es un piso", texto_["monetizacion"])
+        self.assertIn("Efectivo: 4 (67 %)", texto_["producto"])
+        self.assertIn("3 en pruebas/", texto_["tecnologia"])
+        self.assertIn("Inscritos sin autorización de datos registrada: 1 de 12", texto_["gobernanza"])
+        self.assertIn("1 en total; 1 sin marcar como atendidos", texto_["gobernanza"])
         self.assertIn("0 posibles hallazgos", texto_["gobernanza"])
-        self.assertIn("no está afiliado a Mercado Libre: sí", texto_["gobernanza"])
+        self.assertIn("docs/privacidad.html: sí", texto_["gobernanza"])
+        self.assertIn("no recibe depósitos ni presta plata propia: sí", texto_["gobernanza"])
+        self.assertIn("3 estrellas", texto_["marketing"])
+
+    def test_pocas_respuestas_no_se_detallan(self):
+        m = instrumentos.medir(self.datos, self.ahora, self.carpeta, None)
+        financieras = next(l for l in m["monetizacion"] if "entidades financieras, ¿atienden" in l["etiqueta"])
+        self.assertIn("con menos de 5 no se muestra", financieras["valor"])
+        self.assertNotIn("Solo algunos", financieras["valor"])
+        publico = json.dumps(m, ensure_ascii=False)
+        self.assertNotIn("Persona de ejemplo", publico)             # ni nombres
+        self.assertNotIn("573", publico)                            # ni teléfonos
+        self.assertNotIn("Municipio de ejemplo", publico)           # ni municipios
+
+    def test_piso_en_gramos(self):
+        self.assertEqual([instrumentos.piso_en_gramos(t) for t in
+                          ("Menos de 35 g", "De 35 a 100 g", "De 500 g a 2 kg", "De 2 a 10 kg", "Más de 2 kg",
+                           "Prefiero no decir", "")], [0.0, 35.0, 500.0, 2000.0, 2000.0, None, None])
 
     def test_sin_hoja_lo_dice(self):
-        m = instrumentos.medir(None, None, self.ahora, self.carpeta, None)
+        m = instrumentos.medir(None, self.ahora, self.carpeta, None)
         self.assertIn("no está conectada", instrumentos.como_texto(m["producto"]))
         self.assertIn("no se pudo consultar", instrumentos.como_texto(m["marketing"]))
 
@@ -538,30 +604,43 @@ class PruebaMediciones(unittest.TestCase):
 class PruebaExpediente(unittest.TestCase):
     def test_lee_el_repositorio_real(self):
         carpeta = repo_de_prueba() / "asesorado"
-        por_vp, procedencia = expediente.leer(carpeta, "dueno/producto")
-        self.assertIn("## 7. Caso de negocio", por_vp["monetizacion"])
-        self.assertNotIn("## 7. Caso de negocio", por_vp["producto"])
-        self.assertIn("v2, pedidos: mejor opción en el primer puesto en 25 de 25", por_vp["tecnologia"])
-        self.assertIn("mensajes con IA por visita: 20", por_vp["marketing"])
+        por_vp, procedencia = expediente.leer(carpeta, "dueno/producto", "el proyecto")
+        self.assertIn("## Modelo de negocio y ruta regulatoria", por_vp["monetizacion"])
+        self.assertNotIn("## Modelo de negocio y ruta regulatoria", por_vp["producto"])
+        self.assertIn("- Minero con título: regalías 4 %, fondo de cierre 3 %, cuota del crédito 12 %", por_vp["producto"])
+        self.assertIn("El reparto no tiene hoy un rubro para el proyecto", por_vp["monetizacion"])
+        self.assertIn("«¿Cuánto cuesta?»: «Para el minero, registrarse no cuesta.", por_vp["marketing"])
+        self.assertIn("Modelo de IA de las preguntas libres: gemini-de-ejemplo", por_vp["tecnologia"])
+        self.assertIn("# Expediente del proyecto", por_vp["gobernanza"])
         self.assertEqual(procedencia["repositorio"], "dueno/producto")
+        self.assertIn("las reglas de reparto", procedencia["que_leyo"])
 
     def test_sin_repositorio_no_hay_sesion(self):
         with self.assertRaises(expediente.SinProducto):
             expediente.leer(Path(tempfile.mkdtemp()), "dueno/producto")
 
+    def test_otro_repositorio_no_sirve(self):
+        carpeta = repo_de_prueba() / "asesorado"
+        subprocess.run(["git", "init", "-q", str(carpeta)], check=True)
+        subprocess.run(["git", "-C", str(carpeta), "remote", "add", "origin", "https://github.com/Dueno/Otro.git"], check=True)
+        with self.assertRaises(expediente.SinProducto):
+            expediente.leer(carpeta, "dueno/producto")
+        expediente.leer(carpeta, "dueno/otro")  # el mismo repositorio, con otras mayúsculas, sí sirve
+
 
 class PruebaUsoDelProducto(unittest.TestCase):
-    def test_pedidos_validos(self):
-        crudo = {"pedidos": ["  tele de 55  ", "TELE DE 55", ["celular", "¿y en azul?", "tercero"], "", 7, "x" * 400]}
-        pedidos = uso_producto.validar_pedidos(crudo, 10)
-        self.assertEqual(pedidos, [["tele de 55"], ["celular", "¿y en azul?"], ["x" * 300]])
+    def test_conversaciones_validas(self):
+        larga = [f"mensaje {k}" for k in range(12)]
+        crudo = {"conversaciones": ["  hola  ", "HOLA", larga, "", 7, "x" * 600]}
+        conversaciones = uso_producto.validar_pedidos(crudo, 10)
+        self.assertEqual(conversaciones, [["hola"], larga[:config.MAX_MENSAJES_POR_CONVERSACION], ["x" * 400]])
 
     def test_repite_lo_que_fallo_y_completa(self):
         vp, tema = POR_ID["producto"], POR_ID["producto"]["temas"][0]
-        pedidos = uso_producto.escribir_pedidos(vp, tema, MotorDeEjemplo(), ModeloDeEjemplo(), 5,
-                                                [["nevera de 300 litros"]])
-        self.assertEqual(len(pedidos), 5)
-        self.assertEqual(pedidos[0], ["nevera de 300 litros"])
+        conversaciones = uso_producto.escribir_pedidos(vp, tema, MotorDeEjemplo(), ModeloDeEjemplo(), 5,
+                                                       [["nevera de 300 litros"]])
+        self.assertEqual(len(conversaciones), 5)
+        self.assertEqual(conversaciones[0], ["nevera de 300 litros"])
 
     def test_cuota_del_dia(self):
         def agotada(i, m):
@@ -575,40 +654,47 @@ class PruebaUsoDelProducto(unittest.TestCase):
         self.assertEqual(llamador.uso["consultas"], 1)  # después del freno no gasta más
 
     def test_tope_reparte_por_igual(self):
-        pedidos = {vp["id"]: [[f"pedido {k} de {vp['id']}"] for k in range(10)] for vp in VPS}
+        pedidos = {vp["id"]: [[f"mensaje {k} de {vp['id']}"] for k in range(10)] for vp in VPS}
         resultados = uso_producto.hacer_pedidos(pedidos, MotorDeEjemplo(), llamador_de_ejemplo(tope=20), hilos=1)
         self.assertEqual(sorted(len(v) for v in resultados.values()), [4, 4, 4, 4, 4])
 
     def test_lo_que_vio(self):
-        pedidos = {"producto": [["celular barato"], ["nevera grande"], ["primer mensaje", "¿y en azul?"]]}
+        pedidos = {"producto": [["¿cuánto cobran por lote?"], ["nevera grande"], ["hola", "quiero inscribirme"]]}
         lista = uso_producto.hacer_pedidos(pedidos, MotorDeEjemplo(), llamador_de_ejemplo(), hilos=2)["producto"]
         texto_ = instrumentos.como_texto(uso_producto.resumir(lista, repetidos=2))
-        self.assertIn("Pedidos hechos a PriceX hoy: 3 (1 conversación de dos mensajes)", texto_)
-        self.assertIn("no encontró nada que cumpla: 1", texto_)
+        self.assertIn("Conversaciones con el chat hoy: 3, con 4 mensajes", texto_)
+        self.assertIn("no supo responder: 1", texto_)
+        self.assertIn("hablaban de plata (precios, comisiones, pagos, ganancias): 1; el chat no supo responder 0", texto_)
         self.assertIn("repitió tal cual: 2; hoy siguen fallando 1", texto_)
         fuentes = uso_producto.fuentes_de_uso(uso_producto.ejemplos(lista), 7)
-        self.assertEqual((fuentes[0]["id"], fuentes[0]["clase"]), ("U-007", "no encontró nada que cumpla"))
+        self.assertEqual((fuentes[0]["id"], fuentes[0]["clase"]), ("U-007", "no supo responder"))
         self.assertTrue(verificar_cita("Respuesta de ejemplo número uno para nevera grande", fuentes[0]["texto"]))
         self.assertEqual(uso_producto.fallas_para_repetir(lista), [["nevera grande"]])
 
-    def test_con_el_pricex_real(self):
-        """Corre el equipo de agentes de verdad, desde el repositorio de PriceX, con el modelo caído: así se comprueba
-        que la mesa sabe cargarlo y leer sus respuestas sin gastar consultas. Se salta si el repositorio no está."""
-        carpeta = Path(os.environ.get("MESA_PRICEX_PRUEBA") or RAIZ / "asesorado")
-        if not (carpeta / "pricex" / "multiagente.py").exists():
-            self.skipTest("no está el repositorio de PriceX")
+    def test_con_el_chat_real(self):
+        """Conversa con el chat de verdad, desde el repositorio del proyecto, con el modelo caído: así se comprueba que
+        la mesa sabe cargarlo y leer sus respuestas sin gastar consultas. Se salta si el repositorio no está."""
+        carpeta = Path(os.environ.get("MESA_PRODUCTO_PRUEBA") or RAIZ / "asesorado")
+        if not (carpeta / "bot" / "flujo.py").exists():
+            self.skipTest("no está el repositorio del proyecto")
         motor = uso_producto.Motor(carpeta)
 
         def caido(i, m):
             raise RuntimeError("sin red en las pruebas")
         llamador = uso_producto.Llamador(por_minuto=1000, consultar=caido)
         llamador.dormir = lambda segundos: None
-        pedidos = {"producto": [["tele de 55 que no pase de 2 palos"], ["algo para regalar", "¿y algo más barato?"]]}
-        lista = uso_producto.hacer_pedidos(pedidos, motor, llamador, hilos=1)["producto"]
-        self.assertEqual(len(lista), 2)
-        self.assertTrue(all(t["evento"]["origen"] == "mesa" for it in lista for t in it["turnos"]))
-        self.assertTrue(lista[0]["turnos"][0]["respuesta"])
-        self.assertIn("Pedidos hechos a PriceX hoy: 2", instrumentos.como_texto(uso_producto.resumir(lista)))
+        pedidos = {"monetizacion": [
+            ["hola", "Simular una venta", "Con título", "28", "Sin crédito"],
+            ["¿cuánto cobran por cada lote?"],
+            ["hola", "Inscribirme al piloto", "si", "Comprador de oro", "Ana Pérez", "Medellín, Antioquia",
+             "De 2 a 10 kg", "Sí, me sirve"]]}
+        lista = uso_producto.hacer_pedidos(pedidos, motor, llamador, hilos=1)["monetizacion"]
+        self.assertEqual(len(lista), 3)
+        self.assertEqual([uso_producto.clasificar(it) for it in lista],
+                         ["simuló una venta", "respondió una pregunta frecuente", "completó la inscripción"])
+        self.assertTrue(lista[1]["turnos"][0]["evento"]["pregunta_precio"])
+        self.assertEqual(lista[2]["turnos"][-1]["evento"]["inscripcion"], "Comprador de oro")
+        self.assertIn("Conversaciones con el chat hoy: 3", instrumentos.como_texto(uso_producto.resumir(lista)))
 
 
 # ------------------------------------------------------------------ La reunión de punta a punta
@@ -631,22 +717,24 @@ class PruebaReunion(unittest.TestCase):
         a1 = sesion(self.carpeta, 1, m1, self.gh)
         por_vp = {p["vp"]: p for p in a1["propuestas"]}
         self.assertEqual(len(a1["propuestas"]), 5)
-        self.assertEqual(m1.uso["consultas"], 14)  # 5 listas de pedidos, 5 propuestas, 1 a medias, 2 sin respaldo y 1 revisión
+        self.assertEqual(m1.uso["consultas"], 14)  # 5 listas de conversaciones, 5 propuestas, 1 a medias, 2 sin respaldo y 1 revisión
         self.assertEqual(a1["uso"]["resumen"]["pedidos"], 5 * config.CONSULTAS_POR_VP)
+        self.assertEqual(a1["uso"]["resumen"]["unidad"], "conversaciones")
         self.assertTrue((self.carpeta / a1["uso"]["resumen"]["archivo"]).exists())
         uso_producto_ = [e for e in por_vp["producto"]["evidencia"] if e.get("tipo") == "uso"]
         self.assertTrue(uso_producto_ and uso_producto_[0]["verificada"])
-        self.assertIn("prueba verificada en su uso de PriceX", por_vp["producto"]["ice"]["explicacion"])
-        self.assertIn("le hicieron 30 pedidos a PriceX", a1["resumen"])
-        self.assertIn("en sus conversaciones con PriceX", a1["resumen"])
+        self.assertIn("prueba verificada en su uso del chat del proyecto", por_vp["producto"]["ice"]["explicacion"])
+        self.assertIn("tuvieron 30 conversaciones con el chat del proyecto", a1["resumen"])
+        self.assertIn("en sus conversaciones con el chat del proyecto", a1["resumen"])
         self.assertTrue(por_vp["monetizacion"]["respaldo"])
+        self.assertTrue(por_vp["monetizacion"]["dinero"].startswith("Supuesto:"))
         self.assertFalse(por_vp["gobernanza"]["respaldo"])
         self.assertNotIn(por_vp["gobernanza"]["id"], a1["para_hoy"])      # sin respaldo no se decide hoy
         self.assertEqual(por_vp["marketing"]["estado"], "bloqueada")
         self.assertNotIn(por_vp["marketing"]["id"], a1["para_hoy"])
-        self.assertTrue(por_vp["tecnologia"]["dato_verificado"])
+        self.assertTrue(por_vp["tecnologia"]["dato_verificado"])           # copiada del README
         self.assertFalse(por_vp["marketing"]["dato_verificado"])
-        self.assertTrue(por_vp["producto"]["dato_verificado"])             # cifra copiada de sus mediciones
+        self.assertTrue(por_vp["producto"]["dato_verificado"])             # copiada de sus mediciones
         self.assertEqual([(e["tipo"], e["verificada"]) for e in por_vp["producto"]["evidencia"]],
                          [("articulo", True), ("articulo", False), ("uso", True)])
         self.assertEqual(por_vp["producto"]["evidencia"][0]["medio"], "ejemplo.org")
@@ -654,20 +742,26 @@ class PruebaReunion(unittest.TestCase):
         ice = {p["id"]: p["ice"]["total"] for p in a1["propuestas"]}
         self.assertEqual([ice[i] for i in a1["para_hoy"]], sorted((ice[i] for i in a1["para_hoy"]), reverse=True))
         self.assertIn("leyeron 10 artículos", a1["resumen"])
-        self.assertIn("producto", a1["mediciones"])
-        self.assertEqual(a1["lecturas"]["hoja"]["visitantes"], 10)
+        self.assertEqual(a1["lecturas"]["hoja"]["inscritos"], 12)
+        self.assertEqual(a1["producto"]["chat"], "el chat del proyecto")
+        sistema_monetizacion = next(s for s, c in m1.pedidos if "Eres la VP de Monetización de una mesa" in s)
+        self.assertIn("El foco de la mesa, puesto por el dueño: Cómo gana dinero el proyecto", sistema_monetizacion)
+        self.assertIn('"dinero"', sistema_monetizacion)
 
         cuerpo = self.gh.issues[0]["body"]
         self.assertEqual(cuerpo.count("- [ ] Aprobar"), 4)        # la bloqueada no se decide
+        self.assertIn("> Dinero: Supuesto:", cuerpo)
         self.assertNotIn("@alguien", cuerpo)                     # sin menciones que avisen a nadie
         pagina = (self.carpeta / "sitio" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("<script>alert", pagina)
         self.assertIn("&lt;script&gt;", pagina)
         self.assertIn("Lo que midió cada vicepresidencia", pagina)
-        self.assertIn("Lo que vio cada vicepresidencia usando PriceX", pagina)
+        self.assertIn("Lo que vio cada vicepresidencia usando el chat del proyecto", pagina)
+        self.assertIn("<dt>El dinero</dt>", pagina)
         self.assertIn("No aparece tal cual en su fuente", pagina)
         self.assertIn('id="U-', pagina)
-        self.assertTrue((self.carpeta / "sitio" / "marca" / "pricex-logo.png").exists())
+        self.assertNotIn("PriceX", pagina)
+        self.assertTrue((self.carpeta / "sitio" / "marca" / "fintech-minera.svg").exists())
         estado = json.loads((self.carpeta / "estado" / "bandido.json").read_text())
         self.assertEqual(estado["marketing"][por_vp["marketing"]["tema"]]["b"], 1.5)
 
@@ -695,6 +789,7 @@ class PruebaReunion(unittest.TestCase):
         self.assertIn("habían fallado y repitió tal cual: 2; hoy siguen fallando 2", lecturas)
         self.assertEqual([estados[i] for i in ids], ["aprobada", "descartada", "aprobada", "pendiente"])
         self.assertEqual(memoria.buscar(ids[2])["nota"], "buena idea")
+        self.assertEqual(memoria.buscar(ids[2])["producto"], "Jdpachon9/fintech-minera")
         self.assertIn("se aprobaron 2 y se descartó 1", a2["resumen"])
         self.assertTrue(any("se parece mucho" in c for _, c in m2.pedidos))
         self.assertTrue(all(v["tema"] != next(x["tema"] for x in a1["vps"] if x["vp"] == v["vp"]) for v in a2["vps"]))
@@ -708,12 +803,38 @@ class PruebaReunion(unittest.TestCase):
         self.assertIn(1, self.gh.cerrados)
         self.assertEqual(a9["numero"], 3)
 
+    def test_cambio_de_producto(self):
+        """La mesa venía de asesorar a PriceX: sus ideas no se mezclan con las del proyecto nuevo y sus actas se siguen
+        viendo bien, con su logo y sus temas de entonces."""
+        estado = self.carpeta / "estado"
+        estado.mkdir()
+        (estado / "propuestas.jsonl").write_text(json.dumps({
+            "id": "P-0001", "sesion": "2026-11-30", "fecha": "2026-11-30", "vp": "monetizacion", "vp_corto": "Monetización",
+            "tema": "afiliados", "titulo": "Idea vieja de comisiones de afiliados", "resumen": "x",
+            "texto_comparable": "Idea vieja de comisiones de afiliados", "ice": 40, "estado": "pendiente", "nota": "",
+            "issue": None}, ensure_ascii=False) + "\n", encoding="utf-8")
+        (estado / "mesa.json").write_text(json.dumps({"sesiones": 4, "ultimo_tema": {"monetizacion": "afiliados"},
+                                                      "ultima_sesion": "2026-11-30",
+                                                      "fallas_de_uso": {"producto": [["tele de 55"]]}}))
+        (self.carpeta / "actas").mkdir()
+        shutil.copy(RAIZ / "actas" / "2026-12-04.json", self.carpeta / "actas" / "2026-12-04.json")
+        modelo = ModeloDeEjemplo()
+        a = sesion(self.carpeta, 2, modelo, self.gh)
+        self.assertTrue(any("Desde esta sesión la mesa asesora el proyecto" in x for x in a["avisos"]))
+        self.assertFalse(any("Idea vieja de comisiones" in c for _, c in modelo.pedidos))
+        self.assertFalse(any("tele de 55" in str(t) for t in modelo.pedidos))
+        self.assertEqual(a["numero"], 5)
+        vieja = (self.carpeta / "sitio" / "actas" / "2026-12-04.html").read_text(encoding="utf-8")
+        self.assertIn("PriceX", vieja)
+        self.assertIn("Comisiones de afiliados", vieja)
+        self.assertTrue((self.carpeta / "sitio" / "marca" / "pricex-logo.png").exists())
+
     def test_json_invalido_se_pide_de_nuevo(self):
         from mesa.llm import JSONInvalido
 
         class Torpe(ModeloDeEjemplo):
             def json(self, sistema, contenido):
-                if "Eres la VP de Producto " in sistema and "no era JSON" not in contenido:
+                if ("Eres la VP de Producto de una mesa" in sistema and "no era JSON" not in contenido):
                     self.uso["consultas"] += 1
                     raise JSONInvalido("la respuesta no era JSON válido")
                 return super().json(sistema, contenido)
@@ -735,8 +856,10 @@ class PruebaReunion(unittest.TestCase):
 
     def test_pagina_vacia(self):
         from mesa.producto import leer
-        sitio = actas.construir_sitio(self.carpeta, leer(self.carpeta / "producto" / "pricex.md"), {}, "https://x")
-        self.assertIn("Todavía no hay actas", (sitio / "index.html").read_text(encoding="utf-8"))
+        sitio = actas.construir_sitio(self.carpeta, leer(self.carpeta / "producto" / "fintech-minera.md"), {}, "https://x")
+        pagina = (sitio / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Todavía no hay actas", pagina)
+        self.assertIn("Ver la página del proyecto", pagina)
 
 
 if __name__ == "__main__":
