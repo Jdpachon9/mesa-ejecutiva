@@ -1,13 +1,13 @@
 {
- "sesiones": 4,
+ "sesiones": 5,
  "ultimo_tema": {
-  "monetizacion": "afiliados",
-  "producto": "comparar",
-  "tecnologia": "catalogo_real",
-  "gobernanza": "consumidor",
-  "marketing": "canales"
+  "monetizacion": "premium_pymes",
+  "producto": "historial_precio",
+  "tecnologia": "evaluacion",
+  "gobernanza": "precios_enganosos",
+  "marketing": "comunidad"
  },
- "ultima_sesion": "2026-12-04",
+ "ultima_sesion": "2026-12-05",
  "fuentes_usadas": {
   "https://www.hollywoodreporter.com/tv/tv-news/watch-dancing-with-the-stars-finale-2026-season-35-free-abc-1236762567/": "2026-11-30",
   "https://www.hollywoodreporter.com/tv/tv-news/watch-billy-evans-cbs-sunday-morning-interview-online-free-1236755562/": "2026-11-30",
@@ -36,7 +36,23 @@
   "https://www.thenews.com.pk/latest/1422683-meta-announces-major-pause-in-planned-updates": "2026-12-04",
   "https://wwd.com/sourcing-journal/industry-news/authentic-brands-group-genesys-ai-partnership-1239464339/": "2026-12-04",
   "https://www.finanznachrichten.de/nachrichten-2026-11/70058213-bioscience-health-innovations-inc-announces-its-subsidiary-vitalcore-research-has-executed-master-distribution-agreement-with-rule-imports-200.htm": "2026-12-04",
-  "https://www.rermag.com:443/news-analysis/supply-side/news/55421417/brass-knuckle-introduces-anti-fog-safety-eyewear-for-winter-work": "2026-12-04"
+  "https://www.rermag.com:443/news-analysis/supply-side/news/55421417/brass-knuckle-introduces-anti-fog-safety-eyewear-for-winter-work": "2026-12-04",
+  "https://www.timesleader.com/news/1766725/downtown-wilkes-barre-holiday-market-and-small-business-saturday-festivities-bring-music-and-merriment": "2026-12-05",
+  "https://www.insightnews.com/business/ai-can-help-your-small-business-but-is-it-helping-your-bottom-line/article_6c322cf5-6757-46fd-b475-387c6a977e44.html": "2026-12-05",
+  "https://mashable.com/tech/nov-29-hostdeal-unlimited-plan-lifetime-subscription": "2026-12-05",
+  "https://www.techradar.com/pro/host-five-websites-for-less-than-usd18-a-year-with-hosting-coms-black-friday-deal": "2026-12-05",
+  "https://www.aol.co.uk/articles/misleading-sales-tactics-banned-black-000100000.html": "2026-12-05",
+  "https://www.androidpolice.com/gemini-chatgpt-black-friday-deals-saved-money/": "2026-12-05",
+  "https://www.bbc.co.uk/news/articles/ckgj3wdp62glo": "2026-12-05",
+  "https://abc30.com/story/watching-wallet-avoiding-scams-black-friday-shopping/20080949/": "2026-12-05",
+  "https://investinglive.com/education/it-s-finally-here-take-profit-trader-launches-end-of-day-drawdown-in-funded-accounts-with-true-daily-payouts/": "2026-12-05",
+  "https://leadership.ng/andela-openai-miva-put-200-developers-to-work-on-ai-learning-solutions/": "2026-12-05",
+  "https://www.timesfreepress.com/news/2026/nov/05/anthropic-is-rapidly-accelerating-ai-development-amid-slowdown-calls-outside-research-group-says/": "2026-12-05",
+  "https://econotimes.com/METR-Finds-Anthropic-Benchmark-Progress-Accelerated-1-9-Fold-Since-October-2025-1771896": "2026-12-05",
+  "https://www.rotowire.com/news/prophetx-refer-a-friend-bonus-rotowire-25-per-referral-november-2026-149132": "2026-12-05",
+  "https://www.gulte.com/movienews/445020/bhogi-clears-route-for-aots-second-weekend-run": "2026-12-05",
+  "https://www.wbay.com:443/2026/11/30/new-holiday-market-oshkosh-features-local-vendors-crafters/": "2026-12-05",
+  "https://sbr.com.sg/news/how-monzo-made-mission-and-profitability-inseparable": "2026-12-05"
  },
  "fallas_de_uso": {
   "monetizacion": [
