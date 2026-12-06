@@ -1,13 +1,13 @@
 {
- "sesiones": 5,
+ "sesiones": 6,
  "ultimo_tema": {
-  "monetizacion": "premium_pymes",
-  "producto": "historial_precio",
-  "tecnologia": "evaluacion",
-  "gobernanza": "precios_enganosos",
-  "marketing": "comunidad"
+  "monetizacion": "publicidad",
+  "producto": "movil",
+  "tecnologia": "observabilidad",
+  "gobernanza": "instrucciones_escondidas",
+  "marketing": "canales"
  },
- "ultima_sesion": "2026-12-05",
+ "ultima_sesion": "2026-12-06",
  "fuentes_usadas": {
   "https://www.hollywoodreporter.com/tv/tv-news/watch-dancing-with-the-stars-finale-2026-season-35-free-abc-1236762567/": "2026-11-30",
   "https://www.hollywoodreporter.com/tv/tv-news/watch-billy-evans-cbs-sunday-morning-interview-online-free-1236755562/": "2026-11-30",
