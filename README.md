@@ -1,6 +1,6 @@
 # Mesa ejecutiva: cinco vicepresidencias de IA que buscan cómo hacer rentable un proyecto fintech
 
-**Proyecto de portafolio · Asesora el [proyecto fintech para la industria minera](https://github.com/Jdpachon9/fintech-minera), otro proyecto del portafolio**
+**Proyecto de portafolio · Asesora a [Quilate](https://github.com/Jdpachon9/quilate), soluciones financieras para mineros, otro proyecto del portafolio**
 
 > **En corto:** cada mañana, cinco vicepresidencias de IA (Monetización, Producto, Tecnología y Desarrollo, Seguridad y Gobernanza, y Marketing y Comercial) conversan con el chat de WhatsApp del proyecto (30 conversaciones cada una, con el mismo código del chat), leen artículos reales de los últimos 30 días, miden la hoja de inscritos del piloto y el código, y cada una propone una mejora con su efecto en dinero: quién paga y cuánto, o qué costo baja. La mesa tiene un solo foco: **cómo gana dinero el proyecto**. El código comprueba que cada cita esté palabra por palabra en el artículo o en la conversación de donde sale, y que cada cifra del proyecto esté copiada tal cual de su repositorio o de las mediciones del día; una propuesta sin respaldo verificable no entra a las decisiones. Gobernanza revisa a las demás, sobre todo que cada cobro sea legal, y el acta llega como página web y como issue con casillas para aprobar o descartar desde el celular. Con esas decisiones, la mesa aprende qué temas proponer: usa muestreo de Thompson, un algoritmo de aprendizaje por refuerzo.
 
@@ -32,7 +32,7 @@ La mesa hace esa lectura todos los días y la convierte en propuestas que se dec
 | Lo que usa la mesa | De dónde sale | Cómo se comprueba |
 |---|---|---|
 | Artículos | GDELT, un índice público y gratuito de noticias de todo el mundo; cada artículo se abre en su sitio original | Cada cita de una propuesta tiene que estar palabra por palabra en el texto que la mesa leyó. Si no está, no cuenta y el acta lo marca |
-| Datos del proyecto | Su repositorio, [Jdpachon9/fintech-minera](https://github.com/Jdpachon9/fintech-minera), descargado en cada sesión; el código se lee como texto, sin ejecutarlo | Cada cifra del proyecto que cite una propuesta tiene que estar copiada tal cual de lo que se leyó del repositorio o de las mediciones del día |
+| Datos del proyecto | Su repositorio, [Jdpachon9/quilate](https://github.com/Jdpachon9/quilate), descargado en cada sesión; el código se lee como texto, sin ejecutarlo | Cada cifra del proyecto que cite una propuesta tiene que estar copiada tal cual de lo que se leyó del repositorio o de las mediciones del día |
 | Uso real | La hoja de Google Sheets donde el chat guarda a los inscritos del piloto | De la hoja solo salen totales y porcentajes; una pregunta se detalla solo con 5 respuestas o más. Nunca salen nombres, teléfonos ni municipios |
 | Uso de la mesa | Cada vicepresidencia escribe sus conversaciones y se las hace al chat con su mismo código y la misma ficha de la IA | Lo que cite de esas conversaciones tiene que estar tal cual en lo que escribió o en la respuesta del chat. Cada conversación queda guardada en `uso/` |
 | Propuestas | Gemini 3.5 Flash-Lite | Sin una cita o una cifra comprobada, no entran a las decisiones del día |
@@ -142,7 +142,7 @@ En total, cerca de US$ 0,30 al día a precio de lista. Es un estimado antes de l
 
 ## 10. Cómo ponerla a andar
 
-1. El repositorio del proyecto, `Jdpachon9/fintech-minera`, tiene que existir y ser público: la mesa lo descarga cada mañana.
+1. El repositorio de Quilate, `Jdpachon9/quilate`, tiene que existir y ser público: la mesa lo descarga cada mañana.
 2. Si creaste la variable `PRODUCTO_REPOSITORIO` cuando la mesa asesoraba a PriceX, bórrala en *Settings > Secrets and variables > Actions > Variables*. Sin ella, la mesa usa el proyecto fintech.
 3. El secreto `GEMINI_API_KEY` sigue igual: la clave de la mesa, de un proyecto de Google aparte.
 4. Cuando el chat esté publicado en WhatsApp, agrega dos secretos para que la mesa lea la hoja de inscritos: `HOJA_PILOTO_URL` (el enlace de la hoja) y `HOJA_PILOTO_CUENTA` (el contenido del JSON de una cuenta de servicio con permiso de lector, pegado como texto). Nunca subas ese archivo al repositorio. Sin ellos, la mesa sesiona igual y el acta lo dice.
@@ -178,7 +178,7 @@ Corren sin internet ni Gemini y comprueban, entre otras cosas, que una cita que 
 | `mesa/memoria.py` y `mesa/decisiones.py` | La memoria y la lectura de tus decisiones |
 | `mesa/llm.py` y `mesa/github.py` | La conexión con Gemini y con GitHub |
 | `mesa/acta.py` | El acta: JSON, Markdown, issue y página web |
-| `producto/fintech-minera.md` | El producto asesorado, el foco de la mesa y las reglas de su dueño (`producto/pricex.md`, el anterior) |
+| `producto/quilate.md` | El producto asesorado, el foco de la mesa y las reglas de su dueño (`producto/pricex.md`, el anterior) |
 | `actas/` | Un JSON y un Markdown por sesión |
 | `estado/` | La memoria: propuestas, aprendizaje y decisiones del CSV |
 | `uso/` | Las conversaciones de cada sesión, comprimidas |

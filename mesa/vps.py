@@ -1,6 +1,6 @@
 """Las cinco vicepresidencias de la mesa: qué cuida cada una, qué mide y qué temas investiga.
 
-Desde el 5 de diciembre de 2026 la mesa asesora el proyecto fintech para la industria minera y tiene un solo foco:
+Desde el 5 de diciembre de 2026 la mesa asesora Quilate, el proyecto fintech para la industria minera, y tiene un solo foco:
 cómo gana dinero y cuánto. Por eso cada vicepresidencia mira la plata desde su área: Monetización, quién paga y
 cuánto; Producto, qué tiene que hacer el sistema para que alguien lo pague; Tecnología, cuánto cuesta atender a cada
 minero; Gobernanza, qué se puede cobrar sin romper la ley; y Marketing, cómo llegar a los primeros clientes que pagan.

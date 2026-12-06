@@ -26,7 +26,7 @@ from . import config
 from .texto import a, dolares, normalizar, numero, plural, porcentaje, una_linea
 
 MAX_CARACTERES = 400  # por mensaje; el chat lee hasta 500
-POLITICA = "https://jdpachon9.github.io/fintech-minera/privacidad.html"
+POLITICA = "https://jdpachon9.github.io/quilate/privacidad.html"
 PRECIOS = re.compile(r"cuanto (me |nos |les )?(cobra|cuesta|vale|pag|gan|qued|sale|llega|recib)|precio|tarifa|"
                      r"comision|cobra|costo|gratis|ganancia|\bgan(a|an|o|amos|ar)\b|negocio|rentab|de que viven|"
                      r"margen|quien paga|\bpagan\b|plata")

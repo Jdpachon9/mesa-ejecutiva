@@ -30,7 +30,7 @@ jobs:
       - name: Descargar el repositorio real del producto que asesora la mesa
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.PRODUCTO_REPOSITORIO || 'Jdpachon9/fintech-minera' }}
+          repository: ${{ vars.PRODUCTO_REPOSITORIO || 'Jdpachon9/quilate' }}
           path: asesorado
           fetch-depth: 30
           persist-credentials: false

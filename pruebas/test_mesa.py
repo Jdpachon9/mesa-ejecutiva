@@ -723,9 +723,9 @@ class PruebaReunion(unittest.TestCase):
         self.assertTrue((self.carpeta / a1["uso"]["resumen"]["archivo"]).exists())
         uso_producto_ = [e for e in por_vp["producto"]["evidencia"] if e.get("tipo") == "uso"]
         self.assertTrue(uso_producto_ and uso_producto_[0]["verificada"])
-        self.assertIn("prueba verificada en su uso del chat del proyecto", por_vp["producto"]["ice"]["explicacion"])
-        self.assertIn("tuvieron 30 conversaciones con el chat del proyecto", a1["resumen"])
-        self.assertIn("en sus conversaciones con el chat del proyecto", a1["resumen"])
+        self.assertIn("prueba verificada en su uso de Mary, el chat de Quilate", por_vp["producto"]["ice"]["explicacion"])
+        self.assertIn("tuvieron 30 conversaciones con Mary, el chat de Quilate", a1["resumen"])
+        self.assertIn("en sus conversaciones con Mary, el chat de Quilate", a1["resumen"])
         self.assertTrue(por_vp["monetizacion"]["respaldo"])
         self.assertTrue(por_vp["monetizacion"]["dinero"].startswith("Supuesto:"))
         self.assertFalse(por_vp["gobernanza"]["respaldo"])
@@ -743,7 +743,7 @@ class PruebaReunion(unittest.TestCase):
         self.assertEqual([ice[i] for i in a1["para_hoy"]], sorted((ice[i] for i in a1["para_hoy"]), reverse=True))
         self.assertIn("leyeron 10 artículos", a1["resumen"])
         self.assertEqual(a1["lecturas"]["hoja"]["inscritos"], 12)
-        self.assertEqual(a1["producto"]["chat"], "el chat del proyecto")
+        self.assertEqual(a1["producto"]["chat"], "Mary, el chat de Quilate")
         sistema_monetizacion = next(s for s, c in m1.pedidos if "Eres la VP de Monetización de una mesa" in s)
         self.assertIn("El foco de la mesa, puesto por el dueño: Cómo gana dinero el proyecto", sistema_monetizacion)
         self.assertIn('"dinero"', sistema_monetizacion)
@@ -756,12 +756,12 @@ class PruebaReunion(unittest.TestCase):
         self.assertNotIn("<script>alert", pagina)
         self.assertIn("&lt;script&gt;", pagina)
         self.assertIn("Lo que midió cada vicepresidencia", pagina)
-        self.assertIn("Lo que vio cada vicepresidencia usando el chat del proyecto", pagina)
+        self.assertIn("Lo que vio cada vicepresidencia usando Mary, el chat de Quilate", pagina)
         self.assertIn("<dt>El dinero</dt>", pagina)
         self.assertIn("No aparece tal cual en su fuente", pagina)
         self.assertIn('id="U-', pagina)
         self.assertNotIn("PriceX", pagina)
-        self.assertTrue((self.carpeta / "sitio" / "marca" / "fintech-minera.svg").exists())
+        self.assertTrue((self.carpeta / "sitio" / "marca" / "quilate.svg").exists())
         estado = json.loads((self.carpeta / "estado" / "bandido.json").read_text())
         self.assertEqual(estado["marketing"][por_vp["marketing"]["tema"]]["b"], 1.5)
 
@@ -789,7 +789,7 @@ class PruebaReunion(unittest.TestCase):
         self.assertIn("habían fallado y repitió tal cual: 2; hoy siguen fallando 2", lecturas)
         self.assertEqual([estados[i] for i in ids], ["aprobada", "descartada", "aprobada", "pendiente"])
         self.assertEqual(memoria.buscar(ids[2])["nota"], "buena idea")
-        self.assertEqual(memoria.buscar(ids[2])["producto"], "Jdpachon9/fintech-minera")
+        self.assertEqual(memoria.buscar(ids[2])["producto"], "Jdpachon9/quilate")
         self.assertIn("se aprobaron 2 y se descartó 1", a2["resumen"])
         self.assertTrue(any("se parece mucho" in c for _, c in m2.pedidos))
         self.assertTrue(all(v["tema"] != next(x["tema"] for x in a1["vps"] if x["vp"] == v["vp"]) for v in a2["vps"]))
@@ -820,7 +820,7 @@ class PruebaReunion(unittest.TestCase):
         shutil.copy(RAIZ / "actas" / "2026-12-04.json", self.carpeta / "actas" / "2026-12-04.json")
         modelo = ModeloDeEjemplo()
         a = sesion(self.carpeta, 2, modelo, self.gh)
-        self.assertTrue(any("Desde esta sesión la mesa asesora el proyecto" in x for x in a["avisos"]))
+        self.assertTrue(any("Desde esta sesión la mesa asesora Quilate" in x for x in a["avisos"]))
         self.assertFalse(any("Idea vieja de comisiones" in c for _, c in modelo.pedidos))
         self.assertFalse(any("tele de 55" in str(t) for t in modelo.pedidos))
         self.assertEqual(a["numero"], 5)
@@ -856,10 +856,10 @@ class PruebaReunion(unittest.TestCase):
 
     def test_pagina_vacia(self):
         from mesa.producto import leer
-        sitio = actas.construir_sitio(self.carpeta, leer(self.carpeta / "producto" / "fintech-minera.md"), {}, "https://x")
+        sitio = actas.construir_sitio(self.carpeta, leer(self.carpeta / "producto" / "quilate.md"), {}, "https://x")
         pagina = (sitio / "index.html").read_text(encoding="utf-8")
         self.assertIn("Todavía no hay actas", pagina)
-        self.assertIn("Ver la página del proyecto", pagina)
+        self.assertIn("Ver la app de Quilate", pagina)
 
 
 if __name__ == "__main__":

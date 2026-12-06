@@ -1,13 +1,13 @@
 ---
-nombre: Proyecto fintech para la industria minera
-corto: el proyecto
-chat: el chat del proyecto
-descripcion: pagos trazables, ahorro para el cierre de la mina e historial para el crédito de la pequeña minería de oro en Colombia, con un chat de WhatsApp
-repositorio: Jdpachon9/fintech-minera
-enlace: https://jdpachon9.github.io/fintech-minera/
-enlace_texto: Ver la página del proyecto
-logo: marca/fintech-minera.svg
-aviso: El proyecto fintech para la industria minera es otro proyecto de Juan David Pachón Moya, en etapa de piloto.
+nombre: Quilate
+corto: Quilate
+chat: Mary, el chat de Quilate
+descripcion: soluciones financieras para mineros: pagos trazables, ahorro para el cierre de la mina e historial para el crédito de la pequeña minería de oro en Colombia, con Mary, su asistente de WhatsApp
+repositorio: Jdpachon9/quilate
+enlace: https://jdpachon9.github.io/quilate/
+enlace_texto: Ver la app de Quilate
+logo: marca/quilate.svg
+aviso: Quilate es otro proyecto de Juan David Pachón Moya, en etapa de piloto.
 ---
 
 # Reglas del dueño del proyecto
@@ -28,4 +28,4 @@ Cómo gana dinero el proyecto y cuánto: quién paga, por qué lo pagaría, cuá
 - No simular resultados: una cifra del proyecto solo vale si se midió o si es un supuesto que el README rotula como tal.
 - Ninguna clave ni dato secreto en el código.
 - El equipo es una persona que trabaja con IA: nada que exija contratar gente ni pagar publicidad para probarlo.
-- El nombre comercial se decide aparte: no proponer nombres ni marcas.
+- El nombre (Quilate) y el logo ya están decididos: no proponer otros nombres ni marcas.

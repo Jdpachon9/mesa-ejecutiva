@@ -6,7 +6,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 ZONA = "America/Bogota"
 
 MODELO = os.environ.get("MESA_MODELO") or "gemini-3.5-flash-lite"
-FICHA_PRODUCTO = os.environ.get("MESA_PRODUCTO") or "producto/fintech-minera.md"
+FICHA_PRODUCTO = os.environ.get("MESA_PRODUCTO") or "producto/quilate.md"
 # Dónde está la copia del repositorio real del producto. El flujo diario la descarga en cada sesión.
 CARPETA_PRODUCTO = os.environ.get("MESA_CARPETA_PRODUCTO") or "asesorado"
 
