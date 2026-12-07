@@ -139,6 +139,8 @@ def texto_de_salidas(salidas):
             texto += " [botones: " + " | ".join(t for _, t in s.get("botones") or []) + "]"
         elif s.get("tipo") == "lista":
             texto += " [opciones: " + " | ".join(f[1] for f in s.get("filas") or []) + "]"
+        elif s.get("tipo") == "enlace":
+            texto += " [botón «" + str(s.get("boton") or "") + "» que abre " + str(s.get("url") or "").split("#")[0] + "]"
         partes.append(texto)
     return " ".join(p for p in partes if p)
 
