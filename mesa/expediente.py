@@ -70,15 +70,25 @@ def _porcentaje(valor):
     return f"{numero(valor, 0 if float(valor).is_integer() else 1)} %"
 
 
+def _minerales(carpeta):
+    """El catálogo de minerales del chat (bot/minerales.py): regalías, unidad y topes de subsistencia."""
+    m = constantes(carpeta / "bot" / "minerales.py", {"MINERALES"}).get("MINERALES")
+    return {k: v for k, v in m.items() if isinstance(v, dict)} if isinstance(m, dict) else {}
+
+
 def reglas_de_reparto(carpeta):
-    """Las cifras con las que el chat reparte cada venta, de bot/reparto.py."""
+    """Las cifras con las que el chat reparte cada venta: bot/reparto.py y, por mineral, bot/minerales.py."""
     c = constantes(carpeta / "bot" / "reparto.py",
-                   {"PRECIO_GRAMO", "TASAS", "TOPE_MES_BAREQUERO", "TOPE_ANIO_BAREQUERO", "SUBCUENTA"})
-    if not c:
+                   {"PRECIO_GRAMO", "TASAS", "FONDO", "CUOTA", "TOPE_MES_BAREQUERO", "TOPE_ANIO_BAREQUERO",
+                    "SUBCUENTA", "COMISION"})
+    minerales = _minerales(carpeta)
+    if not c and not minerales:
         return []
     lineas = []
     if isinstance(c.get("PRECIO_GRAMO"), (int, float)):
-        lineas.append(f"- Precio de referencia del gramo de oro: ${numero(c['PRECIO_GRAMO'])}")
+        lineas.append(f"- Precio de referencia del gramo de oro: ${numero(c['PRECIO_GRAMO'])}; los demás minerales se "
+                      "simulan con el precio que escribe la persona" if minerales else
+                      f"- Precio de referencia del gramo de oro: ${numero(c['PRECIO_GRAMO'])}")
     nombres = {"titular": "Minero con título", "barequero": "Barequero o minero de subsistencia"}
     rubros = {"regalias": "regalías", "fondo": "fondo de cierre", "cuota": "cuota del crédito"}
     tasas = c.get("TASAS") if isinstance(c.get("TASAS"), dict) else {}
@@ -86,17 +96,32 @@ def reglas_de_reparto(carpeta):
         if isinstance(t, dict):
             partes = [f"{rubros.get(k, k.replace('_', ' '))} {_porcentaje(v)}" for k, v in t.items()]
             lineas.append(f"- {nombres.get(tipo, tipo)}: {', '.join(partes)}")
+    cuota = c.get("CUOTA") if isinstance(c.get("CUOTA"), dict) else {}
+    if isinstance(c.get("FONDO"), (int, float)) and cuota:
+        lineas.append(f"- Con título: fondo de cierre {_porcentaje(c['FONDO'])} y cuota del crédito "
+                      f"{_porcentaje(cuota.get('titular', 0))}; minería de subsistencia: sin fondo de cierre y cuota "
+                      f"del {_porcentaje(cuota.get('barequero', 0))}")
+    regalias = [f"{str(m.get('nombre', k)).lower()} {_porcentaje(m['regalias'])}" for k, m in minerales.items()
+                if isinstance(m.get("regalias"), (int, float))]
+    if regalias:
+        lineas.append("- Regalías según el mineral (Ley 141 de 1994): " + ", ".join(regalias))
+    topes = [f"{str(m.get('nombre', k)).lower()} {numero(m['tope'][0])} y {numero(m['tope'][1])} {m.get('unidad', '')}"
+             for k, m in minerales.items() if isinstance(m.get("tope"), (list, tuple)) and len(m["tope"]) == 2]
+    if topes:
+        lineas.append("- Topes de subsistencia al mes y al año (pasar el del mes deja la venta en revisión; pasar el "
+                      "del año la bloquea): " + "; ".join(topes) + ". Los demás minerales no tienen minería de "
+                      "subsistencia")
     if isinstance(c.get("SUBCUENTA"), (int, float)):
         lineas.append(f"- Del fondo de cierre, {_porcentaje(c['SUBCUENTA'] * 100)} va a la subcuenta del título y el "
                       "resto a la bolsa solidaria")
-    if c.get("TOPE_MES_BAREQUERO") and c.get("TOPE_ANIO_BAREQUERO"):
+    if not topes and c.get("TOPE_MES_BAREQUERO") and c.get("TOPE_ANIO_BAREQUERO"):
         lineas.append(f"- Topes de subsistencia: {c['TOPE_MES_BAREQUERO']} g al mes (la venta queda en revisión) y "
                       f"{c['TOPE_ANIO_BAREQUERO']} g al año (se bloquea)")
     claves = {k for t in tasas.values() if isinstance(t, dict) for k in t}
-    if tasas and not claves & {"comision", "plataforma", "tarifa", "servicio"}:
+    if (tasas or cuota) and not claves & {"comision", "plataforma", "tarifa", "servicio"} and "COMISION" not in c:
         lineas.append("- El reparto no tiene hoy un rubro para el proyecto: ninguna comisión sale de la venta del "
                       "minero")
-    return ["## Reglas de reparto de cada venta, de bot/reparto.py"] + lineas if lineas else []
+    return ["## Reglas de reparto de cada venta, de bot/reparto.py y bot/minerales.py"] + lineas if lineas else []
 
 
 def lo_que_dice_el_chat(carpeta):

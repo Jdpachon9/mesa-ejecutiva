@@ -2,8 +2,9 @@
 
 Cada medición sale de datos reales: la hoja de inscritos del piloto (que el chat llena por WhatsApp) y el código del
 repositorio del proyecto. Si falta una fuente, la medición lo dice; nunca se rellena con un número inventado. Las
-dos cifras que no se miden se rotulan como supuestos: el precio de referencia del gramo, que viene del código del
-chat, y la comisión que el README del proyecto usa para su caso de negocio.
+dos cifras que no se miden se rotulan como supuestos: el precio de referencia del gramo de oro, que viene del código
+del chat y solo pasa a pesos las inscripciones viejas en gramos, y la comisión que el README del proyecto usa para su
+caso de negocio.
 
 El acta es pública, así que de la hoja solo salen totales y porcentajes, y solo se muestra cómo se repartieron las
 respuestas de una pregunta si hay al menos config.MINIMO_PARA_DETALLE. Nunca salen nombres, teléfonos ni municipios.
@@ -20,6 +21,8 @@ from .texto import normalizar, numero, plural, porcentaje
 SIN_HOJA = "sin datos: la hoja de inscritos del piloto no está conectada"
 PERFILES_MINEROS = {"Minero con título", "Minero en formalización", "Barequero o subsistencia",
                     "Asociación o cooperativa"}
+# El chat atiende cualquier mineral; «Comprador de oro» es el nombre del perfil en las inscripciones anteriores
+COMPRADORES = {"Comprador de minerales", "Comprador de oro"}
 SECRETOS = [
     ("una clave de Google", re.compile(r"AIza[0-9A-Za-z_\-]{35}")),
     ("una llave privada", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")),
@@ -84,8 +87,31 @@ def piso_en_gramos(texto):
     return gramos * 1000 if unidad == "kg" else gramos
 
 
-def _gramos_texto(g):
-    return f"{numero(g / 1000, 1)} kg" if g >= 1000 else f"{numero(g)} g"
+def piso_en_pesos(texto):
+    """El mínimo de un rango en pesos: «De $5 a 20 millones» -> 5.000.000, «Más de $1.000 millones» ->
+    1.000.000.000, «Menos de $5 millones» -> 0. None si no dijo o si el rango no está en pesos."""
+    t = normalizar(texto)
+    if not t or "prefiero" in t or ("$" not in t and "millon" not in t):
+        return None
+    if t.startswith("menos"):
+        return 0.0
+    m = re.search(r"(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?", t)
+    if not m:
+        return None
+    valor = float(m.group(0).replace(".", "").replace(",", "."))
+    return valor * 1_000_000 if "millon" in t else valor * 1_000 if re.search(r"\bmil\b", t) else valor
+
+
+def _piso(fila, clave, clave_gramos, precio):
+    """(piso en pesos de lo que vende o compra al mes, si salió de gramos de oro). Las inscripciones de ahora traen
+    rangos en pesos; las de antes, en gramos de oro, que se pasan a pesos con el precio de referencia del chat."""
+    pesos = piso_en_pesos(fila.get(clave))
+    if pesos is not None:
+        return pesos, False
+    gramos = piso_en_gramos(fila.get(clave_gramos))
+    if gramos is not None and isinstance(precio, (int, float)):
+        return gramos * precio, True
+    return None, False
 
 
 def comision_del_readme(carpeta):
@@ -126,7 +152,9 @@ def producto(datos, ahora, carpeta):
     mineros = [f for f in inscritos if f.get("perfil") in _perfiles_mineros(carpeta)]
     lecturas.append(lectura("Mineros y asociaciones inscritos", str(len(mineros))))
     if mineros:
-        lecturas += [lectura("Cómo les pagan hoy el oro", _reparto(f.get("pago") for f in mineros)),
+        if any(f.get("mineral") for f in mineros):
+            lecturas.append(lectura("Qué mineral explotan", _reparto(f.get("mineral") for f in mineros if f.get("mineral"))))
+        lecturas += [lectura("Cómo les pagan hoy lo que venden", _reparto(f.get("pago") for f in mineros)),
                      lectura("Les han negado cuenta o crédito por ser mineros", _reparto(f.get("negado") for f in mineros)),
                      lectura("Para qué usarían el crédito", _reparto(f.get("credito_para") for f in mineros))]
     return lecturas
@@ -139,39 +167,43 @@ def monetizacion(datos, ahora, carpeta):
     perfiles = Counter(str(f.get("perfil") or "") for f in inscritos)
     asociados = sum(int(f["asociados"]) for f in inscritos if str(f.get("asociados") or "").strip().isdigit())
     lecturas = [lectura("Quién podría pagar, entre los inscritos",
-                        f"compradores de oro: {perfiles['Comprador de oro']}; entidades financieras: "
+                        f"compradores de minerales: {sum(perfiles[p] for p in COMPRADORES)}; entidades financieras: "
                         f"{perfiles['Entidad financiera']}; asociaciones o cooperativas: "
                         f"{perfiles['Asociación o cooperativa']}"
                         + (f" (dicen representar a {numero(asociados)} mineros)" if asociados else "")
                         + f"; inversionistas o socios: {perfiles['Inversionista o socio']}")]
-    compradores = [f for f in inscritos if f.get("perfil") == "Comprador de oro"]
+    precio = constantes(carpeta / "bot" / "reparto.py", {"PRECIO_GRAMO"}).get("PRECIO_GRAMO")
+    compradores = [f for f in inscritos if f.get("perfil") in COMPRADORES]
     if compradores:
         lecturas.append(lectura("A los compradores, ¿les sirve recibir cada lote con el origen verificado?",
                                 _reparto(f.get("origen_util") for f in compradores)))
-        pisos = [g for g in (piso_en_gramos(f.get("compra_mes")) for f in compradores) if g is not None]
+        if any(f.get("mineral") for f in compradores):
+            lecturas.append(lectura("Qué minerales compran",
+                                    _reparto(f.get("mineral") for f in compradores if f.get("mineral"))))
+        pisos = [p for p, _ in (_piso(f, "compra_mes", "compra_mes", precio) for f in compradores) if p is not None]
         if len(pisos) >= config.MINIMO_PARA_DETALLE:
-            lecturas.append(lectura("Oro que compran al mes los compradores inscritos, sumando el mínimo de cada rango",
-                                    f"{_gramos_texto(sum(pisos))} (un piso, no un promedio)"))
+            lecturas.append(lectura("Lo que compran al mes los compradores inscritos, sumando el mínimo de cada rango",
+                                    f"{_pesos(sum(pisos))} (un piso, no un promedio)"))
     financieras = [f for f in inscritos if f.get("perfil") == "Entidad financiera"]
     if financieras:
         lecturas.append(lectura("A las entidades financieras, ¿atienden hoy a mineros?",
                                 _reparto(f.get("atiende_mineros") for f in financieras)))
     mineros = [f for f in inscritos if f.get("perfil") in _perfiles_mineros(carpeta)]
-    pisos = [g for g in (piso_en_gramos(f.get("gramos_mes")) for f in mineros) if g is not None]
-    if len(pisos) >= config.MINIMO_PARA_DETALLE:
-        total = sum(pisos)
-        texto = f"{_gramos_texto(total)} al mes entre {plural(len(pisos), 'respuesta', 'respuestas')}"
-        precio = constantes(carpeta / "bot" / "reparto.py", {"PRECIO_GRAMO"}).get("PRECIO_GRAMO")
+    pares = [x for x in (_piso(f, "venta_mes", "gramos_mes", precio) for f in mineros) if x[0] is not None]
+    if len(pares) >= config.MINIMO_PARA_DETALLE:
+        total = sum(p for p, _ in pares)
+        texto = f"{_pesos(total)} al mes entre {plural(len(pares), 'respuesta', 'respuestas')}"
+        if any(de_oro for _, de_oro in pares):
+            texto += (f" (los rangos en gramos de oro se pasan a pesos a {_pesos(precio)} el gramo, el precio de "
+                      "referencia del chat)")
         comision, comision_texto = comision_del_readme(carpeta)
-        if isinstance(precio, (int, float)) and total:
-            texto += f", unos {_pesos(total * precio)} a {_pesos(precio)} el gramo (precio de referencia del chat)"
-            if comision:
-                texto += (f"; con la comisión de {comision_texto} que el README usa como supuesto, dejarían "
-                          f"{_pesos(total * precio * comision)} al mes. Es un piso, no un pronóstico")
-        lecturas.append(lectura("Oro que venden al mes los mineros inscritos, sumando el mínimo de cada rango", texto))
+        if comision and total:
+            texto += (f"; con la comisión de {comision_texto} que el README usa como supuesto, dejarían "
+                      f"{_pesos(total * comision)} al mes. Es un piso, no un pronóstico")
+        lecturas.append(lectura("Lo que venden al mes los mineros inscritos, sumando el mínimo de cada rango", texto))
     elif mineros:
-        lecturas.append(lectura("Oro que venden al mes los mineros inscritos",
-                                f"{plural(len(pisos), 'respuesta', 'respuestas')} con rango; con menos de "
+        lecturas.append(lectura("Lo que venden al mes los mineros inscritos",
+                                f"{plural(len(pares), 'respuesta', 'respuestas')} con rango; con menos de "
                                 f"{config.MINIMO_PARA_DETALLE} no se suma"))
     return lecturas
 
@@ -244,8 +276,9 @@ def gobernanza(datos, ahora, carpeta):
     lecturas.append(lectura("La política de datos está publicada en docs/privacidad.html",
                             "sí" if (carpeta / "docs" / "privacidad.html").exists() else "no"))
     readme = (carpeta / "README.md").read_text(encoding="utf-8") if (carpeta / "README.md").exists() else ""
-    lecturas.append(lectura("El README dice que el proyecto no recibe depósitos ni presta plata propia",
-                            "sí" if "no recibe depositos ni presta plata propia" in normalizar(readme) else "no"))
+    dice = re.search(r"no recibe depositos ni presta (plata|dinero) propi[ao]", normalizar(readme))
+    lecturas.append(lectura("El README dice que el proyecto no recibe depósitos ni presta dinero propio",
+                            "sí" if dice else "no"))
     return lecturas
 
 

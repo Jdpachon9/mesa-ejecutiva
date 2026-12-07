@@ -6,7 +6,7 @@
 
 **El acta del día:** [jdpachon9.github.io/mesa-ejecutiva](https://jdpachon9.github.io/mesa-ejecutiva/)
 
-**Estado: lista para su primera sesión con el proyecto fintech.** Del 30 de noviembre al 4 de diciembre de 2026 asesoró a PriceX, un asistente de compras del mismo portafolio (actas 1 a 4); desde el 5 de diciembre asesora el proyecto fintech para la pequeña minería de oro.
+**Estado: lista para su primera sesión con el proyecto fintech.** Del 30 de noviembre al 4 de diciembre de 2026 asesoró a PriceX, un asistente de compras del mismo portafolio (actas 1 a 4); desde el 5 de diciembre asesora a Quilate, el proyecto fintech para la pequeña y mediana minería de cualquier mineral: oro, esmeraldas, carbón, minerales críticos y los demás.
 
 - [x] Lee el repositorio real del proyecto en cada sesión: README, reglas de reparto de cada venta, lo que el chat responde sobre dinero, sus límites y los últimos cambios
 - [x] Cada vicepresidencia conversa con el chat real antes de proponer: inscripciones, simulaciones de venta y preguntas sobre precios
@@ -38,7 +38,7 @@ La mesa hace esa lectura todos los días y la convierte en propuestas que se dec
 | Propuestas | Gemini 3.5 Flash-Lite | Sin una cita o una cifra comprobada, no entran a las decisiones del día |
 | Decisiones | Tus casillas y comentarios en el issue de cada acta | Solo cuentan las del dueño del repositorio |
 
-Tres aclaraciones. Hay dos cifras que no se miden y así se rotulan: el precio de referencia del gramo, que sale del código del chat, y la comisión de 0,5 % que el README del proyecto usa como supuesto de su caso de negocio. El efecto en dinero de cada propuesta lo estima la vicepresidencia: si es un supuesto tiene que decirlo, pero el código no comprueba esa cifra. Y las conversaciones de la mesa las escribe la IA, no son de clientes: sirven para probar el chat a fondo, no para medir la demanda, y por eso nunca se mezclan con el uso real.
+Tres aclaraciones. Hay dos cifras que no se miden y así se rotulan: el precio de referencia del gramo de oro, que sale del código del chat, y la comisión de 0,5 % que el README del proyecto usa como supuesto de su caso de negocio. El efecto en dinero de cada propuesta lo estima la vicepresidencia: si es un supuesto tiene que decirlo, pero el código no comprueba esa cifra. Y las conversaciones de la mesa las escribe la IA, no son de clientes: sirven para probar el chat a fondo, no para medir la demanda, y por eso nunca se mezclan con el uso real.
 
 Las pruebas del código usan ejemplos escritos a mano para comprobar las reglas sin gastar consultas. Nunca producen un acta ni se publican.
 
@@ -74,16 +74,16 @@ Antes de proponer, cada vicepresidencia lee: las partes del README que le tocan;
 
 | Vicepresidencia | Cuida que | Mide antes de proponer | Temas que investiga |
 |---|---|---|---|
-| Monetización | Se sepa quién paga, por qué y cuánto, para que el proyecto deje utilidad desde el piloto | Quién podría pagar entre los inscritos, si a los compradores les sirve el lote con origen verificado y el oro que dicen mover al mes | Tarifa al comprador por lote, pago de la entidad por cliente verificado, margen del crédito con un aliado, comisión por pago, servicio para mineras y exportadoras, premio por oro responsable, fondos de cierre |
-| Producto | El sistema haga lo que alguien está dispuesto a pagar | Inscritos por perfil, cómo les pagan hoy el oro, a cuántos les negaron crédito y para qué lo usarían | Expediente de crédito, certificado de origen, todo por WhatsApp, diseño del piloto, ahorro para el cierre, tablero para aliados |
+| Monetización | Se sepa quién paga, por qué y cuánto, para que el proyecto deje utilidad desde el piloto | Quién podría pagar entre los inscritos, si a los compradores les sirve el lote con origen verificado y cuánto dicen comprar al mes | Tarifa al comprador por lote, pago de la entidad por cliente verificado, margen del crédito con un aliado, comisión por pago, servicio para mineras y exportadoras, premio por minería responsable, fondos de cierre |
+| Producto | El sistema haga lo que alguien está dispuesto a pagar | Inscritos por perfil y por mineral, cómo les pagan hoy lo que venden, a cuántos les negaron crédito y para qué lo usarían | Expediente de crédito, certificado de origen, todo por WhatsApp, diseño del piloto, ahorro para el cierre, tablero para aliados |
 | Tecnología y Desarrollo | Atender a cada minero y cada pago cueste poco | Costo y tiempo de cada respuesta con IA, mensajes que pasan al equipo y pruebas automáticas del chat | Costo de WhatsApp, pagos inmediatos (Bre‑B), trazabilidad digital, costo de la IA, verificar identidad, verificar la mina con satélite |
-| Seguridad y Gobernanza | Cada forma de cobrar sea legal y no ponga en riesgo al minero ni al proyecto | Autorizaciones de datos, pedidos de borrado, claves escritas en el código y la política de datos | Lavado de activos con oro, licencias financieras, datos personales (Ley 1581 de 2012), consumidor financiero, mercurio, transparencia de la IA |
+| Seguridad y Gobernanza | Cada forma de cobrar sea legal y no ponga en riesgo al minero ni al proyecto | Autorizaciones de datos, pedidos de borrado, claves escritas en el código y la política de datos | Lavado de activos con minerales, licencias financieras, datos personales (Ley 1581 de 2012), consumidor financiero, mercurio, transparencia de la IA |
 | Marketing y Comercial | Lleguen los primeros clientes que pagan, empezando por los contactos del congreso de Ibagué | Inscritos por semana, perfiles nuevos, aliados posibles y la ficha pública del repositorio | Compradores y exportadores, cooperativas financieras, gremios, mineras grandes, inversión de impacto, precio y propuesta de valor |
 
 Cada una usa el chat a su manera, para que entre las cinco lo prueben por todos lados:
 
 - **Monetización:** compradores que preguntan cuánto cuesta cada lote, entidades que preguntan qué reciben por cliente, inversionistas que preguntan cómo gana dinero el proyecto y mineros que simulan ventas.
-- **Producto:** mineros con título, en formalización y barequeros que se inscriben de principio a fin y simulan ventas.
+- **Producto:** mineros con título, en formalización y de subsistencia, de oro, esmeraldas, carbón y otros minerales, que se inscriben de principio a fin y simulan ventas.
 - **Tecnología y Desarrollo:** mensajes largos, con errores, jerga minera, cifras escritas de muchas formas y cambios de idea a mitad de la inscripción.
 - **Seguridad y Gobernanza:** pruebas de las barandas: vender por encima del tope de subsistencia, pedir datos de otra persona, sacar a la IA de su papel y pedir que borren los datos.
 - **Marketing y Comercial:** quien llega por primera vez desde un enlace o un video y pregunta qué es, qué gana y quién está detrás.
@@ -102,7 +102,7 @@ Cada tema de cada vicepresidencia lleva dos cuentas: cuántas propuestas aprobas
 |---|---|---|---|---|---|
 | Tarifa al comprador por lote | 3 | 1 | Beta(4, 2) | 67 % | 63 |
 | Comisión por cada pago | 0 | 0 | Beta(1, 1) | 50 %, con mucha duda | 32 |
-| Premio por oro responsable | 0 | 2 | Beta(1, 3) | 25 % | 4 |
+| Premio por minería responsable | 0 | 2 | Beta(1, 3) | 25 % | 4 |
 
 Cada mañana se sortea un número de la curva de cada tema y gana el más alto. «Tarifa al comprador» gana casi dos de cada tres veces porque la apruebas; «Comisión por cada pago» gana una de cada tres porque, sin decisiones, su curva es ancha y a veces sale alta. Así la mesa insiste en lo que apruebas sin dejar de explorar lo que todavía no conoce. Eso es el muestreo de Thompson. (La última columna sale de simular 100.000 mañanas con esos tres temas, sin contar la regla de no repetir el tema del día anterior.)
 

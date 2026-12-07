@@ -2,7 +2,7 @@
 nombre: Quilate
 corto: Quilate
 chat: Mary, el chat de Quilate
-descripcion: soluciones financieras para mineros: pagos trazables, ahorro para el cierre de la mina e historial para el crédito de la pequeña minería de oro en Colombia, con Mary, su asistente de WhatsApp
+descripcion: soluciones financieras para mineros: pagos trazables, ahorro para el cierre de la mina e historial para el crédito de la pequeña y mediana minería de cualquier mineral (oro, plata, esmeraldas, carbón, minerales críticos y materiales de construcción), primero en Colombia y luego en América Latina, con Mary, su asistente de WhatsApp
 repositorio: Jdpachon9/quilate
 enlace: https://jdpachon9.github.io/quilate/
 enlace_texto: Ver la app de Quilate
@@ -20,9 +20,10 @@ Cómo gana dinero el proyecto y cuánto: quién paga, por qué lo pagaría, cuá
 
 ## Reglas que la mesa no puede romper
 
-- El proyecto no recibe depósitos ni presta plata propia: la cuenta y el crédito los pone una entidad vigilada por la Superintendencia Financiera. Recibir plata del público sin licencia es captación ilegal.
+- El proyecto no recibe depósitos ni presta dinero propio: la cuenta y el crédito los pone una entidad vigilada por la Superintendencia Financiera. Recibir dinero del público sin licencia es captación ilegal.
 - Ningún cobro ni servicio que exija una licencia financiera que el proyecto no tiene; si la necesita, va con un aliado vigilado.
-- Nada que ayude a vender oro sin origen probado o a esquivar los controles contra el lavado: comprador con RUCOM, certificado de origen y topes de subsistencia.
+- Nada que ayude a vender minerales sin origen probado o a esquivar los controles contra el lavado: comprador con RUCOM, certificado de origen y topes de subsistencia de cada mineral.
+- Quilate es para mineros de cualquier mineral, no solo de oro: ninguna propuesta reduce el producto a un solo mineral.
 - Registrarse no le cuesta al minero. Si una propuesta quiere cobrarle algo, lo dice de frente y lo justifica con cifras.
 - Datos personales solo con autorización (Ley 1581 de 2012), los mínimos, y nunca se venden, se publican ni se listan por zona.
 - No simular resultados: una cifra del proyecto solo vale si se midió o si es un supuesto que el README rotula como tal.

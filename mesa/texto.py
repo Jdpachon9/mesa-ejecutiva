@@ -8,7 +8,7 @@ desde donde dos el ella ellas ellos en entre era es esa esas ese eso esos esta e
 hay la las le les lo los mas me mi muy nada ni no nos o otra otras otro otros para pero poco por porque que quien se
 ser si sin sobre su sus tambien tan tanto te tiene tienen todo todos tu un una unas uno unos usar ya y
 pricex producto productos usuario usuarios persona personas hacer puede pueden mejor mejorar nuevo nueva
-proyecto chat minero mineros mineria oro
+proyecto chat minero mineros mineria oro mineral minerales
 """.split())
 
 

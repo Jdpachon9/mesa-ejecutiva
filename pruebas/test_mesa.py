@@ -558,11 +558,13 @@ class PruebaMediciones(unittest.TestCase):
         m = instrumentos.medir(self.datos, self.ahora, self.carpeta, {"estrellas": 3, "forks": 1, "seguidores": 2})
         texto_ = {vp: instrumentos.como_texto(l) for vp, l in m.items()}
         self.assertIn("Inscritos al piloto: 12 personas en total", texto_["comun"])
-        self.assertIn("compradores de oro: 5; entidades financieras: 1", texto_["monetizacion"])
+        self.assertIn("compradores de minerales: 5; entidades financieras: 1", texto_["monetizacion"])
         self.assertIn("(dicen representar a 40 mineros)", texto_["monetizacion"])
         self.assertIn("Sí, me sirve: 3 (60 %)", texto_["monetizacion"])
-        # 35 + 100 + 20 + 0 + 500 g (quien prefirió no decir no cuenta), a $400.000 y con la comisión de 0,5 % del README
-        self.assertIn("655 g al mes entre 5 respuestas, unos $262.000.000", texto_["monetizacion"])
+        # Inscripciones de antes, en gramos de oro: 35 + 100 + 20 + 0 + 500 g (quien prefirió no decir no cuenta), a
+        # $400.000 el gramo y con la comisión de 0,5 % del README
+        self.assertIn("$262.000.000 al mes entre 5 respuestas (los rangos en gramos de oro se pasan a pesos a $400.000",
+                      texto_["monetizacion"])
         self.assertIn("dejarían $1.310.000 al mes. Es un piso", texto_["monetizacion"])
         self.assertIn("Efectivo: 4 (67 %)", texto_["producto"])
         self.assertIn("3 en pruebas/", texto_["tecnologia"])
@@ -570,7 +572,7 @@ class PruebaMediciones(unittest.TestCase):
         self.assertIn("1 en total; 1 sin marcar como atendidos", texto_["gobernanza"])
         self.assertIn("0 posibles hallazgos", texto_["gobernanza"])
         self.assertIn("docs/privacidad.html: sí", texto_["gobernanza"])
-        self.assertIn("no recibe depósitos ni presta plata propia: sí", texto_["gobernanza"])
+        self.assertIn("no recibe depósitos ni presta dinero propio: sí", texto_["gobernanza"])
         self.assertIn("3 estrellas", texto_["marketing"])
 
     def test_pocas_respuestas_no_se_detallan(self):
@@ -582,6 +584,35 @@ class PruebaMediciones(unittest.TestCase):
         self.assertNotIn("Persona de ejemplo", publico)             # ni nombres
         self.assertNotIn("573", publico)                            # ni teléfonos
         self.assertNotIn("Municipio de ejemplo", publico)           # ni municipios
+
+    def test_inscripciones_de_cualquier_mineral_en_pesos(self):
+        filas = [{"fecha": "2026-12-07 10:00", "perfil": "Minero con título", "mineral": m, "venta_mes": v,
+                  "pago": "Efectivo", "negado": "Sí", "credito_para": "Capital de trabajo"}
+                 for m, v in [("Oro", "De $5 a 20 millones"), ("Carbón", "Más de $100 millones"),
+                              ("Esmeraldas u otras gemas", "Menos de $5 millones"), ("Carbón", "De $20 a 100 millones"),
+                              ("Oro", "De $5 a 20 millones"), ("Arenas, gravas, arcillas", "Prefiero no decir")]]
+        filas += [{"fecha": "2026-12-07 11:00", "perfil": "Comprador de minerales", "mineral": "Esmeraldas u otras gemas",
+                   "compra_mes": c, "origen_util": "Sí, me sirve"}
+                  for c in ("De $50 a 200 millones", "De $200 a 1.000 millones", "Más de $1.000 millones",
+                            "Menos de $50 millones", "De $50 a 200 millones")]
+        encabezado = sorted({c for f in filas for c in f})
+        datos = uso.preparar({"inscritos": (encabezado, filas), "mensajes": (["fecha"], []), "solicitudes": (["fecha"], [])})
+        m = instrumentos.medir(datos, self.ahora, self.carpeta, None)
+        texto_ = {vp: instrumentos.como_texto(l) for vp, l in m.items()}
+        self.assertIn("compradores de minerales: 5", texto_["monetizacion"])
+        self.assertIn("Qué minerales compran: 5 respuestas: Esmeraldas u otras gemas: 5 (100 %)", texto_["monetizacion"])
+        # 50 + 200 + 1.000 + 0 + 50 millones
+        self.assertIn("sumando el mínimo de cada rango: $1.300.000.000 (un piso", texto_["monetizacion"])
+        # 5 + 100 + 0 + 20 + 5 millones, sin pasar por gramos
+        self.assertIn("$130.000.000 al mes entre 5 respuestas; con la comisión de 0,5 %", texto_["monetizacion"])
+        self.assertIn("Qué mineral explotan: 6 respuestas: Oro: 2 (33 %); Carbón: 2 (33 %)", texto_["producto"])
+        self.assertIn("Cómo les pagan hoy lo que venden", texto_["producto"])
+
+    def test_piso_en_pesos(self):
+        self.assertEqual([instrumentos.piso_en_pesos(t) for t in
+                          ("Menos de $5 millones", "De $5 a 20 millones", "De $200 a 1.000 millones",
+                           "Más de $1.000 millones", "Prefiero no decir", "De 35 a 100 g", "")],
+                         [0.0, 5e6, 2e8, 1e9, None, None, None])
 
     def test_piso_en_gramos(self):
         self.assertEqual([instrumentos.piso_en_gramos(t) for t in
@@ -684,17 +715,20 @@ class PruebaUsoDelProducto(unittest.TestCase):
         llamador = uso_producto.Llamador(por_minuto=1000, consultar=caido)
         llamador.dormir = lambda segundos: None
         pedidos = {"monetizacion": [
-            ["hola", "Simular una venta", "Con título", "28", "Sin crédito"],
+            ["hola", "Simular una venta", "Oro", "Con título", "28", "Sin crédito"],
             ["¿cuánto cobran por cada lote?"],
-            ["hola", "Inscribirme al piloto", "si", "Comprador de oro", "Ana Pérez", "Medellín, Antioquia",
-             "De 2 a 10 kg", "Sí, me sirve"]]}
+            ["hola", "Inscribirme al piloto", "si", "Comprador de minerales", "Ana Pérez", "Muzo, Boyacá",
+             "Esmeraldas u otras gemas", "De $50 a 200 millones", "Sí, me sirve"],
+            ["hola", "Simular una venta", "Carbón", "muchas", "30", "300 mil", "Sin crédito"]]}
         lista = uso_producto.hacer_pedidos(pedidos, motor, llamador, hilos=1)["monetizacion"]
-        self.assertEqual(len(lista), 3)
+        self.assertEqual(len(lista), 4)
         self.assertEqual([uso_producto.clasificar(it) for it in lista],
-                         ["simuló una venta", "respondió una pregunta frecuente", "completó la inscripción"])
+                         ["simuló una venta", "respondió una pregunta frecuente", "completó la inscripción",
+                          "no entendió una respuesta"])  # «muchas» no es una cantidad: el chat la vuelve a pedir
+        self.assertTrue(lista[3]["turnos"][-1]["evento"]["simulacion"])
         self.assertTrue(lista[1]["turnos"][0]["evento"]["pregunta_precio"])
-        self.assertEqual(lista[2]["turnos"][-1]["evento"]["inscripcion"], "Comprador de oro")
-        self.assertIn("Conversaciones con el chat hoy: 3", instrumentos.como_texto(uso_producto.resumir(lista)))
+        self.assertEqual(lista[2]["turnos"][-1]["evento"]["inscripcion"], "Comprador de minerales")
+        self.assertIn("Conversaciones con el chat hoy: 4", instrumentos.como_texto(uso_producto.resumir(lista)))
 
 
 # ------------------------------------------------------------------ La reunión de punta a punta
