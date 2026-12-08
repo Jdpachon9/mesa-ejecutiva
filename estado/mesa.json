@@ -1,13 +1,13 @@
 {
- "sesiones": 7,
+ "sesiones": 8,
  "ultimo_tema": {
-  "monetizacion": "fondos_cierre",
-  "producto": "whatsapp",
-  "tecnologia": "costo_whatsapp",
-  "gobernanza": "transparencia_ia",
-  "marketing": "gremios"
+  "monetizacion": "mineras_exportadoras",
+  "producto": "ahorro_cierre",
+  "tecnologia": "identidad",
+  "gobernanza": "licencias",
+  "marketing": "compradores"
  },
- "ultima_sesion": "2026-12-07",
+ "ultima_sesion": "2026-12-08",
  "fuentes_usadas": {
   "https://www.hollywoodreporter.com/tv/tv-news/watch-dancing-with-the-stars-finale-2026-season-35-free-abc-1236762567/": "2026-11-30",
   "https://www.hollywoodreporter.com/tv/tv-news/watch-billy-evans-cbs-sunday-morning-interview-online-free-1236755562/": "2026-11-30",
@@ -52,10 +52,100 @@
   "https://www.rotowire.com/news/prophetx-refer-a-friend-bonus-rotowire-25-per-referral-november-2026-149132": "2026-12-05",
   "https://www.gulte.com/movienews/445020/bhogi-clears-route-for-aots-second-weekend-run": "2026-12-05",
   "https://www.wbay.com:443/2026/11/30/new-holiday-market-oshkosh-features-local-vendors-crafters/": "2026-12-05",
-  "https://sbr.com.sg/news/how-monzo-made-mission-and-profitability-inseparable": "2026-12-05"
+  "https://sbr.com.sg/news/how-monzo-made-mission-and-profitability-inseparable": "2026-12-05",
+  "https://www.freemalaysiatoday.com/category/nation/2026/12/01/approval-period-for-registration-of-medical-specialists-shortened": "2026-12-08",
+  "https://livenews.co.nz/2026/11/25/new-innovation-trial-to-test-new-electricity-regulations/": "2026-12-08",
+  "https://www.scoop.co.nz/stories/PA2611/S00055/new-innovation-trial-to-test-new-electricity-regulations.htm": "2026-12-08",
+  "https://sbr.com.sg/commentary/singapores-energy-market-needs-more-accurate-ai-forecasts": "2026-12-08",
+  "https://indiankanoon.org/doc/67127847/": "2026-12-08",
+  "https://investinglive.com/commodities/gold-chart-of-the-day-the-rebound-starts-to-unravel-as-sellers-eye-3-500-again/": "2026-12-08",
+  "https://www.smh.com.au/national/victoria/melbourne-cups-among-racing-trophies-melted-down-and-sold-for-30-000-20261204-p61jts.html": "2026-12-08",
+  "https://www.livemint.com/money/gold-rate-today-in-surat-november-29-24k-at-12-791-g-check-22k-and-18k-prices-per-gram-11795949840723.html": "2026-12-08"
  },
  "fallas_de_uso": {
-  "monetizacion": [],
+  "monetizacion": [
+   [
+    "Simular una venta",
+    "Oro",
+    "50 gramos",
+    "cuánto me retienen para el fondo de cierre de mina",
+    "al final cuánto dinero me llega exacto a mi cuenta"
+   ],
+   [
+    "hola",
+    "Simular una venta",
+    "Carbón",
+    "2000",
+    "150000",
+    "cuánto me descuentan por la plataforma y cuánto queda libre"
+   ],
+   [
+    "Inscribirme al piloto",
+    "si",
+    "Comprador de minerales",
+    "Andres Gomez",
+    "Medellin",
+    "Oro",
+    "Más de $1.000 millones",
+    "Quiero saber la tarifa por transacción para grandes volúmenes"
+   ],
+   [
+    "Hablar con el equipo",
+    "Quiero hablar con alguien de monetización",
+    "necesitamos negociar un contrato para nuestra comercializadora de esmeraldas"
+   ],
+   [
+    "Simular una venta",
+    "Esmeraldas u otras gemas",
+    "1",
+    "12000000",
+    "¿Quilate cobra comisión en la venta de gemas o solo en metales?",
+    "cuánto me queda limpio"
+   ],
+   [
+    "Hola buenas tardes",
+    "Simular una venta",
+    "Oro",
+    "50 gramos",
+    "¿cuánto me quitan por usar esto?"
+   ],
+   [
+    "Hola",
+    "¿Cómo es el crédito?",
+    "¿Cuánto cuesta?",
+    "Inscribirme al piloto",
+    "si",
+    "Minero con título",
+    "Pedro Pérez",
+    "Segovia, Antioquia",
+    "Oro",
+    "Menos de $50 millones"
+   ],
+   [
+    "Hola Mary",
+    "Simular una venta",
+    "Esmeraldas u otras gemas",
+    "10",
+    "1500000",
+    "¿Qué comisión le cobran al comprador y qué comisión al vendedor?"
+   ],
+   [
+    "Hola, ¿esto es gratis para el minero o le cobran algo?",
+    "Simular una venta",
+    "Plata",
+    "200 gramos",
+    "4500",
+    "¿Y la comisión de ustedes dónde sale?"
+   ],
+   [
+    "Hola, quiero saber cuánto me queda de ganancia neta en una venta de materiales de construcción",
+    "Simular una venta",
+    "Materiales de construcción",
+    "1000",
+    "45000",
+    "¿Hay cobros ocultos por la transferencia?"
+   ]
+  ],
   "producto": [
    [
     "Buenas",
