@@ -1,1 +1,11 @@
-{}
+{
+ "monetizacion": {
+  "fondos_cierre": {
+   "a": 1.0,
+   "b": 1.5,
+   "aprobada": 0,
+   "descartada": 0,
+   "bloqueada": 1
+  }
+ }
+}

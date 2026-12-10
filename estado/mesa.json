@@ -1,13 +1,13 @@
 {
- "sesiones": 8,
+ "sesiones": 9,
  "ultimo_tema": {
-  "monetizacion": "mineras_exportadoras",
-  "producto": "ahorro_cierre",
-  "tecnologia": "identidad",
-  "gobernanza": "licencias",
-  "marketing": "compradores"
+  "monetizacion": "fondos_cierre",
+  "producto": "certificado_origen",
+  "tecnologia": "costo_ia",
+  "gobernanza": "transparencia_ia",
+  "marketing": "precio_valor"
  },
- "ultima_sesion": "2026-12-08",
+ "ultima_sesion": "2026-12-09",
  "fuentes_usadas": {
   "https://www.hollywoodreporter.com/tv/tv-news/watch-dancing-with-the-stars-finale-2026-season-35-free-abc-1236762567/": "2026-11-30",
   "https://www.hollywoodreporter.com/tv/tv-news/watch-billy-evans-cbs-sunday-morning-interview-online-free-1236755562/": "2026-11-30",
