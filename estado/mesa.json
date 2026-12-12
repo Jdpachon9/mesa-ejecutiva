@@ -1,13 +1,13 @@
 {
- "sesiones": 10,
+ "sesiones": 11,
  "ultimo_tema": {
-  "monetizacion": "margen_credito",
-  "producto": "ahorro_cierre",
-  "tecnologia": "trazabilidad_digital",
-  "gobernanza": "lavado_oro",
-  "marketing": "compradores"
+  "monetizacion": "mineras_exportadoras",
+  "producto": "expediente_credito",
+  "tecnologia": "pagos_inmediatos",
+  "gobernanza": "licencias",
+  "marketing": "gremios"
  },
- "ultima_sesion": "2026-12-10",
+ "ultima_sesion": "2026-12-11",
  "fuentes_usadas": {
   "https://www.hollywoodreporter.com/tv/tv-news/watch-dancing-with-the-stars-finale-2026-season-35-free-abc-1236762567/": "2026-11-30",
   "https://www.hollywoodreporter.com/tv/tv-news/watch-billy-evans-cbs-sunday-morning-interview-online-free-1236755562/": "2026-11-30",
@@ -69,7 +69,11 @@
   "https://www.thenational.com.pg/alluvial-mining-reportedly-contributes-90000-ounces-of-gold/": "2026-12-10",
   "https://www.deperu.com/tv/TVoQe0r6keY.los-primeros-100-dias-de-keiko-fujimori-keikofujimori-gobiernoperuano-balancedegestion.UCksV2nYo_YnmGTlm9od5gMg.html": "2026-12-10",
   "https://www.prokerala.com/news/articles/a1839593.html": "2026-12-10",
-  "https://investinglive.com/news/investinglive-americas-fx-news-wrap-24-nov-it-s-a-wrap-chip-stocks-slide-anthropic-breaks-ipo-price-usd-lower/": "2026-12-10"
+  "https://investinglive.com/news/investinglive-americas-fx-news-wrap-24-nov-it-s-a-wrap-chip-stocks-slide-anthropic-breaks-ipo-price-usd-lower/": "2026-12-10",
+  "https://www.businesstimes.com.sg/events-awards/ey-entrepreneur-of-the-year-2026/using-artificial-intelligence-broaden-financial-opportunity": "2026-12-11",
+  "https://www.philstar.com/lifestyle/the-budgetarian/2026/11/20/2571214/commentary-what-gen-z-wants-lenders": "2026-12-11",
+  "https://www.theage.com.au/culture/movies/pedro-pascal-s-latest-plus-other-new-movies-to-watch-this-week-20261202-p61j8r.html": "2026-12-11",
+  "https://www.thedailystar.net/business/economy/news/working-the-age-ai-4331496": "2026-12-11"
  },
  "fallas_de_uso": {
   "monetizacion": [
