@@ -1,13 +1,13 @@
 {
- "sesiones": 15,
+ "sesiones": 16,
  "ultimo_tema": {
-  "monetizacion": "mineras_exportadoras",
-  "producto": "whatsapp",
-  "tecnologia": "costo_whatsapp",
-  "gobernanza": "lavado_oro",
-  "marketing": "compradores"
+  "monetizacion": "margen_credito",
+  "producto": "piloto",
+  "tecnologia": "satelite",
+  "gobernanza": "consumidor_financiero",
+  "marketing": "mineras_grandes"
  },
- "ultima_sesion": "2026-12-16",
+ "ultima_sesion": "2026-12-17",
  "fuentes_usadas": {
   "https://www.hollywoodreporter.com/tv/tv-news/watch-dancing-with-the-stars-finale-2026-season-35-free-abc-1236762567/": "2026-11-30",
   "https://www.hollywoodreporter.com/tv/tv-news/watch-billy-evans-cbs-sunday-morning-interview-online-free-1236755562/": "2026-11-30",
@@ -89,7 +89,11 @@
   "https://newsradio1410.iheart.com/content/2026-12-14-meta-blames-technical-issue-for-outage/": "2026-12-16",
   "https://talk1200boston.iheart.com/content/2026-12-14-meta-blames-technical-issue-for-outage/": "2026-12-16",
   "https://1190kex.iheart.com/content/2026-12-14-meta-blames-technical-issue-for-outage/": "2026-12-16",
-  "https://www.manilatimes.net/2026/11/20/tmt-newswire/globenewswire/appalachian-wireless-among-first-regional-carriers-to-launch-rcs-for-business-with-clearsky/2474500": "2026-12-16"
+  "https://www.manilatimes.net/2026/11/20/tmt-newswire/globenewswire/appalachian-wireless-among-first-regional-carriers-to-launch-rcs-for-business-with-clearsky/2474500": "2026-12-16",
+  "https://www.rfa.org/english/laos/2026/12/09/laos-mekong-arsenic-water-safety/": "2026-12-17",
+  "https://english.pravda.ru/news/world/174227-sa-methane-leak-regulatory-gap/": "2026-12-17",
+  "https://www.straitstimes.com/asia/se-asia/papua-forest-clearing-tests-indonesias-deforestation-pledge": "2026-12-17",
+  "https://knpr.org/2026-11-24/scientists-studying-groundwater-demand-grows-west": "2026-12-17"
  },
  "fallas_de_uso": {
   "monetizacion": [
