@@ -1,37 +1,65 @@
 # Mesa ejecutiva
 
-Cinco agentes de IA con cargo de vicepresidente se «reúnen» cada mañana para pensar cómo puede ganar plata [Quilate](https://github.com/Jdpachon9/quilate), mi fintech para mineros. Son los de Monetización, Producto, Tecnología, Seguridad y Gobernanza, y Marketing.
+Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente de un área, revisan todas las mañanas sus propias fuentes especializadas y preparan un informe de máximo dos páginas sobre las novedades de la IA aplicada a los negocios y a los procesos empresariales. El informe llega por correo electrónico antes de las seis de la mañana, en PDF y con referencias en normas APA.
 
-[Ver el acta más reciente](https://jdpachon9.github.io/mesa-ejecutiva/)
+[Ver el informe más reciente](https://jdpachon9.github.io/mesa-ejecutiva/)
 
-Empezó asesorando a PriceX y desde el 7 de diciembre de 2026 trabaja para Quilate.
+## Cómo trabaja
 
-## Qué hace cada mañana
+1. Cada vicepresidencia lee sus fuentes (feeds RSS de medios especializados) y conserva las notas sobre IA publicadas en las últimas 30 horas que no hayan aparecido en informes anteriores.
+2. Gemini evalúa esas candidatas desde la perspectiva del área y elige hasta dos. Para cada una redacta un titular, el hecho y su implicación para las empresas.
+3. Un editor selecciona las tres noticias que un gerente debería conocer ese día y abre el informe con ellas.
+4. El programa arma el PDF en formato APA, lo ajusta a dos páginas, lo envía por Gmail y lo archiva en este repositorio y en la página del proyecto.
 
-Un flujo de GitHub Actions descarga el repositorio de Quilate. Cada vicepresidencia conversa con el chat como lo haría un minero, un comprador o un banco (30 conversaciones cada una), busca noticias recientes sobre su tema y propone una mejora diciendo quién pagaría o qué costo baja. Gobernanza revisa las otras cuatro, sobre todo que el cobro sea legal.
+## Vicepresidencias y fuentes
 
-El acta sale como página y como issue con casillas, para aprobar o descartar desde el celular.
+| Vicepresidencia | Qué sigue | Fuentes |
+|---|---|---|
+| Tecnología y producto | Modelos, plataformas y herramientas que una empresa puede adoptar | MIT Technology Review, OpenAI, Google, The Verge, Ars Technica, Hugging Face |
+| Marketing y ventas | IA en publicidad, búsqueda, ventas y servicio al cliente | Marketing Dive, MarTech, Search Engine Land, Digiday, CX Dive |
+| Monetización | Modelos de negocio, precios, ingresos, inversión y adquisiciones | Crunchbase News, TechCrunch, SaaStr, Stratechery, Payments Dive |
+| Rentabilidad y finanzas | Retorno de la inversión, costos, productividad y adopción, con atención al sector financiero y a Colombia | McKinsey & Company, CFO Dive, CIO Dive, Banking Dive, La República |
+| Procesos y operaciones | Automatización en operaciones, cadena de suministro, talento humano y *back office* | Supply Chain Dive, HR Dive, ZDNET, Amazon Web Services, Xataka |
+| Gobernanza y riesgo | Regulación, cumplimiento, seguridad e incidentes | Cybersecurity Dive, TechCrunch, The Verge, Ars Technica |
 
-## Para que no se inventen cosas
+Las fuentes de cada área están en [`mesa/fuentes.py`](mesa/fuentes.py). En los medios generales solo cuentan las notas que tratan de inteligencia artificial.
 
-La IA redacta, pero un programa verifica que cada cita esté palabra por palabra en el artículo o en la conversación de donde dice que salió, y que las cifras del proyecto sean las del repositorio. Si no, la propuesta no entra.
+## Control de calidad
 
-Lo que sí queda sin verificar es cuánta plata dejaría cada idea: eso es una estimación. Y las conversaciones con el chat las escribe la IA, no son clientes, así que sirven para probarlo y no para medir demanda.
+El modelo redacta, pero el código verifica antes de publicar:
 
-## Cómo aprende
+- Solo se aceptan noticias que estaban en la lista entregada al modelo. Los enlaces, autores y fechas provienen del feed, nunca del texto generado.
+- Toda cifra del resumen debe aparecer en la nota original. Si no aparece, se solicita una corrección; si el error persiste, la noticia queda por fuera.
+- Si el modelo no responde, el informe se envía de todos modos con los titulares originales de cada área y una advertencia al pie.
+- Una noticia publicada no se repite durante las tres semanas siguientes, aunque la cubran otros medios.
 
-Lleva la cuenta de qué temas se aprueban y cuáles se descartan, y con eso escoge de qué hablar al día siguiente, sin dejar de probar temas nuevos. El método se llama muestreo de Thompson.
+La implicación que acompaña cada noticia es un análisis del área, no un dato verificado, y así se indica en la página.
 
-Las propuestas se ordenan multiplicando impacto, confianza y facilidad. La confianza sube con cada dato que el programa logra comprobar.
+## Formato
 
-## Para correrla
+El PDF sigue las normas APA, séptima edición: fuente de 11 puntos de la familia Arial, márgenes de 2,54 cm, número de página en el encabezado, títulos de nivel 1 y 2, citas autor-fecha y referencias en orden alfabético con sangría francesa. Para no superar las dos páginas usa interlineado sencillo; si el contenido excede ese límite, el programa retira primero la segunda noticia de las áreas con más material.
 
-Necesita el secreto `GEMINI_API_KEY` y se puede lanzar a mano desde Actions. Si se quiere que lea la hoja de inscritos del piloto, también `HOJA_PILOTO_URL` y `HOJA_PILOTO_CUENTA`. De esa hoja solo salen totales, nunca nombres ni teléfonos.
+## Puesta en marcha
+
+El flujo de GitHub Actions se ejecuta todos los días a las 5:41 a. m., hora de Colombia, y también puede lanzarse manualmente desde la pestaña *Actions*. Requiere estos secretos del repositorio:
+
+| Secreto | Contenido |
+|---|---|
+| `GEMINI_API_KEY` | Clave de la API de Gemini |
+| `GMAIL_USUARIO` | Cuenta de Gmail que envía el informe |
+| `GMAIL_CLAVE_APP` | Contraseña de aplicación de esa cuenta (16 caracteres) |
+| `CORREO_DESTINO` | Opcional. Si no existe, el informe llega a la misma cuenta |
+
+Ninguna dirección de correo queda escrita en el código. Cada ejecución hace entre siete y trece consultas al modelo, de modo que cabe en el nivel gratuito de Gemini.
 
 ```bash
-python -m unittest discover -s pruebas
+pip install -r requirements.txt
+python -m unittest discover -s pruebas    # pruebas sin conexión: feeds, modelo y correo simulados
+python -m mesa.informe_diario              # genera y envía el informe del día
 ```
 
-El código está en `mesa/` (la sesión completa en `reunion.py`), las actas en `actas/` y lo que va aprendiendo en `estado/`.
+## Antecedentes
 
-El código lo escribió la IA. La idea y el foco en cómo monetizar son míos.
+La primera versión de la mesa (noviembre y diciembre de 2026) asesoraba a PriceX y luego a Quilate: los agentes conversaban con el chat del producto, investigaban noticias y proponían mejoras para votar. Publicaba actas diarias, pero nunca las enviaba por correo, de modo que sus resultados no llegaban a quien debía decidir. Esa versión se conserva en la etiqueta [`v1-quilate`](https://github.com/Jdpachon9/mesa-ejecutiva/tree/v1-quilate).
+
+El código se desarrolló con asistencia de inteligencia artificial. El planteamiento, la selección de fuentes y los criterios de calidad son de mi autoría.

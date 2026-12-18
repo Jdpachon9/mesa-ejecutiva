@@ -1,1 +1,1 @@
-"""Mesa ejecutiva: cinco vicepresidencias de IA que asesoran a un producto cada mañana."""
+"""Mesa ejecutiva: informe diario de inteligencia artificial para negocios."""

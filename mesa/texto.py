@@ -1,32 +1,17 @@
-"""Utilidades de texto: normalizar, comparar ideas, sacar cifras, fechas en español y formato de números."""
+"""Utilidades de texto: limpieza, comparación de titulares, cifras y fechas en español."""
+import html
 import re
 import unicodedata
 
 PALABRAS_VACIAS = set("""
-a al algo algun alguna algunas alguno algunos ante antes aqui asi aun cada como con contra cual cuales cuando de del
-desde donde dos el ella ellas ellos en entre era es esa esas ese eso esos esta estan estas este esto estos fue han hasta
-hay la las le les lo los mas me mi muy nada ni no nos o otra otras otro otros para pero poco por porque que quien se
-ser si sin sobre su sus tambien tan tanto te tiene tienen todo todos tu un una unas uno unos usar ya y
-pricex producto productos usuario usuarios persona personas hacer puede pueden mejor mejorar nuevo nueva
-proyecto chat minero mineros mineria oro mineral minerales
+a al algo ante antes asi cada como con contra cual cuando de del desde donde el ella ellas ellos en entre es esa ese
+eso esta este esto fue han hasta hay la las le les lo los mas muy no nos o para pero por que se ser si sin sobre su sus
+tambien un una unos y ya the and for with from into that this its are was will has have how why what new its
 """.split())
 
-
-def de(nombre):
-    """«de PriceX», «del chat del proyecto»: la preposición con su contracción."""
-    nombre = str(nombre or "")
-    return "del " + nombre[3:] if nombre.lower().startswith("el ") else "de " + nombre
-
-
-def a(nombre):
-    """«a PriceX», «al chat del proyecto»."""
-    nombre = str(nombre or "")
-    return "al " + nombre[3:] if nombre.lower().startswith("el ") else "a " + nombre
-
-
-def mayuscula(texto):
-    texto = str(texto or "")
-    return texto[:1].upper() + texto[1:]
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+         "noviembre", "diciembre"]
+DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 
 
 def sin_tildes(texto):
@@ -37,23 +22,8 @@ def normalizar(texto):
     return re.sub(r"\s+", " ", sin_tildes(str(texto or "")).lower()).strip()
 
 
-def comparable(texto):
-    """Para comprobar citas: minúsculas, sin tildes, sin signos de puntuación y con un solo espacio entre palabras.
-    Las palabras y su orden tienen que ser los mismos; la puntuación y las comillas no importan."""
-    t = unicodedata.normalize("NFKC", str(texto or ""))
-    return " ".join(re.sub(r"[^\w\s]", " ", normalizar(t)).split())
-
-
-def raiz(palabra):
-    """Una raíz muy simple para que «alertas» y «alerta» cuenten igual."""
-    for final in ("ciones", "cion", "es", "s"):
-        if len(palabra) > len(final) + 3 and palabra.endswith(final):
-            return palabra[: -len(final)]
-    return palabra
-
-
 def palabras(texto):
-    return {raiz(p) for p in re.findall(r"[a-z0-9ñ]+", normalizar(texto)) if len(p) > 2 and p not in PALABRAS_VACIAS}
+    return {p for p in re.findall(r"[a-z0-9]+", normalizar(texto)) if len(p) > 2 and p not in PALABRAS_VACIAS}
 
 
 def parecido(a, b):
@@ -64,49 +34,57 @@ def parecido(a, b):
     return len(pa & pb) / len(pa | pb)
 
 
+def sin_html(texto):
+    """Texto plano a partir del HTML de un feed: sin etiquetas, sin entidades y con un solo espacio."""
+    t = re.sub(r"<(script|style)\b.*?</\1>", " ", str(texto or ""), flags=re.S | re.I)
+    t = re.sub(r"<[^>]+>", " ", t)
+    return re.sub(r"\s+", " ", html.unescape(t)).strip()
+
+
 ENLACE = re.compile(r"(https?://\S+|www\.\S+)", re.I)
 
 
-def sin_enlaces(texto):
-    """Los enlaces solo salen de la lista de fuentes; si el modelo escribe uno, se quita."""
-    return re.sub(r"\s{2,}", " ", ENLACE.sub("", str(texto or ""))).strip()
-
-
 def una_linea(texto, maximo=None):
-    t = re.sub(r"\s+", " ", sin_enlaces(texto)).strip()
+    t = re.sub(r"\s+", " ", ENLACE.sub("", str(texto or ""))).strip()
     if maximo and len(t) > maximo:
         t = t[: maximo - 1].rsplit(" ", 1)[0] + "…"
     return t
 
 
 def con_punto(texto):
-    """Cierra la frase con punto si el modelo no lo puso."""
     t = str(texto or "").strip()
-    return t if not t or t[-1] in ".!?…»)" else t + "."
+    return t if not t or t[-1] in ".!?…»)\"”" else t + "."
 
 
 def cifras(texto):
-    """Las cifras de un texto, normalizadas: «$4.000» -> 4000, «0,0012» -> 0.0012, «61 %» -> 61."""
+    """Las cifras de un texto, normalizadas: «$4.000» -> 4000, «1,5» -> 1.5, «61 %» -> 61.
+    Sirve para comprobar que el resumen no trae números que la noticia no tiene."""
     encontradas = set()
     for bruto in re.findall(r"\d[\d.,]*", str(texto or "")):
         bruto = bruto.rstrip(".,")
         if re.fullmatch(r"\d{1,3}(\.\d{3})+", bruto):          # miles con punto
             valor = bruto.replace(".", "")
         elif re.fullmatch(r"\d{1,3}(,\d{3})+", bruto) and not re.fullmatch(r"\d,\d{3}", bruto):
-            valor = bruto.replace(",", "")                      # miles con coma (en inglés)
+            valor = bruto.replace(",", "")                      # miles con coma, en inglés
         else:
             valor = bruto.replace(".", "").replace(",", ".") if bruto.count(".") > 1 else bruto.replace(",", ".")
         try:
-            numero = float(valor)
+            encontradas.add(round(float(valor), 6))
         except ValueError:
             continue
-        encontradas.add(round(numero, 6))
     return encontradas
 
 
-MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
-         "noviembre", "diciembre"]
-DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+def cifras_sin_respaldo(resumen, fuente):
+    """Cifras del resumen que no aparecen en la fuente. Se acepta el cambio de escala entre «billion» y «mil
+    millones» (1,5 frente a 1.500) y los porcentajes escritos de otra forma."""
+    disponibles = cifras(fuente)
+    faltan = []
+    for n in sorted(cifras(resumen)):
+        if n in disponibles or any(abs(n - d * f) < 1e-6 for d in disponibles for f in (1000, 0.001, 100, 0.01)):
+            continue
+        faltan.append(n)
+    return faltan
 
 
 def fecha_larga(fecha, con_dia=False):
@@ -114,33 +92,14 @@ def fecha_larga(fecha, con_dia=False):
     return f"{DIAS[fecha.weekday()]} {texto}" if con_dia else texto
 
 
-def fecha_corta(fecha):
-    return f"{fecha.day} {MESES[fecha.month - 1][:3]}"
-
-
-def hora(momento):
-    h = momento.hour % 12 or 12
-    sufijo = "a.\u00a0m." if momento.hour < 12 else "p.\u00a0m."
-    return f"{h}:{momento.minute:02d}\u00a0{sufijo}"
-
-
-def numero(valor, decimales=0):
-    """Formato colombiano: punto de miles y coma decimal."""
-    texto = f"{valor:,.{decimales}f}"
-    return texto.replace(",", "_").replace(".", ",").replace("_", ".")
-
-
-def dolares(valor):
-    if valor is None:
-        return "sin dato"
-    decimales = 4 if valor < 0.1 else 2
-    return f"US$ {numero(valor, decimales)}"
-
-
-def plural(n, uno, varios):
-    """«1 sesión», «3 sesiones»."""
-    return f"{numero(n)} {uno if n == 1 else varios}"
-
-
-def porcentaje(parte, total):
-    return round(100 * parte / total) if total else 0
+def latin(texto):
+    """Lo que cabe en las fuentes estándar del PDF (Windows-1252). Lo demás se translitera o se quita."""
+    salida = []
+    for c in str(texto or ""):
+        try:
+            c.encode("cp1252")
+            salida.append(c)
+        except UnicodeEncodeError:
+            simple = unicodedata.normalize("NFKD", c).encode("ascii", "ignore").decode()
+            salida.append(simple)
+    return "".join(salida)
