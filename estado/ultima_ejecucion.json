@@ -1,0 +1,219 @@
+{
+ "fecha": "2026-12-18",
+ "paginas": 2,
+ "noticias": 8,
+ "fuentes": [
+  {
+   "medio": "MIT Technology Review",
+   "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Tecnología y producto"
+  },
+  {
+   "medio": "OpenAI",
+   "url": "https://openai.com/news/rss.xml",
+   "ok": true,
+   "entradas": 1475,
+   "vp": "Tecnología y producto"
+  },
+  {
+   "medio": "Google",
+   "url": "https://blog.google/technology/ai/rss/",
+   "ok": true,
+   "entradas": 20,
+   "vp": "Tecnología y producto"
+  },
+  {
+   "medio": "The Verge",
+   "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Tecnología y producto"
+  },
+  {
+   "medio": "Ars Technica",
+   "url": "https://arstechnica.com/ai/feed/",
+   "ok": true,
+   "entradas": 20,
+   "vp": "Tecnología y producto"
+  },
+  {
+   "medio": "Hugging Face",
+   "url": "https://huggingface.co/blog/feed.xml",
+   "ok": true,
+   "entradas": 100,
+   "vp": "Tecnología y producto"
+  },
+  {
+   "medio": "Marketing Dive",
+   "url": "https://www.marketingdive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Marketing y ventas"
+  },
+  {
+   "medio": "MarTech",
+   "url": "https://martech.org/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Marketing y ventas"
+  },
+  {
+   "medio": "Search Engine Land",
+   "url": "https://searchengineland.com/feed",
+   "ok": false,
+   "error": "HTTPError: HTTP Error 403: Forbidden",
+   "vp": "Marketing y ventas"
+  },
+  {
+   "medio": "Digiday",
+   "url": "https://digiday.com/feed/",
+   "ok": true,
+   "entradas": 15,
+   "vp": "Marketing y ventas"
+  },
+  {
+   "medio": "CX Dive",
+   "url": "https://www.customerexperiencedive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Marketing y ventas"
+  },
+  {
+   "medio": "Crunchbase News",
+   "url": "https://news.crunchbase.com/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Monetización"
+  },
+  {
+   "medio": "TechCrunch",
+   "url": "https://techcrunch.com/category/venture/feed/",
+   "ok": true,
+   "entradas": 20,
+   "vp": "Monetización"
+  },
+  {
+   "medio": "SaaStr",
+   "url": "https://www.saastr.com/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Monetización"
+  },
+  {
+   "medio": "Stratechery",
+   "url": "https://stratechery.com/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Monetización"
+  },
+  {
+   "medio": "Payments Dive",
+   "url": "https://www.paymentsdive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Monetización"
+  },
+  {
+   "medio": "McKinsey & Company",
+   "url": "https://www.mckinsey.com/insights/rss",
+   "ok": true,
+   "entradas": 50,
+   "vp": "Rentabilidad y finanzas"
+  },
+  {
+   "medio": "CFO Dive",
+   "url": "https://www.cfodive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Rentabilidad y finanzas"
+  },
+  {
+   "medio": "CIO Dive",
+   "url": "https://www.ciodive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Rentabilidad y finanzas"
+  },
+  {
+   "medio": "Banking Dive",
+   "url": "https://www.bankingdive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Rentabilidad y finanzas"
+  },
+  {
+   "medio": "La República",
+   "url": "https://www.larepublica.co/rss/",
+   "ok": true,
+   "entradas": 60,
+   "vp": "Rentabilidad y finanzas"
+  },
+  {
+   "medio": "Supply Chain Dive",
+   "url": "https://www.supplychaindive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Procesos y operaciones"
+  },
+  {
+   "medio": "HR Dive",
+   "url": "https://www.hrdive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Procesos y operaciones"
+  },
+  {
+   "medio": "ZDNET",
+   "url": "https://www.zdnet.com/topic/artificial-intelligence/rss.xml",
+   "ok": true,
+   "entradas": 25,
+   "vp": "Procesos y operaciones"
+  },
+  {
+   "medio": "Amazon Web Services",
+   "url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+   "ok": true,
+   "entradas": 20,
+   "vp": "Procesos y operaciones"
+  },
+  {
+   "medio": "Xataka",
+   "url": "https://www.xataka.com/feedburner.xml",
+   "ok": true,
+   "entradas": 30,
+   "vp": "Procesos y operaciones"
+  },
+  {
+   "medio": "Cybersecurity Dive",
+   "url": "https://www.cybersecuritydive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Gobernanza y riesgo"
+  },
+  {
+   "medio": "TechCrunch",
+   "url": "https://techcrunch.com/category/government-policy/feed/",
+   "ok": true,
+   "entradas": 20,
+   "vp": "Gobernanza y riesgo"
+  },
+  {
+   "medio": "The Verge",
+   "url": "https://www.theverge.com/rss/policy/index.xml",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Gobernanza y riesgo"
+  },
+  {
+   "medio": "Ars Technica",
+   "url": "https://arstechnica.com/tech-policy/feed/",
+   "ok": true,
+   "entradas": 20,
+   "vp": "Gobernanza y riesgo"
+  }
+ ],
+ "consultas_al_modelo": 5,
+ "costo_usd": 0.00586
+}

@@ -1,0 +1,44 @@
+{
+ "publicadas": [
+  {
+   "enlace": "https://www.theverge.com/ai-artificial-intelligence/1059029/anthropic-claude-conjectures-biology-hypotheses",
+   "titulo": "Anthropic wants scientists to test Claude’s thousands of biology ‘discoveries’",
+   "fecha": "2026-12-18"
+  },
+  {
+   "enlace": "https://openai.com/index/introducing-gpt-live-1-2",
+   "titulo": "Introducing GPT-Live-1.2 with full-duplex video",
+   "fecha": "2026-12-18"
+  },
+  {
+   "enlace": "https://www.marketingdive.com/news/marketing-salaries-reflect-ai-premium-what-the-numbers-say/886288/",
+   "titulo": "Marketing salaries reflect AI premium: What the numbers say",
+   "fecha": "2026-12-18"
+  },
+  {
+   "enlace": "https://martech.org/ai-agent-costs-depend-on-the-work-they-do-and-the-way-they-do-it/",
+   "titulo": "AI agent costs depend on the work they do and the way they do it",
+   "fecha": "2026-12-18"
+  },
+  {
+   "enlace": "https://www.bankingdive.com/news/bank-of-america-moynihan-ai-spending-cybersecurity-jobs/886279/",
+   "titulo": "BofA’s Moynihan: AI delivers, but defending against it costs",
+   "fecha": "2026-12-18"
+  },
+  {
+   "enlace": "https://www.ciodive.com/news/how-ai-cost-management-shaped-finops-2026/886228/",
+   "titulo": "How AI cost management shaped FinOps this year",
+   "fecha": "2026-12-18"
+  },
+  {
+   "enlace": "https://aws.amazon.com/blogs/machine-learning/build-and-refine-dashboards-through-conversation-in-aws-quick/",
+   "titulo": "Build and refine dashboards through conversation in AWS Quick",
+   "fecha": "2026-12-18"
+  },
+  {
+   "enlace": "https://www.cybersecuritydive.com/news/visa-fiserv-react-to-cyberthreats/877285/",
+   "titulo": "Visa, Fiserv react to cyberthreats",
+   "fecha": "2026-12-18"
+  }
+ ]
+}
