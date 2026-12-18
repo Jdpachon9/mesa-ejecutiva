@@ -60,6 +60,6 @@ python -m mesa.informe_diario              # genera y envía el informe del día
 
 ## Antecedentes
 
-La primera versión de la mesa (noviembre y diciembre de 2026) asesoraba a PriceX y luego a Quilate: los agentes conversaban con el chat del producto, investigaban noticias y proponían mejoras para votar. Publicaba actas diarias, pero nunca las enviaba por correo, de modo que sus resultados no llegaban a quien debía decidir. Esa versión se conserva en la etiqueta [`v1-quilate`](https://github.com/Jdpachon9/mesa-ejecutiva/tree/v1-quilate).
+La primera versión de la mesa (noviembre y diciembre de 2026) asesoraba a PriceX y luego a Quilate: los agentes conversaban con el chat del producto, investigaban noticias y proponían mejoras para votar. Publicaba actas diarias, pero nunca las enviaba por correo, de modo que sus resultados no llegaban a quien debía decidir. Esa versión se conserva en la rama [`v1-quilate`](https://github.com/Jdpachon9/mesa-ejecutiva/tree/v1-quilate).
 
 El código se desarrolló con asistencia de inteligencia artificial. El planteamiento, la selección de fuentes y los criterios de calidad son de mi autoría.
