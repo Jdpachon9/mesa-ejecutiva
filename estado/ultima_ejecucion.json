@@ -1,7 +1,7 @@
 {
- "fecha": "2026-12-20",
+ "fecha": "2026-12-21",
  "paginas": 2,
- "noticias": 5,
+ "noticias": 7,
  "fuentes": [
   {
    "medio": "MIT Technology Review",
@@ -14,7 +14,7 @@
    "medio": "OpenAI",
    "url": "https://openai.com/news/rss.xml",
    "ok": true,
-   "entradas": 1481,
+   "entradas": 1484,
    "vp": "Tecnología y producto"
   },
   {
@@ -97,8 +97,8 @@
   {
    "medio": "SaaStr",
    "url": "https://www.saastr.com/feed/",
-   "ok": true,
-   "entradas": 10,
+   "ok": false,
+   "error": "HTTPError: HTTP Error 403: Forbidden",
    "vp": "Monetización"
   },
   {
@@ -215,5 +215,5 @@
   }
  ],
  "consultas_al_modelo": 7,
- "costo_usd": 0.00607
+ "costo_usd": 0.00878
 }
