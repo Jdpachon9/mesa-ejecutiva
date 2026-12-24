@@ -1,7 +1,7 @@
 {
- "fecha": "2026-12-23",
+ "fecha": "2026-12-24",
  "paginas": 2,
- "noticias": 7,
+ "noticias": 6,
  "fuentes": [
   {
    "medio": "MIT Technology Review",
@@ -14,7 +14,7 @@
    "medio": "OpenAI",
    "url": "https://openai.com/news/rss.xml",
    "ok": true,
-   "entradas": 1491,
+   "entradas": 1492,
    "vp": "Tecnología y producto"
   },
   {
@@ -214,6 +214,6 @@
    "vp": "Gobernanza y riesgo"
   }
  ],
- "consultas_al_modelo": 8,
- "costo_usd": 0.01044
+ "consultas_al_modelo": 7,
+ "costo_usd": 0.00899
 }
