@@ -1,7 +1,7 @@
 {
- "fecha": "2026-12-24",
+ "fecha": "2026-12-25",
  "paginas": 2,
- "noticias": 6,
+ "noticias": 7,
  "fuentes": [
   {
    "medio": "MIT Technology Review",
@@ -215,5 +215,5 @@
   }
  ],
  "consultas_al_modelo": 7,
- "costo_usd": 0.00899
+ "costo_usd": 0.00658
 }
