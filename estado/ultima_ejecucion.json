@@ -1,7 +1,7 @@
 {
- "fecha": "2026-12-25",
+ "fecha": "2026-12-26",
  "paginas": 2,
- "noticias": 7,
+ "noticias": 6,
  "fuentes": [
   {
    "medio": "MIT Technology Review",
@@ -55,8 +55,8 @@
   {
    "medio": "MarTech",
    "url": "https://martech.org/feed/",
-   "ok": true,
-   "entradas": 10,
+   "ok": false,
+   "error": "HTTPError: HTTP Error 429: Too Many Requests",
    "vp": "Marketing y ventas"
   },
   {
@@ -214,6 +214,6 @@
    "vp": "Gobernanza y riesgo"
   }
  ],
- "consultas_al_modelo": 7,
- "costo_usd": 0.00658
+ "consultas_al_modelo": 8,
+ "costo_usd": 0.00711
 }
