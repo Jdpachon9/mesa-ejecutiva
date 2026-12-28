@@ -1,3 +1,5 @@
+<p><a href="https://github.com/Jdpachon9"><picture><source media="(prefers-color-scheme: dark)" srcset="marca/jd-linea-claro.svg"><img src="marca/jd-linea.svg" alt="Juan David Pachón Moya" height="32"></picture></a></p>
+
 # Mesa ejecutiva
 
 Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente de un área, revisan todas las mañanas sus propias fuentes especializadas y preparan un informe de máximo dos páginas sobre las novedades de la IA aplicada a los negocios y a los procesos empresariales. El informe llega por correo electrónico antes de las seis de la mañana, en PDF y con referencias en normas APA.

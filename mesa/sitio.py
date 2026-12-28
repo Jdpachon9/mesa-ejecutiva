@@ -17,6 +17,8 @@ PLANTILLA = """<!DOCTYPE html>
 <style>
   body {{ font-family: Arial, Helvetica, sans-serif; color: #1f2933; background: #f5f7fa; margin: 0; }}
   main {{ max-width: 760px; margin: 0 auto; background: #fff; padding: 32px 28px 48px; }}
+  .firma {{ display: inline-block; margin-bottom: 26px; }}
+  .firma img {{ display: block; width: auto; height: 30px; }}
   .intro {{ border-left: 4px solid #1f4e79; background: #eef3f8; padding: 12px 16px; margin-bottom: 28px;
            line-height: 1.5; font-size: 14px; }}
   .archivo {{ margin-top: 36px; border-top: 1px solid #d9e2ec; padding-top: 16px; font-size: 14px; }}
@@ -27,6 +29,7 @@ PLANTILLA = """<!DOCTYPE html>
 </head>
 <body>
 <main>
+<a class="firma" href="https://github.com/Jdpachon9"><img src="jd-linea.svg" width="236" height="30" alt="Juan David Pachón Moya"></a>
 <div class="intro">Cada mañana, seis vicepresidencias de IA revisan sus propias fuentes y resumen lo más relevante de
 la inteligencia artificial aplicada a los negocios: tecnología, marketing, monetización, rentabilidad, procesos y
 gobernanza. El informe llega por correo en PDF, con un máximo de dos páginas y referencias en normas APA.
@@ -60,6 +63,7 @@ def construir(cuerpo, carpeta=None, informes=None):
         PLANTILLA.format(cuerpo=cuerpo, archivo="\n".join(elementos) or "<li>Aún no hay informes.</li>"),
         encoding="utf-8")
     (carpeta / ".nojekyll").write_text("", encoding="utf-8")
-    logo = config.RAIZ / "marca" / "mesa.svg"
-    if logo.exists():
-        shutil.copy2(logo, carpeta / "mesa.svg")
+    for nombre in ("mesa.svg", "jd-linea.svg"):      # el ícono de la mesa y la firma de Juan David Pachón Moya
+        logo = config.RAIZ / "marca" / nombre
+        if logo.exists():
+            shutil.copy2(logo, carpeta / nombre)
