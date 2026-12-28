@@ -78,11 +78,12 @@ Recibes las noticias ya redactadas.
 Escribe:
 - "esencial": {n} frases, cada una sobre una noticia distinta y de áreas distintas. La primera es la noticia que abre \
 la edición: la de mayor consecuencia para una empresa. Máximo 22 palabras cada una, sin punto final.
-- "lectura": tu lectura del día, en dos o tres frases de máximo 20 palabras cada una: qué idea une a la mayoría de \
-estas noticias y a qué debería prestar atención quien dirige una empresa. Toma posición, con palabras corrientes, sin \
-cifras y sin nombrar empresas. No resumas noticia por noticia ni empieces con «El», «Las noticias», «Hoy» o \
-«Mientras». Un ejemplo del tono, sobre otro tema: «Bajar precios atrajo más clientes, pero no dejó más ganancia. La \
-ventaja está en lo que casi nadie mira: inventarios, devoluciones y tiempos de entrega. Ahí conviene invertir primero».
+- "lectura": el comentario con el que un editor experimentado abre la edición: dos frases, de máximo 20 palabras cada \
+una, sobre una sola idea que se desprenda de las noticias esenciales. La primera señala un contraste o un cambio que un \
+lector atento podría pasar por alto; la segunda dice qué conviene hacer. Escribe como se habla en una junta directiva: \
+sujeto concreto, verbo simple y nada de abstracciones, como «brechas», «gestión», «procesos operativos» o «adopción». \
+Sin cifras ni nombres de empresas. Un ejemplo, sobre otro tema: «Bajar precios atrajo más clientes, pero no dejó más \
+ganancia. Antes de repetir la oferta, conviene saber cuánto cuestan las devoluciones».
 
 Responde solo con JSON: {{"esencial": [{{"id": "...", "frase": "..."}}], "lectura": "..."}}. {seguridad}"""
 
