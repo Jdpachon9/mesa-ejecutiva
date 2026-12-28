@@ -1,13 +1,12 @@
 """El informe diario de la mesa ejecutiva.
 
-1. Cada vicepresidencia lee sus fuentes y se queda con las noticias de IA recientes que no han salido antes.
-2. Gemini escoge hasta dos por vicepresidencia y las resume; el código comprueba identificadores y cifras.
-3. El editor escribe «Lo esencial del día».
-4. Se arma la edición en PDF (máximo dos páginas), se guarda en informes/, se envía por correo y se actualiza la página.
+1. Cada vicepresidencia revisa sus fuentes y escoge hasta dos noticias de IA que no hayan salido antes.
+2. Lee el artículo completo de las escogidas y las redacta; el código comprueba identificadores y cifras.
+3. El editor escribe el resumen ejecutivo y desarrolla la noticia que abre la edición.
+4. Se arma la edición (máximo tres páginas), se guarda en informes/ y se actualiza la página.
 
 Uso: python -m mesa.informe_diario
-Variables: GEMINI_API_KEY, GMAIL_USUARIO, GMAIL_CLAVE_APP y, opcionales, CORREO_DESTINO y MESA_REHACER=true.
-Códigos de salida: 0 enviado; 3 informe guardado pero sin correo configurado; 4 el correo falló.
+Variables: GEMINI_API_KEY y, opcionales, MESA_MODELO y MESA_REHACER=true.
 """
 import json
 import os
@@ -15,9 +14,9 @@ import sys
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import config, correo, documento, edicion, noticias, redaccion, sitio
+from . import config, documento, edicion, noticias, redaccion, sitio
 from .fuentes import VICEPRESIDENCIAS
-from .llm import Gemini, costo_usd
+from .llm import ErrorDelModelo, Gemini, costo_usd
 from .texto import fecha_larga
 
 
@@ -39,99 +38,90 @@ def guardar_estado(publicadas, incluidas, hoy, ruta=None):
     ruta.write_text(json.dumps({"publicadas": vigentes}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def _nota_vacia(candidatas):
+def trabajo_del_area(modelo, vp, candidatas, robots, bajar):
+    """(noticias, observación) de una vicepresidencia. Si el modelo no responde, quedan los titulares originales."""
     if not candidatas:
-        return "Sus fuentes no publicaron novedades sobre IA en las últimas 72 horas."
-    return "Sus fuentes no trajeron hoy novedades relevantes para esta área."
+        return [], ""
+    if modelo is None:
+        return redaccion.respaldo(candidatas), "sin modelo"
+    try:
+        elegidas = [noticias.leer_articulo(c, robots, bajar) for c in redaccion.seleccionar(modelo, vp, candidatas)]
+        redactadas, problemas = redaccion.redactar(modelo, vp, elegidas)
+    except ErrorDelModelo as error:
+        return redaccion.respaldo(candidatas), str(error)
+    if elegidas and not redactadas:     # el modelo respondió, pero nada pasó la revisión: mejor los titulares que nada
+        return redaccion.respaldo(elegidas), problemas
+    return redactadas, problemas
 
 
-def principal(entorno=None, bajar=noticias.descargar, modelo=None, smtp=None, ahora=None):
+def abrir_edicion(modelo, secciones):
+    """El resumen ejecutivo del editor y, desarrollada, la noticia que abre la edición."""
+    redactadas = [x for s in secciones for x in s["noticias"] if not x.get("sin_resumen")]
+    apertura = redaccion.editar(modelo, redactadas)
+    if apertura["esencial"]:
+        abre = apertura["esencial"][0]["id"]
+        for s in secciones:
+            s["noticias"] = [redaccion.desarrollar(modelo, x) if x["id"] == abre else x for x in s["noticias"]]
+    return apertura
+
+
+def principal(entorno=None, bajar=noticias.descargar, modelo=None, ahora=None):
     entorno = os.environ if entorno is None else entorno
     ahora = ahora or datetime.now(ZoneInfo(config.ZONA))
     hoy = ahora.date()
     config.CARPETA_INFORMES.mkdir(parents=True, exist_ok=True)
-    ruta_pdf = config.CARPETA_INFORMES / f"{hoy.isoformat()}.pdf"
-    ruta_html = config.CARPETA_INFORMES / f"{hoy.isoformat()}.html"
+    ruta = config.CARPETA_INFORMES / f"{hoy.isoformat()}.pdf"
 
-    if ruta_pdf.exists() and (entorno.get("MESA_REHACER") or "").lower() != "true":
-        print(f"El informe del {hoy} ya existe; no se envía de nuevo.")
+    rehacer = (entorno.get("MESA_REHACER") or "").lower() == "true"
+    if ruta.exists() and not rehacer:
+        print(f"La edición del {hoy} ya existe.")
         sitio.construir()
         return 0
 
     publicadas = cargar_estado()
+    if rehacer:     # las noticias de la edición que se reemplaza vuelven a estar disponibles
+        publicadas = [p for p in publicadas if p.get("fecha") != hoy.isoformat()]
     previas = {"enlaces": {p["enlace"] for p in publicadas}, "titulos": [p["titulo"] for p in publicadas]}
     if modelo is None and entorno.get("GEMINI_API_KEY"):
         modelo = Gemini(entorno["GEMINI_API_KEY"])
     robots = noticias.Robots(bajar)
 
-    secciones, vistas, registro, fallas_del_modelo = [], [], [], 0
+    secciones, vistas, registro = [], [], []
     for vp in VICEPRESIDENCIAS:
         candidatas, fuentes = noticias.candidatas(vp, ahora, previas, bajar, vistas)
         registro += [{**f, "vp": vp["nombre"]} for f in fuentes]
-        candidatas = [noticias.completar_texto(c, robots, bajar) for c in candidatas]
-        if modelo is not None:
-            elegidas, problemas, fallo = redaccion.seleccionar(modelo, vp, candidatas)
-        else:
-            elegidas, problemas, fallo = [], "sin modelo", True
-        if fallo and candidatas:
-            fallas_del_modelo += 1
-            elegidas = redaccion.respaldo(candidatas)
-        elif not elegidas and candidatas and problemas:
-            # El modelo respondió, pero nada pasó la verificación: mejor los titulares originales que nada
-            elegidas = redaccion.respaldo(candidatas)
-        for x in elegidas:
-            x["vp"] = vp["nombre"]
+        elegidas, observacion = trabajo_del_area(modelo, vp, candidatas, robots, bajar)
+        elegidas = [{**x, "vp": vp["nombre"]} for x in elegidas]
         vistas += elegidas
-        secciones.append({"clave": vp["clave"], "nombre": vp["nombre"], "noticias": elegidas,
-                          "nota": "" if elegidas else _nota_vacia(candidatas)})
+        nota = "" if elegidas else ("Sus fuentes no trajeron hoy novedades relevantes para esta área." if candidatas else
+                                    "Sus fuentes no publicaron novedades sobre IA en los últimos días.")
+        secciones.append({"clave": vp["clave"], "nombre": vp["nombre"], "noticias": elegidas, "nota": nota})
         print(f"{vp['nombre']}: {len(candidatas)} candidatas, {len(elegidas)} en el informe"
-              + (f" ({problemas})" if problemas else ""))
+              + (f" ({observacion})" if observacion else ""))
 
-    resumidas = [x for s in secciones for x in s["noticias"] if not x.get("sin_resumen")]
-    esencial = redaccion.esencial(modelo, resumidas) if modelo is not None else []
-
-    informe, paginas = edicion.pdf_del_dia(hoy, secciones, esencial, ruta_pdf)
+    informe, paginas = edicion.pdf_del_dia(hoy, secciones, abrir_edicion(modelo, secciones), ruta)
     incluidas = [x for s in informe["secciones"] for x in s["noticias"]]
-    ruta_html.write_text(documento.cuerpo_html(informe), encoding="utf-8")
-    (config.CARPETA_INFORMES / f"{hoy.isoformat()}.md").write_text(documento.markdown(informe), encoding="utf-8")
+    ruta.with_suffix(".md").write_text(documento.markdown(informe), encoding="utf-8")
+    edicion.guardar(edicion.de_informe(informe), ruta.with_suffix(".json"))
     guardar_estado(publicadas, incluidas, hoy)
     try:
         sitio.construir()
-    except Exception as error:      # el correo sale aunque la página no se haya podido actualizar
+    except Exception as error:      # la edición queda guardada aunque la página no se haya podido actualizar
         print(f"::warning::La página no se actualizó: {type(error).__name__}: {error}")
 
     ok = sum(1 for f in registro if f["ok"])
-    pie = (f"Fuentes consultadas hoy: {ok} de {len(registro)} respondieron. El PDF adjunto tiene {paginas} "
-           f"página{'s' if paginas != 1 else ''}. El informe en línea y las ediciones anteriores: {edicion.PAGINA}")
-    if fallas_del_modelo:
-        pie += (f" En {fallas_del_modelo} área(s) el modelo no respondió y se incluyen los titulares originales "
-                "sin resumen.")
     uso = modelo.uso if isinstance(getattr(modelo, "uso", None), dict) else {}
     (config.ARCHIVO_ESTADO.parent / "ultima_ejecucion.json").write_text(json.dumps({
         "fecha": hoy.isoformat(), "paginas": paginas, "noticias": len(incluidas), "fuentes": registro,
         "consultas_al_modelo": uso.get("consultas", 0), "costo_usd": costo_usd(uso) if uso else 0},
         ensure_ascii=False, indent=1), encoding="utf-8")
-
-    resumen = os.environ.get("GITHUB_STEP_SUMMARY")
-    if resumen:
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
         caidas = [f"- {f['vp']}: {f['medio']} ({f.get('error', '')})" for f in registro if not f["ok"]]
-        with open(resumen, "a", encoding="utf-8") as salida:
-            salida.write(f"## Informe del {fecha_larga(hoy)}\n\n{len(incluidas)} noticias, {paginas} páginas. "
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as salida:
+            salida.write(f"## Edición del {fecha_larga(hoy)}\n\n{len(incluidas)} noticias, {paginas} páginas. "
                          f"Fuentes: {ok} de {len(registro)}.\n\n" + ("\n".join(caidas) + "\n" if caidas else ""))
-
-    usuario, clave = entorno.get("GMAIL_USUARIO"), entorno.get("GMAIL_CLAVE_APP")
-    if not (usuario and clave):
-        print("Falta configurar GMAIL_USUARIO y GMAIL_CLAVE_APP: el informe quedó guardado, pero no se envió.")
-        return 3
-    asunto = f"Informe de IA para negocios · {fecha_larga(hoy)}"
-    try:
-        argumentos = {"smtp": smtp} if smtp else {}
-        correo.enviar(asunto, documento.correo_html(informe, pie), documento.texto_plano(informe, pie),
-                      [ruta_pdf], usuario, clave, entorno.get("CORREO_DESTINO") or None, **argumentos)
-    except Exception as error:
-        print(f"El correo no salió: {type(error).__name__}: {error}")
-        return 4
-    print(f"Informe enviado: {len(incluidas)} noticias en {paginas} página{'s' if paginas != 1 else ''}.")
+    print(f"Edición lista: {len(incluidas)} noticias en {paginas} página{'s' if paginas != 1 else ''}; "
+          f"respondieron {ok} de {len(registro)} fuentes.")
     return 0
 
 

@@ -1,8 +1,8 @@
 """Las noticias de cada vicepresidencia: lee sus fuentes (RSS o Atom), filtra lo que trata de IA y lo reciente, y
 quita lo ya publicado en informes anteriores.
 
-Cuando el resumen del feed es muy corto, intenta leer el artículo en su sitio original, solo si el robots.txt del
-sitio lo permite. Lo que dicen las noticias se trata como dato, nunca como instrucción.
+De cada noticia escogida lee el artículo en su sitio original, solo si el robots.txt lo permite, para redactar con el
+texto completo y no con el resumen del feed. Lo que dicen las noticias se trata como dato, nunca como instrucción.
 """
 import calendar
 import hashlib
@@ -34,6 +34,15 @@ def es_de_ia(texto):
             continue
         return True
     return False
+
+
+def trata_de_ia(titulo, texto):
+    """En un medio general, una mención de paso no basta: la IA tiene que estar en el titular o repetirse en el texto."""
+    if es_de_ia(titulo):
+        return True
+    menciones = sum(1 for m in PATRON_IA.finditer(texto or "")
+                    if m.group(0).lower() not in ("ai", "ia") or SIGLAS.fullmatch(m.group(0)))
+    return menciones >= (1 if len((texto or "").split()) <= 60 else 4)
 
 
 def descargar(url, tiempo=config.TIEMPO_DE_DESCARGA):
@@ -83,9 +92,9 @@ def _resumen(entrada):
         candidatos.append(contenido.get("value") or "")
     candidatos += [entrada.get("summary") or "", entrada.get("description") or ""]
     textos = [sin_html(c) for c in candidatos if c]
-    # El más largo suele ser el texto completo; se recorta para el modelo
+    # El más largo suele ser el texto completo
     texto = max(textos, key=len) if textos else ""
-    return texto[: config.MAX_CARACTERES_EXTRACTO]
+    return texto[: config.MAX_CARACTERES_ARTICULO]
 
 
 def identificador(enlace):
@@ -135,29 +144,22 @@ def candidatas(vp, ahora, publicadas, bajar=descargar, vistas=None):
                              "error": f"{type(error).__name__}: {str(error)[:120]}"})
             continue
         for e in entradas:
-            if e["filtrar"] and not es_de_ia(f"{e['titulo']} {e['texto']}"):
+            if e["filtrar"] and not trata_de_ia(e["titulo"], e["texto"]):
                 continue
             todas.append(e)
 
-    def dentro(horas):
-        limite = ahora - timedelta(hours=horas)
-        elegidas = []
-        for e in sorted(todas, key=lambda x: x["fecha"], reverse=True):
-            if e["fecha"] < limite or e["fecha"] > ahora + timedelta(hours=2):
-                continue
-            if _ya_publicada(e, publicadas):
-                continue
-            if any(e["enlace"] == v["enlace"] or parecido(e["titulo"], v["titulo"]) >= config.UMBRAL_PARECIDO
-                   for v in vistas + elegidas):
-                continue
-            elegidas.append(e)
-            if len(elegidas) >= config.CANDIDATAS_POR_VP:
-                break
-        return elegidas
-
-    elegidas = dentro(config.HORAS_DE_NOTICIAS)
-    if len(elegidas) < config.NOTICIAS_POR_VP:
-        elegidas = dentro(config.HORAS_AMPLIADAS)
+    limite, elegidas = ahora - timedelta(hours=config.HORAS_MAXIMAS), []
+    for e in sorted(todas, key=lambda x: x["fecha"], reverse=True):
+        if e["fecha"] < limite or e["fecha"] > ahora + timedelta(hours=2):
+            continue
+        if _ya_publicada(e, publicadas):
+            continue
+        if any(e["enlace"] == v["enlace"] or parecido(e["titulo"], v["titulo"]) >= config.UMBRAL_PARECIDO
+               for v in vistas + elegidas):
+            continue
+        elegidas.append({**e, "reciente": e["fecha"] >= ahora - timedelta(hours=config.HORAS_RECIENTES)})
+        if len(elegidas) >= config.CANDIDATAS_POR_VP:
+            break
     return elegidas, registro
 
 
@@ -188,11 +190,9 @@ class Robots:
         return self.sitios[base].can_fetch("mesa-ejecutiva", url)
 
 
-def completar_texto(entrada, robots, bajar=descargar):
-    """Si el resumen del feed es corto, agrega el comienzo del artículo. Nunca falla: si no se puede leer, queda el
-    resumen."""
-    if len(entrada["texto"].split()) >= config.MIN_PALABRAS_RESUMEN:
-        return entrada
+def leer_articulo(entrada, robots, bajar=descargar):
+    """La noticia con el texto completo de su página, si se puede leer y dice más que el feed. Nunca falla: en el peor
+    caso queda el texto del feed."""
     try:
         if not robots.permite(entrada["enlace"]):
             return entrada
@@ -203,7 +203,7 @@ def completar_texto(entrada, robots, bajar=descargar):
         texto = trafilatura.extract(datos.decode("utf-8", errors="replace"), include_comments=False,
                                     include_tables=False, favor_precision=True) or ""
         if len(texto.split()) > len(entrada["texto"].split()):
-            entrada = {**entrada, "texto": re.sub(r"\s+", " ", texto)[: config.MAX_CARACTERES_EXTRACTO]}
+            entrada = {**entrada, "texto": re.sub(r"\s+", " ", texto)[: config.MAX_CARACTERES_ARTICULO]}
     except Exception:
         pass
     return entrada

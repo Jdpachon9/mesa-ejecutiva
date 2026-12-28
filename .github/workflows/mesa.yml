@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       rehacer:
-        description: "Generar y enviar de nuevo aunque ya exista el informe de hoy"
+        description: "Preparar de nuevo la edición de hoy aunque ya exista"
         type: boolean
         default: true
-  push:                     # al cambiar el código se rehace la página; no se redacta ni se envía nada
+  push:                     # al cambiar el código se rehace la página; no se redacta nada
     branches: [main]
 
 permissions:
@@ -61,24 +61,15 @@ jobs:
 
       - name: Navegador que imprime la edición
         if: ${{ steps.hoy.outputs.trabajar == 'si' }}
-        run: google-chrome --version || echo "::warning::Sin Chrome, el informe sale en el formato clásico."
+        run: google-chrome --version || echo "::warning::Sin Chrome, el informe sale en el formato sencillo."
 
-      - name: Preparar la edición y enviarla
+      - name: Preparar la edición
         if: ${{ steps.hoy.outputs.trabajar == 'si' && github.event_name != 'push' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
-          GMAIL_CLAVE_APP: ${{ secrets.GMAIL_CLAVE_APP }}
-          CORREO_DESTINO: ${{ secrets.CORREO_DESTINO }}
           MESA_MODELO: ${{ vars.MESA_MODELO }}
           MESA_REHACER: ${{ inputs.rehacer }}
-        run: |
-          python -m mesa.informe_diario || codigo=$?
-          if [ "${codigo:-0}" = 3 ]; then
-            echo "::notice::La edición quedó lista. Para recibirla por correo faltan los secretos GMAIL_USUARIO y GMAIL_CLAVE_APP."
-          elif [ "${codigo:-0}" != 0 ]; then
-            exit "$codigo"
-          fi
+        run: python -m mesa.informe_diario
 
       - name: Rehacer la página con las ediciones guardadas
         if: ${{ github.event_name == 'push' }}
@@ -89,7 +80,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add informes estado
+          git add --all informes estado
           if git diff --cached --quiet; then
             echo "Sin cambios que guardar."
           else

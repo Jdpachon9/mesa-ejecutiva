@@ -42,9 +42,14 @@ class Gemini:
         self.modelo = modelo
         self.uso = {"consultas": 0, "tokens_entrada": 0, "tokens_salida": 0}
         self._ultima = 0.0
+        self.razona = True
 
-    def json(self, sistema, contenido):
+    def json(self, sistema, contenido, razonamiento="minimal"):
+        """`razonamiento` es cuánto piensa el modelo antes de responder: poco para escoger, más para redactar."""
         from google.genai import types
+        ajustes = {"system_instruction": sistema, "response_mime_type": "application/json"}
+        if self.razona:
+            ajustes["thinking_config"] = {"thinking_level": razonamiento}
         espera = config.PAUSA_ENTRE_CONSULTAS - (time.time() - self._ultima)
         if espera > 0:
             time.sleep(espera)
@@ -52,11 +57,12 @@ class Gemini:
         for intento in range(config.INTENTOS):
             try:
                 respuesta = self.cliente.models.generate_content(
-                    model=self.modelo, contents=contenido,
-                    config=types.GenerateContentConfig(system_instruction=sistema,
-                                                       response_mime_type="application/json"))
+                    model=self.modelo, contents=contenido, config=types.GenerateContentConfig(**ajustes))
             except Exception as error:
                 ultimo_error = error
+                if "thinking" in str(error).lower() and self.razona:      # un modelo que no admite este ajuste
+                    self.razona = ajustes.pop("thinking_config") and False
+                    continue
                 if not _pasajero(error) or intento == config.INTENTOS - 1:
                     break
                 time.sleep(15 * (intento + 1))

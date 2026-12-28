@@ -64,6 +64,17 @@ def con_punto(texto):
     return t if not t or t[-1] in ".!?…»)\"”" else t + "."
 
 
+# Los números pequeños suelen venir en letras en la noticia y en cifras en el resumen
+EN_LETRAS = {p: n for n, nombres in enumerate([
+    "", "one uno una", "two dos", "three tres", "four cuatro", "five cinco", "six seis", "seven siete", "eight ocho",
+    "nine nueve", "ten diez", "eleven once", "twelve doce", "thirteen trece", "fourteen catorce", "fifteen quince"])
+    for p in nombres.split()} | {"twenty": 20, "veinte": 20, "thirty": 30, "treinta": 30, "forty": 40, "cuarenta": 40,
+                                 "fifty": 50, "cincuenta": 50, "half": 50, "mitad": 50, "hundred": 100, "cien": 100,
+                                 "thousand": 1000, "mil": 1000}
+CENTENAS = {"doscient": 200, "trescient": 300, "cuatrocient": 400, "quinient": 500, "seiscient": 600, "setecient": 700,
+            "ochocient": 800, "novecient": 900}
+
+
 def cifras(texto):
     """Las cifras de un texto, normalizadas: «$4.000» -> 4000, «1,5» -> 1.5, «61 %» -> 61.
     Sirve para comprobar que el resumen no trae números que la noticia no tiene."""
@@ -86,9 +97,12 @@ def cifras(texto):
 def cifras_sin_respaldo(resumen, fuente):
     """Cifras del resumen que no aparecen en la fuente. Se acepta el cambio de escala entre «billion» y «mil
     millones» (1,5 frente a 1.500) y los porcentajes escritos de otra forma."""
-    disponibles = cifras(fuente)
+    fuente, resumen = normalizar(fuente), normalizar(resumen)
+    disponibles = cifras(fuente) | {float(EN_LETRAS[p]) for p in re.findall(r"[a-z]+", fuente) if p in EN_LETRAS}
+    disponibles |= {100.0 * EN_LETRAS[p] for p in re.findall(r"\b([a-z]+) hundred\b", fuente) if p in EN_LETRAS}
+    disponibles |= {float(n) for raiz, n in CENTENAS.items() if raiz in fuente}
     faltan = []
-    for n in sorted(cifras(resumen)):
+    for n in sorted(cifras(resumen) | {float(n) for raiz, n in CENTENAS.items() if raiz in resumen}):
         if n in disponibles or any(abs(n - d * f) < 1e-6 for d in disponibles for f in (1000, 0.001, 100, 0.01)):
             continue
         faltan.append(n)

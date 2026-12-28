@@ -2,7 +2,7 @@
 
 # Mesa ejecutiva
 
-Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente de un área, revisan todas las mañanas sus propias fuentes especializadas y preparan un informe ejecutivo de máximo dos páginas sobre las novedades de la IA aplicada a los negocios y a los procesos empresariales. Se publica todos los días como una edición numerada, con forma de periódico, que se puede leer y descargar en línea.
+Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente de un área, revisan todas las madrugadas sus propias fuentes especializadas y preparan un informe ejecutivo sobre la IA aplicada a los negocios. Cuatro siguen un sector: financiero, industria, logística y mercadeo; los otros dos cubren tecnología y estrategia. El informe se publica todos los días como una edición numerada, con forma de periódico y hasta tres páginas, que se puede leer y descargar en línea.
 
 [Leer la edición de hoy](https://juandavidpachonmoya.com/mesa/)
 
@@ -10,64 +10,58 @@ Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente d
 
 ## Cómo trabaja
 
-1. Cada vicepresidencia lee sus fuentes (feeds RSS de medios especializados) y conserva las notas sobre IA publicadas en las últimas 30 horas que no hayan aparecido en informes anteriores.
-2. Gemini evalúa esas candidatas desde la perspectiva del área y elige hasta dos. Para cada una redacta un titular, el hecho y su implicación para las empresas.
-3. Un editor selecciona las tres noticias que un gerente debería conocer ese día y abre el informe con ellas.
-4. El programa arma la edición, la ajusta a dos páginas y la publica junto con el archivo de las anteriores. Si hay una cuenta de Gmail configurada, también la envía en PDF.
+1. Cada vicepresidencia lee sus fuentes (unos 60 feeds RSS de medios especializados) y conserva las notas sobre IA que no hayan aparecido en informes anteriores. Prefiere las publicadas en las últimas 30 horas y, en temporadas de pocas noticias, consulta hasta una semana atrás.
+2. Gemini evalúa esas candidatas desde la perspectiva del área y elige hasta dos.
+3. El programa abre el artículo completo de cada noticia elegida, si el sitio lo permite, y Gemini lo resume: titular, hecho, implicación para las empresas y la cifra más reveladora.
+4. Un editor escribe el resumen ejecutivo, elige la noticia que abre la edición y la desarrolla.
+5. El programa arma la edición, la ajusta a tres páginas y la publica junto con el archivo de las anteriores.
 
 ## Vicepresidencias y fuentes
 
-| Vicepresidencia | Qué sigue | Fuentes |
+| Vicepresidencia | Qué sigue | Algunas de sus fuentes |
 |---|---|---|
-| Tecnología y producto | Modelos, plataformas y herramientas que una empresa puede adoptar | MIT Technology Review, OpenAI, Google, The Verge, Ars Technica, Hugging Face |
-| Marketing y ventas | IA en publicidad, búsqueda, ventas y servicio al cliente | Marketing Dive, MarTech, Search Engine Land, Digiday, CX Dive |
-| Monetización | Modelos de negocio, precios, ingresos, inversión y adquisiciones | Crunchbase News, TechCrunch, SaaStr, Stratechery, Payments Dive |
-| Rentabilidad y finanzas | Retorno de la inversión, costos, productividad y adopción, con atención al sector financiero y a Colombia | McKinsey & Company, CFO Dive, CIO Dive, Banking Dive, La República |
-| Procesos y operaciones | Automatización en operaciones, cadena de suministro, talento humano y *back office* | Supply Chain Dive, HR Dive, ZDNET, Amazon Web Services, Xataka |
-| Gobernanza y riesgo | Regulación, cumplimiento, seguridad e incidentes | Cybersecurity Dive, TechCrunch, The Verge, Ars Technica |
+| Sector financiero | Banca, seguros, pagos, crédito y fintech | American Banker, Banking Dive, Finextra, PYMNTS, Insurance Journal, La República, Valora Analitik |
+| Industria y operaciones | Manufactura, energía, construcción y procesos | Manufacturing Dive, Utility Dive, IndustryWeek, IEEE Spectrum, MIT News |
+| Logística y cadena de suministro | Transporte, bodegas, inventarios y comercio exterior | Supply Chain Dive, FreightWaves, The Loadstar, DC Velocity, SupplyChainBrain |
+| Mercadeo y ventas | Publicidad, búsqueda, comercio y servicio al cliente | Marketing Dive, Retail Dive, Digiday, MarTech, AdExchanger |
+| Tecnología y producto | Modelos, plataformas y herramientas que una empresa puede adoptar | MIT Technology Review, OpenAI, Google, The Verge, Ars Technica, Xataka |
+| Estrategia y riesgo | Inversión, modelos de negocio, regulación, seguridad e incidentes | TechCrunch, McKinsey & Company, CIO Dive, Cybersecurity Dive, La República |
 
-Las fuentes de cada área están en [`mesa/fuentes.py`](mesa/fuentes.py). En los medios generales solo cuentan las notas que tratan de inteligencia artificial.
+La lista completa está en [`mesa/fuentes.py`](mesa/fuentes.py). En los medios generales solo cuentan las notas que tratan de inteligencia artificial.
 
 ## Control de calidad
 
 El modelo redacta, pero el código verifica antes de publicar:
 
 - Solo se aceptan noticias que estaban en la lista entregada al modelo. Los enlaces, autores y fechas provienen del feed, nunca del texto generado.
-- Toda cifra del resumen debe aparecer en la nota original. Si no aparece, se solicita una corrección; si el error persiste, la noticia queda por fuera.
+- Toda cifra del informe debe aparecer en la noticia original, también las que se destacan en «Cifras del día». Si no aparece, se solicita una corrección; si el error persiste, la noticia queda por fuera.
 - Si el modelo no responde, el informe se publica de todos modos con los titulares originales de cada área.
 - Una noticia publicada no se repite durante las tres semanas siguientes, aunque la cubran otros medios.
 
-La implicación que acompaña cada noticia es un análisis del área, no un dato verificado, y así se indica en la página.
+El resumen del editor y la implicación que acompaña cada noticia son análisis, no datos verificados, y así se indica en cada edición.
 
 ## Formato
 
-Cada edición abre con el resumen ejecutivo, que reúne las noticias que eligió el editor; continúa con la noticia principal y las demás por área, y cierra con las referencias. Lleva fecha, número de edición y el logotipo del autor como marca de agua en todas las páginas.
+La primera página reúne el resumen ejecutivo, la noticia principal y las cifras del día; las siguientes llevan las noticias por área y las referencias. Cada edición tiene fecha, número y el logotipo del autor como marca de agua en todas las páginas.
 
 - Las citas y las referencias siguen las normas APA, séptima edición: autor y año en el texto, orden alfabético y sangría francesa.
-- El texto va en 11 puntos. Si el contenido supera las dos páginas, el programa reduce la letra de forma gradual, nunca por debajo de 10 puntos; si aun así no cabe, retira primero la segunda noticia de las áreas con más material.
+- El texto va en 11 puntos. Si el contenido supera las tres páginas, el programa reduce la letra de forma gradual, nunca por debajo de 10 puntos; si aun así no cabe, retira primero la segunda noticia de las áreas con más material. Cuando la última página quedaría casi vacía, el informe sale en dos.
 - El PDF se imprime con Chrome a partir de la misma página que se lee en línea. Si el navegador no está disponible, el informe se genera en un formato APA convencional, de modo que siempre hay edición.
 
-La página publica, además del archivo de ediciones, dos listas de datos (`ediciones.json` y `archivo.json`) que otros sitios pueden consultar.
+Cada edición se guarda en [`informes/`](informes) en tres versiones: los datos (`.json`), el texto (`.md`) y el PDF. La página publica, además, dos listas (`ediciones.json` y `archivo.json`) que otros sitios pueden consultar.
 
 ## Puesta en marcha
 
-El flujo de GitHub Actions se programa cada hora entre las 12:17 y las 5:17 a. m., hora de Colombia, porque el servicio suele iniciar estas tareas con retraso. La primera ejecución prepara la edición y las siguientes terminan al comprobar que ya existe. También puede lanzarse manualmente desde la pestaña *Actions*. Utiliza estos secretos del repositorio:
+El flujo de GitHub Actions se programa cada hora entre las 12:17 y las 5:17 a. m., hora de Colombia, porque el servicio suele iniciar estas tareas con retraso. La primera ejecución prepara la edición y las siguientes terminan al comprobar que ya existe. También puede lanzarse manualmente desde la pestaña *Actions*. Solo necesita un secreto del repositorio, `GEMINI_API_KEY`, con la clave de la API de Gemini; la variable opcional `MESA_MODELO` permite cambiar de modelo.
 
-| Secreto | Contenido |
-|---|---|
-| `GEMINI_API_KEY` | Clave de la API de Gemini |
-| `GMAIL_USUARIO` | Opcional. Cuenta de Gmail que envía el informe |
-| `GMAIL_CLAVE_APP` | Opcional. Contraseña de aplicación de esa cuenta (16 caracteres) |
-| `CORREO_DESTINO` | Opcional. Si no existe, el informe llega a la misma cuenta |
-
-Ninguna dirección de correo queda escrita en el código. Cada ejecución hace entre siete y trece consultas al modelo, de modo que cabe en el nivel gratuito de Gemini.
+Cada ejecución hace entre 14 y 20 consultas al modelo.
 
 ```bash
 pip install -r requirements.txt
-python -m unittest discover -s pruebas    # pruebas sin conexión: feeds, modelo y correo simulados
-python -m mesa.informe_diario              # genera y envía el informe del día
-python -m mesa.sitio                       # rehace la página con las ediciones guardadas, sin enviar nada
-python -m mesa.edicion 2026-12-27          # vuelve a imprimir una edición a partir de su archivo
+python -m unittest discover -s pruebas    # pruebas sin conexión: feeds, artículos y modelo simulados
+python -m mesa.informe_diario              # prepara la edición del día
+python -m mesa.sitio                       # rehace la página con las ediciones guardadas
+python -m mesa.edicion 2026-12-28          # vuelve a imprimir una edición a partir de su archivo
 ```
 
 ## Antecedentes

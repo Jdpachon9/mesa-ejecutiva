@@ -1,13 +1,102 @@
 """Las seis vicepresidencias y las fuentes que consulta cada una.
 
-Cada vicepresidencia tiene fuentes propias, para que el informe no dependa de un solo medio. Si una fuente es general
-(no solo de inteligencia artificial), `filtrar` indica que solo cuentan las notas que hablan de IA.
+Cuatro siguen un sector (financiero, industria, logística y mercadeo) y llevan hasta dos noticias por edición; dos miran
+la empresa completa (tecnología y estrategia) y llevan una. Cada una tiene fuentes propias, para que el informe no dependa de un solo medio. Si una fuente es general
+(no solo de inteligencia artificial), `filtrar` indica que solo cuentan las notas que tratan de IA.
 """
+
+
+def _dive(medio, sitio):
+    """Los medios de Industry Dive publican su feed en la misma ruta."""
+    return {"medio": medio, "url": f"https://www.{sitio}.com/feeds/news/", "filtrar": True}
+
 
 VICEPRESIDENCIAS = [
     {
+        "clave": "financiero",
+        "nombre": "Sector financiero",
+        "noticias": 2,
+        "enfoque": ("inteligencia artificial en bancos, seguros, pagos, crédito, mercado de capitales y fintech: "
+                    "fraude, riesgo, cobranza, atención, pagos hechos por agentes, inversión en tecnología, productividad "
+                    "y supervisión. No incluye el comercio electrónico ni la tecnología de consumo"),
+        "fuentes": [
+            _dive("Banking Dive", "bankingdive"),
+            _dive("Payments Dive", "paymentsdive"),
+            _dive("CFO Dive", "cfodive"),
+            {"medio": "Finextra", "url": "https://www.finextra.com/rss/headlines.aspx", "filtrar": True},
+            {"medio": "American Banker", "url": "https://www.americanbanker.com/feed?rss=true", "filtrar": True},
+            {"medio": "PYMNTS", "url": "https://www.pymnts.com/category/artificial-intelligence-2/feed/", "filtrar": True},
+            {"medio": "Insurance Journal", "url": "https://www.insurancejournal.com/rss/news/", "filtrar": True},
+            {"medio": "Finovate", "url": "https://finovate.com/feed/", "filtrar": True},
+            {"medio": "La República", "url": "https://www.larepublica.co/rss/finanzas", "filtrar": True, "idioma": "es"},
+            {"medio": "Valora Analitik", "url": "https://www.valoraanalitik.com/feed/", "filtrar": True, "idioma": "es"},
+            {"medio": "Bloomberg Línea", "url": "https://www.bloomberglinea.com/arc/outboundfeeds/rss/?outputType=xml",
+             "filtrar": True, "idioma": "es"},
+        ],
+    },
+    {
+        "clave": "industria",
+        "nombre": "Industria y operaciones",
+        "noticias": 2,
+        "enfoque": ("inteligencia artificial en manufactura, energía, construcción y procesos de la empresa: robots, "
+                    "visión artificial, mantenimiento predictivo, calidad, planeación, seguridad y trabajo en planta"),
+        "fuentes": [
+            _dive("Manufacturing Dive", "manufacturingdive"),
+            _dive("Utility Dive", "utilitydive"),
+            _dive("Construction Dive", "constructiondive"),
+            _dive("HR Dive", "hrdive"),
+            {"medio": "IndustryWeek", "url": ("https://www.industryweek.com/__rss/website-scheduled-content.xml"
+                                              "?input=%7B%22sectionAlias%22%3A%22home%22%7D"), "filtrar": True},
+            {"medio": "IEEE Spectrum", "url": "https://spectrum.ieee.org/feeds/topic/robotics.rss", "filtrar": True},
+            {"medio": "IEEE Spectrum", "url": "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss"},
+            {"medio": "MIT News", "url": "https://news.mit.edu/rss/topic/artificial-intelligence2"},
+            {"medio": "Robotics and Automation News", "url": "https://roboticsandautomationnews.com/feed/", "filtrar": True},
+            {"medio": "Engineering.com", "url": "https://www.engineering.com/feed/", "filtrar": True},
+        ],
+    },
+    {
+        "clave": "logistica",
+        "nombre": "Logística y cadena de suministro",
+        "noticias": 2,
+        "enfoque": ("inteligencia artificial en transporte, bodegas, inventarios, compras, comercio exterior y última "
+                    "milla: planeación de la demanda, rutas, agentes que negocian fletes, robots de bodega y visibilidad"),
+        "fuentes": [
+            _dive("Supply Chain Dive", "supplychaindive"),
+            _dive("Trucking Dive", "truckingdive"),
+            _dive("Grocery Dive", "grocerydive"),
+            {"medio": "FreightWaves", "url": "https://www.freightwaves.com/news/feed", "filtrar": True},
+            {"medio": "The Loadstar", "url": "https://theloadstar.com/feed/", "filtrar": True},
+            {"medio": "Logistics Viewpoints", "url": "https://logisticsviewpoints.com/feed/", "filtrar": True},
+            {"medio": "Supply Chain Management Review", "url": "https://www.scmr.com/rss/news", "filtrar": True},
+            {"medio": "DC Velocity", "url": "https://www.dcvelocity.com/rss", "filtrar": True},
+            {"medio": "SupplyChainBrain", "url": "https://www.supplychainbrain.com/rss/articles", "filtrar": True},
+            {"medio": "Food Logistics", "url": "https://www.foodlogistics.com/rss", "filtrar": True},
+            {"medio": "Air Cargo Week", "url": "https://aircargoweek.com/feed/", "filtrar": True},
+        ],
+    },
+    {
+        "clave": "mercadeo",
+        "nombre": "Mercadeo y ventas",
+        "noticias": 2,
+        "enfoque": ("inteligencia artificial en mercadeo, publicidad, búsqueda, comercio y servicio al cliente: compras "
+                    "hechas por agentes, visibilidad en asistentes, creación de contenido, medición y resultados"),
+        "fuentes": [
+            _dive("Marketing Dive", "marketingdive"),
+            _dive("Retail Dive", "retaildive"),
+            _dive("CX Dive", "customerexperiencedive"),
+            _dive("Social Media Today", "socialmediatoday"),
+            {"medio": "MarTech", "url": "https://martech.org/feed/", "filtrar": True},
+            {"medio": "Digiday", "url": "https://digiday.com/feed/", "filtrar": True},
+            {"medio": "Modern Retail", "url": "https://www.modernretail.co/feed/", "filtrar": True},
+            {"medio": "AdExchanger", "url": "https://www.adexchanger.com/feed/", "filtrar": True},
+            {"medio": "Search Engine Journal", "url": "https://www.searchenginejournal.com/feed/", "filtrar": True},
+            {"medio": "Practical Ecommerce", "url": "https://www.practicalecommerce.com/feed", "filtrar": True},
+        ],
+    },
+    {
         "clave": "tecnologia",
         "nombre": "Tecnología y producto",
+        "noticias": 1,
         "enfoque": ("modelos, plataformas y herramientas de inteligencia artificial que una empresa puede adoptar: "
                     "lanzamientos, agentes, capacidades nuevas en el software empresarial y cambios de proveedores"),
         "fuentes": [
@@ -16,71 +105,28 @@ VICEPRESIDENCIAS = [
             {"medio": "Google", "url": "https://blog.google/technology/ai/rss/"},
             {"medio": "The Verge", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"},
             {"medio": "Ars Technica", "url": "https://arstechnica.com/ai/feed/"},
-            {"medio": "Hugging Face", "url": "https://huggingface.co/blog/feed.xml"},
-        ],
-    },
-    {
-        "clave": "marketing",
-        "nombre": "Marketing y ventas",
-        "enfoque": ("uso de la IA en marketing, publicidad, búsqueda, ventas y servicio al cliente: herramientas, "
-                    "campañas, cambios en buscadores y resultados medibles"),
-        "fuentes": [
-            {"medio": "Marketing Dive", "url": "https://www.marketingdive.com/feeds/news/", "filtrar": True},
-            {"medio": "MarTech", "url": "https://martech.org/feed/", "filtrar": True},
-            {"medio": "Search Engine Land", "url": "https://searchengineland.com/feed", "filtrar": True},
-            {"medio": "Digiday", "url": "https://digiday.com/feed/", "filtrar": True},
-            {"medio": "CX Dive", "url": "https://www.customerexperiencedive.com/feeds/news/", "filtrar": True},
-        ],
-    },
-    {
-        "clave": "monetizacion",
-        "nombre": "Monetización",
-        "enfoque": ("cómo se gana dinero con la IA: modelos de negocio, precios y planes, ingresos de las empresas del "
-                    "sector, rondas de inversión, adquisiciones y nuevos productos pagos"),
-        "fuentes": [
-            {"medio": "Crunchbase News", "url": "https://news.crunchbase.com/feed/", "filtrar": True},
-            {"medio": "TechCrunch", "url": "https://techcrunch.com/category/venture/feed/", "filtrar": True},
-            {"medio": "SaaStr", "url": "https://www.saastr.com/feed/", "filtrar": True},
-            {"medio": "Stratechery", "url": "https://stratechery.com/feed/", "filtrar": True},
-            {"medio": "Payments Dive", "url": "https://www.paymentsdive.com/feeds/news/", "filtrar": True},
-        ],
-    },
-    {
-        "clave": "rentabilidad",
-        "nombre": "Rentabilidad y finanzas",
-        "enfoque": ("retorno de la inversión en IA, costos, productividad, presupuestos de tecnología y adopción en "
-                    "empresas, con atención especial al sector financiero y a Colombia"),
-        "fuentes": [
-            {"medio": "McKinsey & Company", "url": "https://www.mckinsey.com/insights/rss", "filtrar": True},
-            {"medio": "CFO Dive", "url": "https://www.cfodive.com/feeds/news/", "filtrar": True},
-            {"medio": "CIO Dive", "url": "https://www.ciodive.com/feeds/news/", "filtrar": True},
-            {"medio": "Banking Dive", "url": "https://www.bankingdive.com/feeds/news/", "filtrar": True},
-            {"medio": "La República", "url": "https://www.larepublica.co/rss/", "filtrar": True, "idioma": "es"},
-        ],
-    },
-    {
-        "clave": "procesos",
-        "nombre": "Procesos y operaciones",
-        "enfoque": ("automatización de procesos con IA en operaciones, cadena de suministro, logística, talento humano, "
-                    "atención y back office: casos, implementaciones y resultados"),
-        "fuentes": [
-            {"medio": "Supply Chain Dive", "url": "https://www.supplychaindive.com/feeds/news/", "filtrar": True},
-            {"medio": "HR Dive", "url": "https://www.hrdive.com/feeds/news/", "filtrar": True},
             {"medio": "ZDNET", "url": "https://www.zdnet.com/topic/artificial-intelligence/rss.xml"},
-            {"medio": "Amazon Web Services", "url": "https://aws.amazon.com/blogs/machine-learning/feed/"},
+            {"medio": "Computerworld", "url": "https://www.computerworld.com/feed/", "filtrar": True},
             {"medio": "Xataka", "url": "https://www.xataka.com/feedburner.xml", "filtrar": True, "idioma": "es"},
         ],
     },
     {
-        "clave": "gobernanza",
-        "nombre": "Gobernanza y riesgo",
-        "enfoque": ("regulación, cumplimiento, seguridad y riesgos de la IA para las empresas: leyes, sanciones, "
-                    "incidentes, estándares y políticas de uso responsable"),
+        "clave": "estrategia",
+        "nombre": "Estrategia y riesgo",
+        "noticias": 1,
+        "enfoque": ("decisiones de dirección sobre inteligencia artificial: retorno de la inversión, modelos de negocio y "
+                    "precios, inversiones y adquisiciones, adopción y talento, regulación, seguridad e incidentes"),
         "fuentes": [
-            {"medio": "Cybersecurity Dive", "url": "https://www.cybersecuritydive.com/feeds/news/", "filtrar": True},
-            {"medio": "TechCrunch", "url": "https://techcrunch.com/category/government-policy/feed/", "filtrar": True},
+            {"medio": "TechCrunch", "url": "https://techcrunch.com/category/artificial-intelligence/feed/"},
+            {"medio": "Crunchbase News", "url": "https://news.crunchbase.com/feed/", "filtrar": True},
+            {"medio": "SaaStr", "url": "https://www.saastr.com/feed/", "filtrar": True},
+            {"medio": "McKinsey & Company", "url": "https://www.mckinsey.com/insights/rss", "filtrar": True},
+            {"medio": "MIT Sloan Management Review", "url": "https://sloanreview.mit.edu/feed/", "filtrar": True},
+            _dive("CIO Dive", "ciodive"),
+            _dive("Cybersecurity Dive", "cybersecuritydive"),
             {"medio": "The Verge", "url": "https://www.theverge.com/rss/policy/index.xml", "filtrar": True},
             {"medio": "Ars Technica", "url": "https://arstechnica.com/tech-policy/feed/", "filtrar": True},
+            {"medio": "La República", "url": "https://www.larepublica.co/rss/", "filtrar": True, "idioma": "es"},
         ],
     },
 ]

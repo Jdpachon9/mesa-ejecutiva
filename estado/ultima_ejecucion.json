@@ -1,8 +1,302 @@
 {
- "fecha": "2026-12-27",
- "paginas": 2,
- "noticias": 4,
+ "fecha": "2026-12-28",
+ "paginas": 3,
+ "noticias": 8,
  "fuentes": [
+  {
+   "medio": "Banking Dive",
+   "url": "https://www.bankingdive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "Payments Dive",
+   "url": "https://www.paymentsdive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "CFO Dive",
+   "url": "https://www.cfodive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "Finextra",
+   "url": "https://www.finextra.com/rss/headlines.aspx",
+   "ok": true,
+   "entradas": 51,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "American Banker",
+   "url": "https://www.americanbanker.com/feed?rss=true",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "PYMNTS",
+   "url": "https://www.pymnts.com/category/artificial-intelligence-2/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "Insurance Journal",
+   "url": "https://www.insurancejournal.com/rss/news/",
+   "ok": true,
+   "entradas": 30,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "Finovate",
+   "url": "https://finovate.com/feed/",
+   "ok": true,
+   "entradas": 12,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "La República",
+   "url": "https://www.larepublica.co/rss/finanzas",
+   "ok": true,
+   "entradas": 60,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "Valora Analitik",
+   "url": "https://www.valoraanalitik.com/feed/",
+   "ok": true,
+   "entradas": 50,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "Bloomberg Línea",
+   "url": "https://www.bloomberglinea.com/arc/outboundfeeds/rss/?outputType=xml",
+   "ok": true,
+   "entradas": 100,
+   "vp": "Sector financiero"
+  },
+  {
+   "medio": "Manufacturing Dive",
+   "url": "https://www.manufacturingdive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Industria y operaciones"
+  },
+  {
+   "medio": "Utility Dive",
+   "url": "https://www.utilitydive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Industria y operaciones"
+  },
+  {
+   "medio": "Construction Dive",
+   "url": "https://www.constructiondive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Industria y operaciones"
+  },
+  {
+   "medio": "HR Dive",
+   "url": "https://www.hrdive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Industria y operaciones"
+  },
+  {
+   "medio": "IndustryWeek",
+   "url": "https://www.industryweek.com/__rss/website-scheduled-content.xml?input=%7B%22sectionAlias%22%3A%22home%22%7D",
+   "ok": true,
+   "entradas": 25,
+   "vp": "Industria y operaciones"
+  },
+  {
+   "medio": "IEEE Spectrum",
+   "url": "https://spectrum.ieee.org/feeds/topic/robotics.rss",
+   "ok": true,
+   "entradas": 30,
+   "vp": "Industria y operaciones"
+  },
+  {
+   "medio": "IEEE Spectrum",
+   "url": "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss",
+   "ok": true,
+   "entradas": 30,
+   "vp": "Industria y operaciones"
+  },
+  {
+   "medio": "MIT News",
+   "url": "https://news.mit.edu/rss/topic/artificial-intelligence2",
+   "ok": true,
+   "entradas": 50,
+   "vp": "Industria y operaciones"
+  },
+  {
+   "medio": "Robotics and Automation News",
+   "url": "https://roboticsandautomationnews.com/feed/",
+   "ok": true,
+   "entradas": 15,
+   "vp": "Industria y operaciones"
+  },
+  {
+   "medio": "Engineering.com",
+   "url": "https://www.engineering.com/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Industria y operaciones"
+  },
+  {
+   "medio": "Supply Chain Dive",
+   "url": "https://www.supplychaindive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "Trucking Dive",
+   "url": "https://www.truckingdive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "Grocery Dive",
+   "url": "https://www.grocerydive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "FreightWaves",
+   "url": "https://www.freightwaves.com/news/feed",
+   "ok": true,
+   "entradas": 56,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "The Loadstar",
+   "url": "https://theloadstar.com/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "Logistics Viewpoints",
+   "url": "https://logisticsviewpoints.com/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "Supply Chain Management Review",
+   "url": "https://www.scmr.com/rss/news",
+   "ok": true,
+   "entradas": 50,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "DC Velocity",
+   "url": "https://www.dcvelocity.com/rss",
+   "ok": true,
+   "entradas": 30,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "SupplyChainBrain",
+   "url": "https://www.supplychainbrain.com/rss/articles",
+   "ok": true,
+   "entradas": 100,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "Food Logistics",
+   "url": "https://www.foodlogistics.com/rss",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "Air Cargo Week",
+   "url": "https://aircargoweek.com/feed/",
+   "ok": true,
+   "entradas": 30,
+   "vp": "Logística y cadena de suministro"
+  },
+  {
+   "medio": "Marketing Dive",
+   "url": "https://www.marketingdive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Mercadeo y ventas"
+  },
+  {
+   "medio": "Retail Dive",
+   "url": "https://www.retaildive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Mercadeo y ventas"
+  },
+  {
+   "medio": "CX Dive",
+   "url": "https://www.customerexperiencedive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Mercadeo y ventas"
+  },
+  {
+   "medio": "Social Media Today",
+   "url": "https://www.socialmediatoday.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Mercadeo y ventas"
+  },
+  {
+   "medio": "MarTech",
+   "url": "https://martech.org/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Mercadeo y ventas"
+  },
+  {
+   "medio": "Digiday",
+   "url": "https://digiday.com/feed/",
+   "ok": true,
+   "entradas": 15,
+   "vp": "Mercadeo y ventas"
+  },
+  {
+   "medio": "Modern Retail",
+   "url": "https://www.modernretail.co/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Mercadeo y ventas"
+  },
+  {
+   "medio": "AdExchanger",
+   "url": "https://www.adexchanger.com/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Mercadeo y ventas"
+  },
+  {
+   "medio": "Search Engine Journal",
+   "url": "https://www.searchenginejournal.com/feed/",
+   "ok": true,
+   "entradas": 20,
+   "vp": "Mercadeo y ventas"
+  },
+  {
+   "medio": "Practical Ecommerce",
+   "url": "https://www.practicalecommerce.com/feed",
+   "ok": true,
+   "entradas": 30,
+   "vp": "Mercadeo y ventas"
+  },
   {
    "medio": "MIT Technology Review",
    "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
@@ -39,181 +333,97 @@
    "vp": "Tecnología y producto"
   },
   {
-   "medio": "Hugging Face",
-   "url": "https://huggingface.co/blog/feed.xml",
-   "ok": true,
-   "entradas": 100,
-   "vp": "Tecnología y producto"
-  },
-  {
-   "medio": "Marketing Dive",
-   "url": "https://www.marketingdive.com/feeds/news/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Marketing y ventas"
-  },
-  {
-   "medio": "MarTech",
-   "url": "https://martech.org/feed/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Marketing y ventas"
-  },
-  {
-   "medio": "Search Engine Land",
-   "url": "https://searchengineland.com/feed",
-   "ok": false,
-   "error": "HTTPError: HTTP Error 403: Forbidden",
-   "vp": "Marketing y ventas"
-  },
-  {
-   "medio": "Digiday",
-   "url": "https://digiday.com/feed/",
-   "ok": true,
-   "entradas": 15,
-   "vp": "Marketing y ventas"
-  },
-  {
-   "medio": "CX Dive",
-   "url": "https://www.customerexperiencedive.com/feeds/news/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Marketing y ventas"
-  },
-  {
-   "medio": "Crunchbase News",
-   "url": "https://news.crunchbase.com/feed/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Monetización"
-  },
-  {
-   "medio": "TechCrunch",
-   "url": "https://techcrunch.com/category/venture/feed/",
-   "ok": true,
-   "entradas": 20,
-   "vp": "Monetización"
-  },
-  {
-   "medio": "SaaStr",
-   "url": "https://www.saastr.com/feed/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Monetización"
-  },
-  {
-   "medio": "Stratechery",
-   "url": "https://stratechery.com/feed/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Monetización"
-  },
-  {
-   "medio": "Payments Dive",
-   "url": "https://www.paymentsdive.com/feeds/news/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Monetización"
-  },
-  {
-   "medio": "McKinsey & Company",
-   "url": "https://www.mckinsey.com/insights/rss",
-   "ok": true,
-   "entradas": 50,
-   "vp": "Rentabilidad y finanzas"
-  },
-  {
-   "medio": "CFO Dive",
-   "url": "https://www.cfodive.com/feeds/news/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Rentabilidad y finanzas"
-  },
-  {
-   "medio": "CIO Dive",
-   "url": "https://www.ciodive.com/feeds/news/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Rentabilidad y finanzas"
-  },
-  {
-   "medio": "Banking Dive",
-   "url": "https://www.bankingdive.com/feeds/news/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Rentabilidad y finanzas"
-  },
-  {
-   "medio": "La República",
-   "url": "https://www.larepublica.co/rss/",
-   "ok": true,
-   "entradas": 60,
-   "vp": "Rentabilidad y finanzas"
-  },
-  {
-   "medio": "Supply Chain Dive",
-   "url": "https://www.supplychaindive.com/feeds/news/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Procesos y operaciones"
-  },
-  {
-   "medio": "HR Dive",
-   "url": "https://www.hrdive.com/feeds/news/",
-   "ok": true,
-   "entradas": 10,
-   "vp": "Procesos y operaciones"
-  },
-  {
    "medio": "ZDNET",
    "url": "https://www.zdnet.com/topic/artificial-intelligence/rss.xml",
    "ok": true,
    "entradas": 25,
-   "vp": "Procesos y operaciones"
+   "vp": "Tecnología y producto"
   },
   {
-   "medio": "Amazon Web Services",
-   "url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+   "medio": "Computerworld",
+   "url": "https://www.computerworld.com/feed/",
    "ok": true,
    "entradas": 20,
-   "vp": "Procesos y operaciones"
+   "vp": "Tecnología y producto"
   },
   {
    "medio": "Xataka",
    "url": "https://www.xataka.com/feedburner.xml",
    "ok": true,
    "entradas": 30,
-   "vp": "Procesos y operaciones"
+   "vp": "Tecnología y producto"
+  },
+  {
+   "medio": "TechCrunch",
+   "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+   "ok": true,
+   "entradas": 20,
+   "vp": "Estrategia y riesgo"
+  },
+  {
+   "medio": "Crunchbase News",
+   "url": "https://news.crunchbase.com/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Estrategia y riesgo"
+  },
+  {
+   "medio": "SaaStr",
+   "url": "https://www.saastr.com/feed/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Estrategia y riesgo"
+  },
+  {
+   "medio": "McKinsey & Company",
+   "url": "https://www.mckinsey.com/insights/rss",
+   "ok": true,
+   "entradas": 50,
+   "vp": "Estrategia y riesgo"
+  },
+  {
+   "medio": "MIT Sloan Management Review",
+   "url": "https://sloanreview.mit.edu/feed/",
+   "ok": true,
+   "entradas": 20,
+   "vp": "Estrategia y riesgo"
+  },
+  {
+   "medio": "CIO Dive",
+   "url": "https://www.ciodive.com/feeds/news/",
+   "ok": true,
+   "entradas": 10,
+   "vp": "Estrategia y riesgo"
   },
   {
    "medio": "Cybersecurity Dive",
    "url": "https://www.cybersecuritydive.com/feeds/news/",
    "ok": true,
    "entradas": 10,
-   "vp": "Gobernanza y riesgo"
-  },
-  {
-   "medio": "TechCrunch",
-   "url": "https://techcrunch.com/category/government-policy/feed/",
-   "ok": true,
-   "entradas": 20,
-   "vp": "Gobernanza y riesgo"
+   "vp": "Estrategia y riesgo"
   },
   {
    "medio": "The Verge",
    "url": "https://www.theverge.com/rss/policy/index.xml",
    "ok": true,
    "entradas": 10,
-   "vp": "Gobernanza y riesgo"
+   "vp": "Estrategia y riesgo"
   },
   {
    "medio": "Ars Technica",
    "url": "https://arstechnica.com/tech-policy/feed/",
    "ok": true,
    "entradas": 20,
-   "vp": "Gobernanza y riesgo"
+   "vp": "Estrategia y riesgo"
+  },
+  {
+   "medio": "La República",
+   "url": "https://www.larepublica.co/rss/",
+   "ok": true,
+   "entradas": 60,
+   "vp": "Estrategia y riesgo"
   }
  ],
- "consultas_al_modelo": 6,
- "costo_usd": 0.00413
+ "consultas_al_modelo": 13,
+ "costo_usd": 0.05363
 }

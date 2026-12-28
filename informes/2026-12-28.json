@@ -1,0 +1,194 @@
+{
+ "fecha": "2026-12-28",
+ "numero": 11,
+ "lectura": "Automatizar procesos operativos acelera la gestión pero multiplica las brechas de seguridad en las conexiones financieras. Conviene revisar cada punto de acceso contable antes de delegar tareas en sistemas externos o proveedores. Proteger la operación exige auditar código y contratos más allá de medir la frecuencia de uso digital.",
+ "esencial": [
+  {
+   "area": "Sector financiero",
+   "frase": "Amazon negocia alianzas con Meta y OpenAI para integrar asistentes de compras y proteger su negocio publicitario.",
+   "cita": "(PYMNTS, 2026)"
+  },
+  {
+   "area": "Estrategia y riesgo",
+   "frase": "Piratas informáticos atacaron sistemas de planificación y cuentas de empresas de pagos en China mediante inteligencia artificial.",
+   "cita": "(Park, 2026)"
+  },
+  {
+   "area": "Logística y cadena de suministro",
+   "frase": "Empresas emergentes en Europa despliegan robots guiados por inteligencia artificial para automatizar operaciones en plantas industriales.",
+   "cita": "(SupplyChainBrain, 2026)"
+  }
+ ],
+ "cifras": [
+  {
+   "valor": "2.000 robots",
+   "que": "meta de despliegue de Humanoid en operaciones de Schaeffler",
+   "cita": "(SupplyChainBrain, 2026)"
+  },
+  {
+   "valor": "50 empresas",
+   "que": "firmas de pagos en China afectadas por ciberataques",
+   "cita": "(Park, 2026)"
+  },
+  {
+   "valor": "120 TOPS/vatio",
+   "que": "eficiencia del chip Vanguard fabricado por Mythic",
+   "cita": "(Rao, 2026)"
+  }
+ ],
+ "secciones": [
+  {
+   "nombre": "Sector financiero",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Amazon evalúa alianzas con Meta y OpenAI para agentes de compras",
+     "hecho": "La compañía Amazon discute posibles acuerdos con Meta y OpenAI para incorporar sus agentes de inteligencia artificial en el proceso de compras. Estos programas, denominados Muse y Dots, funcionan como asistentes digitales que facilitan la búsqueda de mercancías. La decisión protege los ingresos por publicidad de Amazon, los cuales superaron los US$ 70.000 millones en un periodo de doce meses. Este acercamiento representa un cambio para la empresa, que antes resistió la entrada de terceros y demandó a rivales por transacciones directas.",
+     "cita": "(PYMNTS, 2026)",
+     "implicacion": "Evaluar la integración con asistentes externos para no perder clientes que inician su búsqueda fuera de los canales propios, equilibrando la protección de los ingresos publicitarios con la captación de nuevas audiencias.",
+     "claves": [
+      "Demanda previa contra Perplexity por compras mediante cuentas Prime",
+      "El asistente Instinct busca productos pero exige pagar en Amazon",
+      "El 58 % de los compradores que usan inteligencia artificial adquieren en Amazon"
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "Industria y operaciones",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Mythic lanzará en 2027 un chip analógico para modelos grandes",
+     "hecho": "Mythic lanzará en el año 2027 el chip Vanguard, un dispositivo que realiza cálculos analógicos directamente en la memoria para evitar el traslado de datos. El sistema combina memoria flash analógica con lógica digital para reducir el consumo de energía en modelos grandes de lenguaje y alcanza 120 TOPS por vatio.",
+     "cita": "(Rao, 2026)",
+     "implicacion": "Reducir los traslados de datos en los procesadores disminuye el consumo energético en tareas pesadas, lo que obliga a evaluar el hardware actual en los centros de datos.",
+     "claves": []
+    },
+    {
+     "titular": "Seis empresas de construcción recaudan capital para tecnologías digitales",
+     "hecho": "Seis empresas emergentes del sector de la construcción recaudaron un total de US$ 188 millones para finalizar el año. Los fondos se destinaron a tecnologías de inteligencia artificial, gestión de permisos y captura de realidad orientadas a simplificar la etapa previa a las obras.",
+     "cita": "(Thibault, 2026)",
+     "implicacion": "La inversión en herramientas digitales para trámites y captura de datos acelera la fase previa de los proyectos, un cuello de botella frecuente en el sector.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Logística y cadena de suministro",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Perry Ellis centraliza cumplimiento de proveedores con inteligencia artificial",
+     "hecho": "La marca de ropa contrató a la plataforma Inspectorio para centralizar los datos de sostenibilidad ambiental, cumplimiento normativo y trazabilidad de productos. El sistema busca mejorar la gestión de riesgos en la cadena de abastecimiento y asegurar el cumplimiento de las normas en los procesos globales de aprovisionamiento.",
+     "cita": "(Carranza, 2026)",
+     "implicacion": "Unificar la información dispersa reduce el riesgo de sanciones, por lo que conviene verificar la calidad de los datos que entregan los proveedores.",
+     "claves": []
+    },
+    {
+     "titular": "Startups europeas despliegan robots con inteligencia artificial en fábricas",
+     "hecho": "Varias empresas emergentes en Europa desarrollan robots guiados por inteligencia artificial para competir frente a Estados Unidos y China. La startup Humanoid iniciará pruebas en plantas del fabricante Schaeffler con el objetivo de desplegar hasta 2.000 unidades hacia 2032 en sus operaciones.",
+     "cita": "(SupplyChainBrain, 2026)",
+     "implicacion": "Apoyarse en la experiencia industrial local acelera la adopción robótica, por lo que conviene evaluar qué procesos de planta justifican una automatización avanzada.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Mercadeo y ventas",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Medios y tecnológicas multiplican acuerdos de licencias para inteligencia artificial",
+     "hecho": "Las empresas tecnológicas firmaron numerosos acuerdos comerciales con medios de comunicación durante 2026 para entrenar sus modelos de lenguaje y alimentar plataformas de búsqueda. Los convenios incluyen pagos por uso y acceso a archivos. En paralelo, crecieron las demandas judiciales por infracción de derechos de autor entre ambas industrias.",
+     "cita": "(Guaglione, 2026)",
+     "implicacion": "Conviene revisar el valor real de los contenidos propios frente a los riesgos legales al negociar accesos con desarrolladores de inteligencia artificial.",
+     "claves": []
+    },
+    {
+     "titular": "La visibilidad en buscadores de inteligencia artificial oculta el sentimiento de marca",
+     "hecho": "Un estudio de 46.621 datos en motores conversacionales muestra que marcas con igual visibilidad registran opiniones opuestas. Las herramientas evalúan limitaciones y recomendaciones explícitas. Los analistas sugieren medir cinco dimensiones, incluyendo la exposición a restricciones y la consistencia multiplataforma.",
+     "cita": "(Tulip, 2026)",
+     "implicacion": "Medir solo la frecuencia de aparición en buscadores inteligentes es insuficiente; conviene auditar las limitaciones y el tono asociado a cada producto.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Tecnología y producto",
+   "nota": "Sus fuentes no trajeron hoy novedades relevantes para esta área.",
+   "noticias": []
+  },
+  {
+   "nombre": "Estrategia y riesgo",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Piratas informáticos usan inteligencia artificial contra firmas de pagos en China",
+     "hecho": "Más de 50 empresas de pagos en China sufrieron ciberataques asistidos por inteligencia artificial durante diciembre. Los agresores vulneraron sistemas internos de planificación de recursos empresariales y conexiones bancarias para realizar transacciones no autorizadas. Al menos un negocio registró pérdidas por cientos de miles de dólares y las autoridades exigieron mayores salvaguardas.",
+     "cita": "(Park, 2026)",
+     "implicacion": "Conviene auditar los puntos de conexión entre el software contable y las entidades bancarias para bloquear el acceso a transacciones no autorizadas.",
+     "claves": []
+    }
+   ]
+  }
+ ],
+ "referencias": [
+  {
+   "autor": "Carranza, A.",
+   "fecha": "(2026, 22 de diciembre).",
+   "titulo": "Perry Ellis revamps sourcing compliance, risk management through AI.",
+   "sitio": "Supply Chain Dive.",
+   "url": "https://www.supplychaindive.com/news/perry-ellis-revamps-sourcing-compliance-risk-management-through-ai/877268/"
+  },
+  {
+   "autor": "Guaglione, S.",
+   "fecha": "(2026, 28 de diciembre).",
+   "titulo": "A timeline of the major deals between publishers and AI tech companies in 2026.",
+   "sitio": "Digiday.",
+   "url": "https://digiday.com/media/a-timeline-of-the-major-deals-between-publishers-and-ai-tech-companies-in-2026/"
+  },
+  {
+   "autor": "Park, K.",
+   "fecha": "(2026, 27 de diciembre).",
+   "titulo": "Asia-Pacific ends 2026 on high cyber alert.",
+   "sitio": "TechCrunch.",
+   "url": "https://techcrunch.com/2026/12/27/asia-pacific-ends-2026-on-high-cyber-alert/"
+  },
+  {
+   "autor": "PYMNTS.",
+   "fecha": "(2026, 28 de diciembre).",
+   "titulo": "Amazon Mulls Access to Meta and OpenAI Shopping Agents.",
+   "sitio": "PYMNTS.",
+   "url": "https://www.pymnts.com/news/artificial-intelligence/2026/amazon-could-open-door-to-meta-and-openai-shopping-agents/"
+  },
+  {
+   "autor": "Rao, R.",
+   "fecha": "(2026, 26 de diciembre).",
+   "titulo": "Power-Hungry Data Centers Welcome Analog Chips in 2027.",
+   "sitio": "IEEE Spectrum.",
+   "url": "https://spectrum.ieee.org/analog-ai-chips"
+  },
+  {
+   "autor": "SupplyChainBrain.",
+   "fecha": "(2026, 23 de diciembre).",
+   "titulo": "Europe Bets on Factory Know-How in AI Robot Race Against U.S., China.",
+   "sitio": "",
+   "url": "https://www.supplychainbrain.com/warehousing/warehouse-automation/article/16582839/europe-bets-on-factory-knowhow-in-ai-robot-race-against-us-china"
+  },
+  {
+   "autor": "Thibault, M.",
+   "fecha": "(2026, 23 de diciembre).",
+   "titulo": "6 construction startups raise a combined $188M to end 2026.",
+   "sitio": "Construction Dive.",
+   "url": "https://www.constructiondive.com/news/6-contech-firms-raise-188-million-2026/886724/"
+  },
+  {
+   "autor": "Tulip, J.",
+   "fecha": "(2026, 24 de diciembre).",
+   "titulo": "AI Visibility Scores Hide Critical Brand Sentiment – Findings From 46,621 Datapoints.",
+   "sitio": "Search Engine Journal.",
+   "url": "https://www.searchenginejournal.com/ai-visibility-without-sentiment-is-missing-the-critical-metric/600083/"
+  }
+ ]
+}

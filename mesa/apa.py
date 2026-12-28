@@ -112,12 +112,3 @@ def construir(entradas):
             "sitio": f"{sitio}." if sitio else "", "url": sin_rastreo(e["enlace"])})
     referencias.sort(key=lambda r: r["orden"])
     return referencias
-
-
-def referencia_texto(r):
-    """La referencia como texto plano (para el correo en texto y el Markdown sin cursivas)."""
-    partes = [r["autor"], r["fecha"], r["titulo"]]
-    if r["sitio"]:
-        partes.append(r["sitio"])
-    partes.append(r["url"])
-    return " ".join(partes)

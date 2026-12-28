@@ -1,4 +1,4 @@
-"""Pruebas del informe diario sin internet: feeds, modelo y servidor de correo de mentira."""
+"""Pruebas del informe diario sin internet: feeds, artículos y modelo de mentira."""
 import hashlib
 import json
 import shutil
@@ -53,50 +53,44 @@ class Bajar:
         if url in self.caidas:
             raise urllib.error.URLError("caída")
         if "example.com/nota" in url:
-            return b"<html><body><p>Texto del articulo.</p></body></html>", "text/html"
+            texto = ("La empresa anunció un agente de inteligencia artificial que reduce en 30 % el tiempo de atención "
+                     "y costará $1.5 billion en inversión. Ya funciona en tres bancos y atiende 4.200 casos al mes. ")
+            return f"<html><body><article><p>{texto * 6}</p></article></body></html>".encode(), "text/html"
         return feed(url, largo=self.largo), "application/rss+xml"
 
 
 class Modelo:
-    """Escoge las dos primeras candidatas y las resume con cifras que sí están en la noticia."""
+    """Escoge las dos primeras candidatas y las redacta con cifras que sí están en la noticia."""
 
     def __init__(self, inventar=False, fallar=False, largo=1):
-        self.inventar, self.fallar, self.largo, self.uso = inventar, fallar, largo, {"consultas": 0}
+        self.inventar, self.fallar, self.largo, self.uso, self.pasos = inventar, fallar, largo, {"consultas": 0}, []
 
-    def json(self, sistema, contenido):
+    def json(self, sistema, contenido, razonamiento="minimal"):
         self.uso["consultas"] += 1
         if self.fallar:
             raise ErrorDelModelo("Gemini no respondió (prueba)")
         datos = json.loads(contenido.split("\n\nTu respuesta anterior")[0])
-        if "editor" in sistema:
-            return {"esencial": [{"id": d["id"], "frase": "Las empresas ya pueden reducir en 30 % sus tiempos"}
-                                 for d in datos[:3]]}
         cifra = "75 %" if self.inventar else "30 %"
-        relleno = " Esto obliga a revisar presupuestos y prioridades del área." * self.largo
-        return {"seleccion": [{"id": d["id"], "titular": "Un agente de IA llega a clientes corporativos",
-                               "hecho": f"La compañía anunció un agente que reduce en {cifra} el tiempo de "
-                                        f"atención, con una inversión de US$ 1,5 mil millones.",
-                               "implicacion": "Las áreas de servicio pueden medir el ahorro antes de escalar." + relleno}
-                              for d in datos[:2]]}
-
-
-class Smtp:
-    enviados = []
-
-    def __init__(self, servidor, puerto, context=None, timeout=None):
-        pass
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *a):
-        return False
-
-    def login(self, usuario, clave):
-        self.usuario = usuario
-
-    def send_message(self, mensaje):
-        Smtp.enviados.append(mensaje)
+        hecho = f"La compañía anunció un agente que reduce en {cifra} el tiempo de atención, con US$ 1,5 mil millones."
+        if '"seleccion"' in sistema:
+            self.pasos.append("escoger")
+            return {"seleccion": [d["id"] for d in datos[:2]]}
+        if '"noticias"' in sistema:
+            self.pasos.append("redactar")
+            relleno = " Las áreas pueden medir el ahorro de la operación y comparar proveedores antes de decidir." * self.largo
+            return {"noticias": [{"id": d["id"], "titular": "Un agente de IA llega a clientes corporativos",
+                                  "hecho": hecho + relleno, "implicacion": "Conviene medir el ahorro antes de escalar.",
+                                  "cifra": {"valor": cifra, "que": "menos tiempo de atención con el agente"}}
+                                 for d in datos]}
+        if '"lectura"' in sistema:
+            self.pasos.append("editar")
+            return {"esencial": [{"id": d["id"], "frase": "Las empresas ya pueden reducir en 30 % sus tiempos"}
+                                 for d in datos[2:5]],
+                    "lectura": "Las noticias de hoy muestran que la discusión pasó de probar la tecnología a medir lo "
+                               "que devuelve, y que gana quien ya tiene ordenados sus procesos y sus datos."}
+        self.pasos.append("desarrollar")
+        return {"hecho": hecho + " El agente ya funciona en tres bancos.", "implicacion": "Conviene pedir una prueba con datos propios.",
+                "claves": ["Atiende 4.200 casos al mes.", "Funciona en tres bancos", "Requiere una persona que apruebe"]}
 
 
 class Base(unittest.TestCase):
@@ -106,7 +100,6 @@ class Base(unittest.TestCase):
         config.CARPETA_INFORMES = self.tmp / "informes"
         config.ARCHIVO_ESTADO = self.tmp / "estado" / "publicadas.json"
         config.CARPETA_SITIO = self.tmp / "sitio"
-        Smtp.enviados = []
 
     def tearDown(self):
         config.CARPETA_INFORMES, config.ARCHIVO_ESTADO, config.CARPETA_SITIO = self.originales
@@ -120,10 +113,13 @@ class TestTexto(unittest.TestCase):
         self.assertTrue(noticias.es_de_ia("Marketers test AI agents"))
         self.assertFalse(noticias.es_de_ia("La empresa llama a junta de accionistas"))
         self.assertFalse(noticias.es_de_ia("Tasas de interés suben en diciembre"))
+        self.assertTrue(noticias.trata_de_ia("Los bancos usan IA para cobrar", ""))
+        self.assertFalse(noticias.trata_de_ia("Sube el precio de la papa", "La cosecha cayó. " * 40 + "Hay inteligencia artificial."))
 
     def test_cifras(self):
         self.assertEqual(cifras_sin_respaldo("US$ 1,5 mil millones y 30 %", "$1.5 billion, 30%"), [])
         self.assertEqual(cifras_sin_respaldo("creció 40 %", "las ventas crecieron"), [40.0])
+        self.assertEqual(cifras_sin_respaldo("en 3 plantas", "it runs in three plants"), [])
 
     def test_enlaces_sin_rastreo(self):
         self.assertEqual(sin_rastreo("https://a.co/n/?utm_source=rss&utm_medium=feed"), "https://a.co/n/")
@@ -163,75 +159,74 @@ class TestApa(unittest.TestCase):
 
 
 class TestRedaccion(unittest.TestCase):
+    NOTICIA = {"id": "a1", "titulo": "AI tool cuts costs 20%", "texto": "The tool cuts costs by 20%."}
+    NOTA = {"id": "a1", "titular": "Recorta costos", "hecho": "La herramienta recorta 20 % de los costos.",
+            "implicacion": "Conviene medir el ahorro antes de escalar."}
+
     def test_rechaza_ids_y_cifras_inventadas(self):
-        candidatas = [{"id": "a1", "titulo": "AI tool cuts costs 20%", "texto": "The tool cuts costs by 20%."}]
-        aceptadas, problemas = redaccion.revisar([
-            {"id": "zz", "titular": "x", "hecho": "y", "implicacion": "z"},
-            {"id": "a1", "titular": "Recorta costos", "hecho": "Recorta 45 % de los costos.", "implicacion": "Ahorro."},
-        ], candidatas, 2)
+        aceptadas, problemas = redaccion.revisar(
+            [{**self.NOTA, "id": "zz"}, {**self.NOTA, "hecho": "Recorta 45 % de los costos."}], [self.NOTICIA])
         self.assertEqual(aceptadas, [])
         self.assertEqual(len(problemas), 2)
-        aceptadas, _ = redaccion.revisar([{"id": "a1", "titular": "Recorta costos", "hecho": "Recorta 20 %.",
-                                           "implicacion": "Ahorro."}], candidatas, 2)
-        self.assertEqual(len(aceptadas), 1)
+        self.assertEqual(len(redaccion.revisar([self.NOTA], [self.NOTICIA])[0]), 1)
+
+    def test_rechaza_lo_que_no_esta_en_espanol(self):
+        nota = {**self.NOTA, "hecho": "The company cuts costs by 20% with a new tool for customer service teams."}
+        self.assertEqual(redaccion.revisar([nota], [self.NOTICIA])[0], [])
+
+    def test_la_cifra_del_dia_tambien_se_verifica(self):
+        nota = lambda valor: redaccion.revisar([{**self.NOTA, "cifra": {"valor": valor, "que": "de ahorro en costos"}}],
+                                               [self.NOTICIA])[0][0]["cifra"]
+        self.assertEqual(nota("20 %"), {"valor": "20 %", "que": "de ahorro en costos"})
+        self.assertIsNone(nota("35 %"))
+        self.assertIsNone(nota("una parte"))
 
 
 class TestInforme(Base):
     def correr(self, **kw):
-        entorno = {"GMAIL_USUARIO": "mesa@example.com", "GMAIL_CLAVE_APP": "abcd efgh ijkl mnop", **kw.pop("entorno", {})}
-        return informe_diario.principal(entorno=entorno, bajar=kw.pop("bajar", Bajar()),
-                                        modelo=kw.pop("modelo", Modelo()), smtp=Smtp, ahora=AHORA)
+        return informe_diario.principal(entorno=kw.pop("entorno", {}), bajar=kw.pop("bajar", Bajar()),
+                                        modelo=kw.pop("modelo", Modelo()), ahora=kw.pop("ahora", AHORA))
+
+    def leer(self, dia="2026-12-18"):
+        return edicion.leer(config.CARPETA_INFORMES / f"{dia}.md")
 
     def test_flujo_completo(self):
-        caida = VICEPRESIDENCIAS[1]["fuentes"][0]["url"]
-        self.assertEqual(self.correr(bajar=Bajar(caidas=[caida])), 0)
-        pdf = config.CARPETA_INFORMES / "2026-12-18.pdf"
-        self.assertTrue(pdf.exists())
+        caida, modelo = VICEPRESIDENCIAS[1]["fuentes"][0]["url"], Modelo()
+        self.assertEqual(self.correr(bajar=Bajar(caidas=[caida]), modelo=modelo), 0)
+        self.assertTrue((config.CARPETA_INFORMES / "2026-12-18.pdf").exists())
+        self.assertEqual(modelo.pasos, ["escoger", "redactar"] * len(VICEPRESIDENCIAS) + ["editar", "desarrollar"])
         texto = (config.CARPETA_INFORMES / "2026-12-18.md").read_text(encoding="utf-8")
-        self.assertIn("## Referencias", texto)
-        self.assertIn("(Pérez y van Romburgh, 2026", texto)
-        self.assertIn("Lo esencial del día", texto)
-        mensaje = Smtp.enviados[0]
-        self.assertIn("Informe de IA para negocios", mensaje["Subject"])
-        adjuntos = [p.get_filename() for p in mensaje.walk() if p.get_filename()]
-        self.assertEqual(adjuntos, ["2026-12-18.pdf"])
-        cuerpo = mensaje.get_body(("plain",)).get_content()
-        self.assertIn("respondieron", cuerpo)
-        self.assertTrue((config.CARPETA_SITIO / "index.html").exists())
-        # No repite el envío el mismo día, salvo que se pida
-        self.assertEqual(self.correr(), 0)
-        self.assertEqual(len(Smtp.enviados), 1)
-        self.assertEqual(self.correr(entorno={"MESA_REHACER": "true"}), 0)
-        self.assertEqual(len(Smtp.enviados), 2)
+        for parte in ("## Resumen ejecutivo", "## Cifras del día", "## Referencias", "(Pérez y van Romburgh, 2026"):
+            self.assertIn(parte, texto)
+        self.assertEqual(sum(len(s["noticias"]) for s in self.leer()["secciones"]), sum(vp["noticias"] for vp in VICEPRESIDENCIAS))
+        # No redacta dos veces el mismo día, salvo que se pida
+        segundo = Modelo()
+        self.assertEqual(self.correr(modelo=segundo), 0)
+        self.assertEqual(segundo.pasos, [])
+        self.assertEqual(self.correr(modelo=segundo, entorno={"MESA_REHACER": "true"}), 0)
+        self.assertGreater(len(segundo.pasos), 0)
 
-    def test_dos_paginas_como_maximo(self):
-        self.correr(bajar=Bajar(largo=4), modelo=Modelo(largo=6))
+    def test_tres_paginas_como_maximo(self):
+        self.correr(modelo=Modelo(largo=9))
         ejecucion = json.loads((config.ARCHIVO_ESTADO.parent / "ultima_ejecucion.json").read_text())
-        self.assertLessEqual(ejecucion["paginas"], 2)
-        self.assertGreater(ejecucion["noticias"], 0)
+        self.assertLessEqual(ejecucion["paginas"], 3)
+        self.assertGreater(ejecucion["noticias"], len(VICEPRESIDENCIAS) - 1)
 
     def test_cifras_inventadas_no_entran(self):
         self.correr(modelo=Modelo(inventar=True))
-        texto = (config.CARPETA_INFORMES / "2026-12-18.md").read_text(encoding="utf-8")
-        self.assertNotIn("75 %", texto)
+        self.assertNotIn("75 %", (config.CARPETA_INFORMES / "2026-12-18.md").read_text(encoding="utf-8"))
 
-    def test_si_el_modelo_falla_igual_llega_el_correo(self):
-        self.assertEqual(self.correr(modelo=Modelo(fallar=True)), 0)
-        cuerpo = Smtp.enviados[0].get_body(("plain",)).get_content()
-        self.assertIn("el modelo no respondió", cuerpo)
-
-    def test_sin_correo_configurado(self):
-        codigo = informe_diario.principal(entorno={}, bajar=Bajar(), modelo=Modelo(), smtp=Smtp, ahora=AHORA)
-        self.assertEqual(codigo, 3)
-        self.assertTrue((config.CARPETA_INFORMES / "2026-12-18.pdf").exists())
+    def test_si_el_modelo_falla_igual_hay_edicion(self):
+        for modelo in (Modelo(fallar=True), None):
+            self.assertEqual(self.correr(modelo=modelo, entorno={"MESA_REHACER": "true"}), 0)
+            e = self.leer()
+            self.assertEqual((e["esencial"], e["lectura"], e["cifras"]), ([], "", []))
+            self.assertTrue(all(s["noticias"] for s in e["secciones"]))
 
     def test_no_repite_noticias_de_dias_anteriores(self):
-        import re
         self.correr()
-        primero = set(re.findall(r"https://medio-\S+", (config.CARPETA_INFORMES / "2026-12-18.md").read_text()))
-        informe_diario.principal(entorno={"GMAIL_USUARIO": "m@e.com", "GMAIL_CLAVE_APP": "x"}, bajar=Bajar(),
-                                 modelo=Modelo(), smtp=Smtp, ahora=AHORA + timedelta(days=1))
-        segundo = set(re.findall(r"https://medio-\S+", (config.CARPETA_INFORMES / "2026-12-19.md").read_text()))
+        self.correr(ahora=AHORA + timedelta(days=1))
+        primero, segundo = ({r["url"] for r in self.leer(d)["referencias"]} for d in ("2026-12-18", "2026-12-19"))
         self.assertTrue(primero and segundo)
         self.assertFalse(primero & segundo)
 
@@ -241,7 +236,7 @@ class TestEdicion(Base):
 
     def correr(self, **kw):
         return informe_diario.principal(entorno={}, bajar=kw.pop("bajar", Bajar()), modelo=kw.pop("modelo", Modelo()),
-                                        smtp=Smtp, ahora=kw.pop("ahora", AHORA))
+                                        ahora=kw.pop("ahora", AHORA))
 
     def test_el_archivo_guarda_la_edicion_completa(self):
         armadas, original = [], edicion.pdf_del_dia
@@ -252,28 +247,39 @@ class TestEdicion(Base):
             edicion.pdf_del_dia = original
         guardada = edicion.leer(config.CARPETA_INFORMES / "2026-12-18.md")
         self.assertEqual(guardada, edicion.de_informe(armadas[0][0]))
-        self.assertEqual(guardada["numero"], 1)
+        self.assertEqual((guardada["numero"], len(guardada["cifras"])), (1, config.CIFRAS_DEL_DIA))
+        abre = edicion.principal(guardada)[1]
+        self.assertEqual(len(abre["claves"]), 3)
+
+    def test_las_primeras_ediciones_se_leen_del_markdown(self):
+        self.correr()
+        (config.CARPETA_INFORMES / "2026-12-18.json").unlink()
+        e = edicion.leer(config.CARPETA_INFORMES / "2026-12-18.md")
+        self.assertEqual(len(e["secciones"]), len(VICEPRESIDENCIAS))
+        self.assertTrue(e["referencias"] and all(x["hecho"] and x["cita"] for s in e["secciones"] for x in s["noticias"]))
 
     def test_la_pagina_tiene_cabecera_marca_de_agua_y_referencias(self):
         self.correr()
         html = edicion.pagina(edicion.leer(config.CARPETA_INFORMES / "2026-12-18.md"))
         for parte in ("<h1>Mesa ejecutiva</h1>", "Edición n.º 1", "Viernes 18 de diciembre de 2026", 'class="agua"',
-                      "Resumen ejecutivo", "Implicación.", "Referencias", "18 de diciembre)."):
+                      "Resumen ejecutivo", "Cifras del día", "Implicación.", "Referencias", "18 de diciembre)."):
             self.assertTrue(parte in html, parte)
 
     def test_escapa_lo_que_traen_las_noticias(self):
-        e = {"fecha": "2026-12-18", "numero": 1, "esencial": [], "referencias": [], "secciones": [
-            {"nombre": "Área", "nota": "", "noticias": [{"titular": "<script>x</script>", "hecho": "a <b>", "cita": "(X, 2026)",
-                                                         "implicacion": "c & d"}]}]}
-        cuerpo = edicion.cuerpo(e)
+        e = {"fecha": "2026-12-18", "numero": 1, "lectura": "", "esencial": [], "referencias": [],
+             "cifras": [{"valor": "<b>5 %", "que": "x", "cita": "(X, 2026)"}], "secciones": [
+                 {"nombre": "Área", "nota": "", "noticias": [{"titular": "<script>x</script>", "hecho": "a <b>", "claves": [],
+                                                              "cita": "(X, 2026)", "implicacion": "c & d"}]}]}
+        cuerpo = edicion.primera_pagina(e) + edicion.cuerpo(e)
         self.assertNotIn("<script>", cuerpo)
         self.assertIn("c &amp; d", cuerpo)
+        self.assertIn("&lt;b&gt;5", cuerpo)
 
-    def test_sin_navegador_sale_en_el_formato_clasico(self):
+    def test_sin_navegador_sale_en_el_formato_sencillo(self):
         original = edicion.navegador
         edicion.navegador = lambda: None
         try:
-            self.assertEqual(self.correr(), 3)
+            self.assertEqual(self.correr(), 0)
         finally:
             edicion.navegador = original
         self.assertTrue((config.CARPETA_INFORMES / "2026-12-18.pdf").exists())
