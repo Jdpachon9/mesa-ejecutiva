@@ -160,7 +160,7 @@ h1 { padding: .1em 0 .17em; font-weight: 500; font-size: clamp(3rem, 11.6vw, 5.9
   .hoja { margin: 0; padding: 20px 20px 32px; }
   .archivo { margin-top: 28px; padding: 0 20px; }
   .barra .bajar { padding: 0 15px; }
-  .franja--baja { flex-direction: column; text-align: center; }
+  .franja--baja { flex-direction: column; gap: 2px; text-align: center; text-wrap: balance; font-size: .88em; }
   .resumen ul, .notas { display: block; }
   .resumen li, .resumen li:first-child, .resumen li:last-child { padding: .7em 0; }
   .resumen li + li { border: 0; border-top: 1px solid var(--linea); }
@@ -389,7 +389,7 @@ def ficha(e):
     citas = {f["cita"] for f in e["esencial"]}
     return {"fecha": e["fecha"], "numero": e["numero"], "dia": dia, "principal": titular_principal(e),
             "pagina": f"ediciones/{e['fecha']}.html", "pdf": f"informes/{e['fecha']}.pdf",
-            "portada": f"ediciones/{e['fecha']}.webp",
+            "portada": f"ediciones/{e['fecha']}.webp", "miniatura": f"ediciones/{e['fecha']}-mini.webp",
             "areas": [[s["nombre"], s["noticias"][0]["titular"] if s["noticias"] else "",
                        int(any(x["cita"] in citas for x in s["noticias"]))] for s in e["secciones"]]}
 

@@ -287,7 +287,7 @@ class TestEdicion(Base):
         self.assertEqual([(f["fecha"], f["numero"]) for f in fichas], [("2026-12-19", 2), ("2026-12-18", 1)])
         self.assertEqual(len(fichas[0]["areas"]), len(VICEPRESIDENCIAS))
         for f in fichas:
-            for clave in ("pagina", "pdf", "portada"):
+            for clave in ("pagina", "pdf", "portada", "miniatura"):
                 self.assertTrue((base / f[clave]).exists(), f[clave])
         self.assertEqual(len(json.loads((base / "archivo.json").read_text(encoding="utf-8"))), 2)
         self.assertIn("Edición n.º 2", (base / "index.html").read_text(encoding="utf-8"))

@@ -55,6 +55,7 @@ def construir(carpeta=None, informes=None):
     recientes = ediciones[: edicion.RECIENTES]
     for e in recientes:
         edicion.portada(informes / f"{e['fecha']}.pdf", carpeta / "ediciones" / f"{e['fecha']}.webp")
+        edicion.portada(informes / f"{e['fecha']}.pdf", carpeta / "ediciones" / f"{e['fecha']}-mini.webp", 420)
     if ediciones:
         shutil.copy2(carpeta / "ediciones" / f"{ediciones[0]['fecha']}.webp", carpeta / "portada.webp")
         edicion.compartir(informes / f"{ediciones[0]['fecha']}.pdf", carpeta / "compartir.jpg")
