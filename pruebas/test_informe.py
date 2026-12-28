@@ -1,5 +1,6 @@
 """Pruebas del informe diario sin internet: feeds, modelo y servidor de correo de mentira."""
 import hashlib
+import json
 import shutil
 import tempfile
 import unittest
@@ -9,10 +10,10 @@ from email.utils import format_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from mesa import apa, config, documento, informe_diario, noticias, redaccion
+from mesa import apa, config, documento, edicion, informe_diario, noticias, redaccion, sitio
 from mesa.fuentes import VICEPRESIDENCIAS
 from mesa.llm import ErrorDelModelo
-from mesa.texto import cifras_sin_respaldo
+from mesa.texto import cifras_sin_respaldo, sin_rastreo
 
 AHORA = datetime(2026, 12, 18, 5, 45, tzinfo=ZoneInfo("America/Bogota"))
 
@@ -63,7 +64,6 @@ class Modelo:
         self.inventar, self.fallar, self.largo, self.uso = inventar, fallar, largo, {"consultas": 0}
 
     def json(self, sistema, contenido):
-        import json
         self.uso["consultas"] += 1
         if self.fallar:
             raise ErrorDelModelo("Gemini no respondió (prueba)")
@@ -124,6 +124,11 @@ class TestTexto(unittest.TestCase):
     def test_cifras(self):
         self.assertEqual(cifras_sin_respaldo("US$ 1,5 mil millones y 30 %", "$1.5 billion, 30%"), [])
         self.assertEqual(cifras_sin_respaldo("creció 40 %", "las ventas crecieron"), [40.0])
+
+    def test_enlaces_sin_rastreo(self):
+        self.assertEqual(sin_rastreo("https://a.co/n/?utm_source=rss&utm_medium=feed"), "https://a.co/n/")
+        self.assertEqual(sin_rastreo("https://a.co/n?id=7&utm_source=rss#parte"), "https://a.co/n?id=7#parte")
+        self.assertEqual(sin_rastreo("https://a.co/n"), "https://a.co/n")
 
 
 class TestApa(unittest.TestCase):
@@ -201,7 +206,6 @@ class TestInforme(Base):
 
     def test_dos_paginas_como_maximo(self):
         self.correr(bajar=Bajar(largo=4), modelo=Modelo(largo=6))
-        import json
         ejecucion = json.loads((config.ARCHIVO_ESTADO.parent / "ultima_ejecucion.json").read_text())
         self.assertLessEqual(ejecucion["paginas"], 2)
         self.assertGreater(ejecucion["noticias"], 0)
@@ -230,6 +234,64 @@ class TestInforme(Base):
         segundo = set(re.findall(r"https://medio-\S+", (config.CARPETA_INFORMES / "2026-12-19.md").read_text()))
         self.assertTrue(primero and segundo)
         self.assertFalse(primero & segundo)
+
+
+class TestEdicion(Base):
+    """La edición diaria: lo que se lee del archivo es lo mismo que se publicó, y siempre hay informe."""
+
+    def correr(self, **kw):
+        return informe_diario.principal(entorno={}, bajar=kw.pop("bajar", Bajar()), modelo=kw.pop("modelo", Modelo()),
+                                        smtp=Smtp, ahora=kw.pop("ahora", AHORA))
+
+    def test_el_archivo_guarda_la_edicion_completa(self):
+        armadas, original = [], edicion.pdf_del_dia
+        edicion.pdf_del_dia = lambda *a, **k: armadas.append(original(*a, **k)) or armadas[-1]
+        try:
+            self.correr()
+        finally:
+            edicion.pdf_del_dia = original
+        guardada = edicion.leer(config.CARPETA_INFORMES / "2026-12-18.md")
+        self.assertEqual(guardada, edicion.de_informe(armadas[0][0]))
+        self.assertEqual(guardada["numero"], 1)
+
+    def test_la_pagina_tiene_cabecera_marca_de_agua_y_referencias(self):
+        self.correr()
+        html = edicion.pagina(edicion.leer(config.CARPETA_INFORMES / "2026-12-18.md"))
+        for parte in ("<h1>Mesa ejecutiva</h1>", "Edición n.º 1", "Viernes 18 de diciembre de 2026", 'class="agua"',
+                      "Resumen ejecutivo", "Implicación.", "Referencias", "18 de diciembre)."):
+            self.assertTrue(parte in html, parte)
+
+    def test_escapa_lo_que_traen_las_noticias(self):
+        e = {"fecha": "2026-12-18", "numero": 1, "esencial": [], "referencias": [], "secciones": [
+            {"nombre": "Área", "nota": "", "noticias": [{"titular": "<script>x</script>", "hecho": "a <b>", "cita": "(X, 2026)",
+                                                         "implicacion": "c & d"}]}]}
+        cuerpo = edicion.cuerpo(e)
+        self.assertNotIn("<script>", cuerpo)
+        self.assertIn("c &amp; d", cuerpo)
+
+    def test_sin_navegador_sale_en_el_formato_clasico(self):
+        original = edicion.navegador
+        edicion.navegador = lambda: None
+        try:
+            self.assertEqual(self.correr(), 3)
+        finally:
+            edicion.navegador = original
+        self.assertTrue((config.CARPETA_INFORMES / "2026-12-18.pdf").exists())
+
+    def test_la_pagina_publica_y_sus_datos(self):
+        self.correr()
+        self.correr(ahora=AHORA + timedelta(days=1))
+        base = config.CARPETA_SITIO
+        self.assertEqual(sitio.construir(), 2)
+        fichas = json.loads((base / "ediciones.json").read_text(encoding="utf-8"))
+        self.assertEqual([(f["fecha"], f["numero"]) for f in fichas], [("2026-12-19", 2), ("2026-12-18", 1)])
+        self.assertEqual(len(fichas[0]["areas"]), len(VICEPRESIDENCIAS))
+        for f in fichas:
+            for clave in ("pagina", "pdf", "portada"):
+                self.assertTrue((base / f[clave]).exists(), f[clave])
+        self.assertEqual(len(json.loads((base / "archivo.json").read_text(encoding="utf-8"))), 2)
+        self.assertIn("Edición n.º 2", (base / "index.html").read_text(encoding="utf-8"))
+        self.assertTrue((base / "compartir.jpg").exists())
 
 
 if __name__ == "__main__":

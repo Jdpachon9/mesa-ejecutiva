@@ -1,69 +1,71 @@
-"""La página pública de la mesa: el informe más reciente y el archivo de los anteriores en PDF."""
+"""La página pública de la mesa: la edición del día, el archivo de las anteriores y los datos que lee
+juandavidpachonmoya.com para mostrar el informe.
+
+Todo se arma a partir de informes/, así que la página se puede rehacer sin redactar ni enviar nada:
+python -m mesa.sitio
+"""
+import json
 import shutil
 from datetime import date
 from html import escape
 
-from . import config
+from . import config, edicion
 from .texto import fecha_larga
 
-PLANTILLA = """<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="mesa.svg" type="image/svg+xml">
-<title>Mesa ejecutiva · Informe diario de IA para negocios</title>
-<meta name="description" content="Seis vicepresidencias de IA revisan cada mañana fuentes especializadas y resumen las novedades de la inteligencia artificial aplicada a los negocios.">
-<style>
-  body {{ font-family: Arial, Helvetica, sans-serif; color: #1f2933; background: #f5f7fa; margin: 0; }}
-  main {{ max-width: 760px; margin: 0 auto; background: #fff; padding: 32px 28px 48px; }}
-  .firma {{ display: inline-block; margin-bottom: 26px; }}
-  .firma img {{ display: block; width: auto; height: 30px; }}
-  .intro {{ border-left: 4px solid #1f4e79; background: #eef3f8; padding: 12px 16px; margin-bottom: 28px;
-           line-height: 1.5; font-size: 14px; }}
-  .archivo {{ margin-top: 36px; border-top: 1px solid #d9e2ec; padding-top: 16px; font-size: 14px; }}
-  .archivo li {{ margin: 4px 0; }}
-  a {{ color: #1f4e79; }}
-  footer {{ font-size: 12px; color: #7b8794; margin-top: 28px; }}
-</style>
-</head>
-<body>
-<main>
-<a class="firma" href="https://juandavidpachonmoya.com/"><img src="jd-linea.svg" width="236" height="30" alt="Juan David Pachón Moya"></a>
-<div class="intro">Cada mañana, seis vicepresidencias de IA revisan sus propias fuentes y resumen lo más relevante de
-la inteligencia artificial aplicada a los negocios: tecnología, marketing, monetización, rentabilidad, procesos y
-gobernanza. El informe llega por correo en PDF, con un máximo de dos páginas y referencias en normas APA.
-<a href="https://github.com/Jdpachon9/mesa-ejecutiva">Ver el código</a>.</div>
-{cuerpo}
-<div class="archivo"><strong>Informes anteriores (PDF)</strong><ul>{archivo}</ul></div>
-<footer>Proyecto de Juan David Pachón Moya. Los resúmenes los redacta un modelo de IA y el código verifica que cada
-cifra esté en la noticia original; el análisis de cada vicepresidencia es una interpretación, no un dato.</footer>
-</main>
-</body>
-</html>
-"""
+
+def _barra(e, raiz):
+    return (f'<nav class="barra"><a href="{edicion.AUTOR}">← juandavidpachonmoya.com</a>'
+            f'<a class="bajar" href="{raiz}informes/{e["fecha"]}.pdf">Descargar PDF</a></nav>\n')
 
 
-def construir(cuerpo, carpeta=None, informes=None):
-    carpeta = carpeta or config.CARPETA_SITIO
-    informes = informes or config.CARPETA_INFORMES
+def _archivo(ediciones, actual, raiz):
+    filas = "".join(
+        f'<li><a href="{raiz}ediciones/{x["fecha"]}.html">{escape(fecha_larga(date.fromisoformat(x["fecha"]), con_dia=True))}'
+        "</a></li>" for x in ediciones if x is not actual)
+    return f'<nav class="archivo"><h2>Otras ediciones</h2><ul>{filas}</ul></nav>\n' if filas else ""
+
+
+def _pagina(e, ediciones, raiz):
+    cabeza = (f'<link rel="icon" href="{raiz}mesa.svg" type="image/svg+xml">\n'
+              f'<link rel="canonical" href="{edicion.PAGINA}">\n'
+              f'<meta property="og:title" content="Mesa ejecutiva, {fecha_larga(date.fromisoformat(e["fecha"]))}">\n'
+              f'<meta property="og:image" content="https://jdpachon9.github.io/mesa-ejecutiva/compartir.jpg">\n')
+    return edicion.pagina(e, raiz, _barra(e, raiz), _archivo(ediciones, e, raiz), cabeza)
+
+
+def construir(carpeta=None, informes=None):
+    """Arma la carpeta del sitio y devuelve cuántas ediciones tiene."""
+    carpeta, informes = carpeta or config.CARPETA_SITIO, informes or config.CARPETA_INFORMES
     if carpeta.exists():
         shutil.rmtree(carpeta)
-    (carpeta / "informes").mkdir(parents=True)
-    pdfs = sorted(informes.glob("*.pdf"), reverse=True)[: config.INFORMES_EN_EL_SITIO]
-    elementos = []
-    for ruta in pdfs:
-        shutil.copy2(ruta, carpeta / "informes" / ruta.name)
-        try:
-            etiqueta = fecha_larga(date.fromisoformat(ruta.stem), con_dia=True)
-        except ValueError:
-            etiqueta = ruta.stem
-        elementos.append(f'<li><a href="informes/{escape(ruta.name)}">{escape(etiqueta)}</a></li>')
-    (carpeta / "index.html").write_text(
-        PLANTILLA.format(cuerpo=cuerpo, archivo="\n".join(elementos) or "<li>Aún no hay informes.</li>"),
-        encoding="utf-8")
+    for nombre in ("ediciones", "informes", "fuentes"):
+        (carpeta / nombre).mkdir(parents=True)
     (carpeta / ".nojekyll").write_text("", encoding="utf-8")
-    for nombre in ("mesa.svg", "jd-linea.svg"):      # el ícono de la mesa y la firma de Juan David Pachón Moya
-        logo = config.RAIZ / "marca" / nombre
-        if logo.exists():
-            shutil.copy2(logo, carpeta / nombre)
+    for nombre in ("mesa.svg", "jd-linea.svg"):
+        shutil.copy2(edicion.MARCA / nombre, carpeta / nombre)
+    (carpeta / "marca-de-agua.svg").write_text(edicion.marca_de_agua(), encoding="utf-8")
+    for letra in (edicion.MARCA / "fuentes").iterdir():
+        shutil.copy2(letra, carpeta / "fuentes" / letra.name)
+
+    ediciones = [edicion.leer(r) for r in sorted(informes.glob("????-??-??.md"), reverse=True)
+                 if r.with_suffix(".pdf").exists()]
+    for e in ediciones:
+        shutil.copy2(informes / f"{e['fecha']}.pdf", carpeta / "informes")
+        (carpeta / "ediciones" / f"{e['fecha']}.html").write_text(_pagina(e, ediciones, "../"), encoding="utf-8")
+    recientes = ediciones[: edicion.RECIENTES]
+    for e in recientes:
+        edicion.portada(informes / f"{e['fecha']}.pdf", carpeta / "ediciones" / f"{e['fecha']}.webp")
+    if ediciones:
+        shutil.copy2(carpeta / "ediciones" / f"{ediciones[0]['fecha']}.webp", carpeta / "portada.webp")
+        edicion.compartir(informes / f"{ediciones[0]['fecha']}.pdf", carpeta / "compartir.jpg")
+        (carpeta / "index.html").write_text(_pagina(ediciones[0], ediciones, ""), encoding="utf-8")
+
+    def guardar(nombre, datos):
+        (carpeta / nombre).write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    guardar("ediciones.json", [edicion.ficha(e) for e in recientes])
+    guardar("archivo.json", [[e["fecha"], e["numero"], edicion.titular_principal(e)] for e in ediciones])
+    return len(ediciones)
+
+
+if __name__ == "__main__":
+    print(f"Página lista: {construir()} ediciones.")

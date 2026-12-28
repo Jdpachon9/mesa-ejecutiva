@@ -123,7 +123,7 @@ def pdf(informe, ruta):
     return paginas[0]
 
 
-def pdf_ajustado(fecha, secciones, esencial, ruta, notas=None, maximo=config.PAGINAS_MAXIMAS):
+def pdf_ajustado(fecha, secciones, esencial, ruta, notas=None, maximo=config.PAGINAS_MAXIMAS, dibujar=None):
     """Genera el PDF y, si pasa de `maximo` páginas, quita noticias hasta que quepa: primero la segunda noticia de las
     secciones con más de una, empezando por la última; nunca deja una sección sin su primera noticia mientras otra
     tenga dos. Devuelve (informe, páginas)."""
@@ -131,7 +131,7 @@ def pdf_ajustado(fecha, secciones, esencial, ruta, notas=None, maximo=config.PAG
     esencial = list(esencial)
     while True:
         informe = armar(fecha, secciones, esencial, notas)
-        paginas = pdf(informe, ruta)
+        paginas = (dibujar or pdf)(informe, ruta)
         if paginas <= maximo:
             return informe, paginas
         con_varias = [s for s in secciones if len(s["noticias"]) > 1]

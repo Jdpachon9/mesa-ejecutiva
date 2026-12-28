@@ -3,7 +3,7 @@
 1. Cada vicepresidencia lee sus fuentes y se queda con las noticias de IA recientes que no han salido antes.
 2. Gemini escoge hasta dos por vicepresidencia y las resume; el código comprueba identificadores y cifras.
 3. El editor escribe «Lo esencial del día».
-4. Se arma el PDF en formato APA (máximo dos páginas), se guarda en informes/ y se envía por correo.
+4. Se arma la edición en PDF (máximo dos páginas), se guarda en informes/, se envía por correo y se actualiza la página.
 
 Uso: python -m mesa.informe_diario
 Variables: GEMINI_API_KEY, GMAIL_USUARIO, GMAIL_CLAVE_APP y, opcionales, CORREO_DESTINO y MESA_REHACER=true.
@@ -15,12 +15,10 @@ import sys
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import config, correo, documento, noticias, redaccion, sitio
+from . import config, correo, documento, edicion, noticias, redaccion, sitio
 from .fuentes import VICEPRESIDENCIAS
 from .llm import Gemini, costo_usd
 from .texto import fecha_larga
-
-PAGINA = "https://jdpachon9.github.io/mesa-ejecutiva/"
 
 
 def cargar_estado(ruta=None):
@@ -57,7 +55,7 @@ def principal(entorno=None, bajar=noticias.descargar, modelo=None, smtp=None, ah
 
     if ruta_pdf.exists() and (entorno.get("MESA_REHACER") or "").lower() != "true":
         print(f"El informe del {hoy} ya existe; no se envía de nuevo.")
-        sitio.construir(ruta_html.read_text(encoding="utf-8") if ruta_html.exists() else "")
+        sitio.construir()
         return 0
 
     publicadas = cargar_estado()
@@ -92,17 +90,19 @@ def principal(entorno=None, bajar=noticias.descargar, modelo=None, smtp=None, ah
     resumidas = [x for s in secciones for x in s["noticias"] if not x.get("sin_resumen")]
     esencial = redaccion.esencial(modelo, resumidas) if modelo is not None else []
 
-    informe, paginas = documento.pdf_ajustado(hoy, secciones, esencial, ruta_pdf)
+    informe, paginas = edicion.pdf_del_dia(hoy, secciones, esencial, ruta_pdf)
     incluidas = [x for s in informe["secciones"] for x in s["noticias"]]
-    cuerpo = documento.cuerpo_html(informe)
-    ruta_html.write_text(cuerpo, encoding="utf-8")
+    ruta_html.write_text(documento.cuerpo_html(informe), encoding="utf-8")
     (config.CARPETA_INFORMES / f"{hoy.isoformat()}.md").write_text(documento.markdown(informe), encoding="utf-8")
     guardar_estado(publicadas, incluidas, hoy)
-    sitio.construir(cuerpo)
+    try:
+        sitio.construir()
+    except Exception as error:      # el correo sale aunque la página no se haya podido actualizar
+        print(f"::warning::La página no se actualizó: {type(error).__name__}: {error}")
 
     ok = sum(1 for f in registro if f["ok"])
     pie = (f"Fuentes consultadas hoy: {ok} de {len(registro)} respondieron. El PDF adjunto tiene {paginas} "
-           f"página{'s' if paginas != 1 else ''}. Informes anteriores: {PAGINA}")
+           f"página{'s' if paginas != 1 else ''}. El informe en línea y las ediciones anteriores: {edicion.PAGINA}")
     if fallas_del_modelo:
         pie += (f" En {fallas_del_modelo} área(s) el modelo no respondió y se incluyen los titulares originales "
                 "sin resumen.")

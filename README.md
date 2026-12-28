@@ -2,16 +2,18 @@
 
 # Mesa ejecutiva
 
-Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente de un área, revisan todas las mañanas sus propias fuentes especializadas y preparan un informe de máximo dos páginas sobre las novedades de la IA aplicada a los negocios y a los procesos empresariales. El informe llega por correo electrónico antes de las seis de la mañana, en PDF y con referencias en normas APA.
+Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente de un área, revisan todas las mañanas sus propias fuentes especializadas y preparan un informe ejecutivo de máximo dos páginas sobre las novedades de la IA aplicada a los negocios y a los procesos empresariales. Se publica todos los días como una edición numerada, con forma de periódico, que se puede leer y descargar en línea. También llega por correo electrónico antes de las seis de la mañana.
 
-[Ver el informe más reciente](https://jdpachon9.github.io/mesa-ejecutiva/)
+[Leer la edición de hoy](https://juandavidpachonmoya.com/mesa/)
+
+<a href="https://juandavidpachonmoya.com/mesa/"><img src="https://jdpachon9.github.io/mesa-ejecutiva/portada.webp" alt="Portada de la edición más reciente" width="460"></a>
 
 ## Cómo trabaja
 
 1. Cada vicepresidencia lee sus fuentes (feeds RSS de medios especializados) y conserva las notas sobre IA publicadas en las últimas 30 horas que no hayan aparecido en informes anteriores.
 2. Gemini evalúa esas candidatas desde la perspectiva del área y elige hasta dos. Para cada una redacta un titular, el hecho y su implicación para las empresas.
 3. Un editor selecciona las tres noticias que un gerente debería conocer ese día y abre el informe con ellas.
-4. El programa arma el PDF en formato APA, lo ajusta a dos páginas, lo envía por Gmail y lo archiva en este repositorio y en la página del proyecto.
+4. El programa arma la edición, la ajusta a dos páginas, la envía por Gmail en PDF y la publica junto con el archivo de las anteriores.
 
 ## Vicepresidencias y fuentes
 
@@ -39,7 +41,13 @@ La implicación que acompaña cada noticia es un análisis del área, no un dato
 
 ## Formato
 
-El PDF sigue las normas APA, séptima edición: fuente de 11 puntos de la familia Arial, márgenes de 2,54 cm, número de página en el encabezado, títulos de nivel 1 y 2, citas autor-fecha y referencias en orden alfabético con sangría francesa. Para no superar las dos páginas usa interlineado sencillo; si el contenido excede ese límite, el programa retira primero la segunda noticia de las áreas con más material.
+Cada edición abre con el resumen ejecutivo, que reúne las noticias que eligió el editor; continúa con la noticia principal y las demás por área, y cierra con las referencias. Lleva fecha, número de edición y el logotipo del autor como marca de agua en todas las páginas.
+
+- Las citas y las referencias siguen las normas APA, séptima edición: autor y año en el texto, orden alfabético y sangría francesa.
+- El texto va en 11 puntos. Si el contenido supera las dos páginas, el programa reduce la letra de forma gradual, nunca por debajo de 10 puntos; si aun así no cabe, retira primero la segunda noticia de las áreas con más material.
+- El PDF se imprime con Chrome a partir de la misma página que se lee en línea. Si el navegador no está disponible, el informe se genera en un formato APA convencional, de modo que el envío no se interrumpe.
+
+La página publica, además del archivo de ediciones, dos listas de datos (`ediciones.json` y `archivo.json`) que otros sitios pueden consultar.
 
 ## Puesta en marcha
 
@@ -58,6 +66,8 @@ Ninguna dirección de correo queda escrita en el código. Cada ejecución hace e
 pip install -r requirements.txt
 python -m unittest discover -s pruebas    # pruebas sin conexión: feeds, modelo y correo simulados
 python -m mesa.informe_diario              # genera y envía el informe del día
+python -m mesa.sitio                       # rehace la página con las ediciones guardadas, sin enviar nada
+python -m mesa.edicion 2026-12-27          # vuelve a imprimir una edición a partir de su archivo
 ```
 
 ## Antecedentes

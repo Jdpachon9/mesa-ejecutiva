@@ -9,6 +9,8 @@ on:
         description: "Generar y enviar de nuevo aunque ya exista el informe de hoy"
         type: boolean
         default: true
+  push:                     # al cambiar el código se rehace la página; no se redacta ni se envía nada
+    branches: [main]
 
 permissions:
   contents: read
@@ -37,7 +39,11 @@ jobs:
       - name: Pruebas del código
         run: python -m unittest discover -s pruebas
 
+      - name: Navegador que imprime la edición
+        run: google-chrome --version || echo "::warning::Sin Chrome, el informe sale en el formato clásico."
+
       - name: Preparar y enviar el informe
+        if: ${{ github.event_name != 'push' }}
         id: informe
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -48,8 +54,12 @@ jobs:
           MESA_REHACER: ${{ inputs.rehacer }}
         run: python -m mesa.informe_diario
 
+      - name: Rehacer la página con las ediciones guardadas
+        if: ${{ github.event_name == 'push' }}
+        run: python -m mesa.sitio
+
       - name: Guardar el informe en el repositorio
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.event_name != 'push' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

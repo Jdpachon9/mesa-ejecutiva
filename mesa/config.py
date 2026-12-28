@@ -34,4 +34,3 @@ FRASES_ESENCIALES = 3
 CARPETA_INFORMES = RAIZ / "informes"
 ARCHIVO_ESTADO = RAIZ / "estado" / "publicadas.json"
 CARPETA_SITIO = RAIZ / "sitio"
-INFORMES_EN_EL_SITIO = 30

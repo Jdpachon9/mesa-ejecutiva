@@ -6,7 +6,7 @@ no trae autor, el autor es la organización o el medio, y el nombre del sitio no
 """
 import re
 
-from .texto import MESES, normalizar
+from .texto import MESES, normalizar, sin_rastreo
 
 PARTICULAS = {"de", "del", "la", "las", "los", "van", "von", "der", "den", "da", "das", "do", "dos", "di", "du", "le",
               "ten", "ter", "y"}
@@ -109,7 +109,7 @@ def construir(entradas):
             "id": e["id"], "orden": normalizar(f"{autor} {e['anio_cita']} {e['titulo']}"),
             "autor": autor if autor.endswith(".") else autor + ".",
             "fecha": f"({fecha}).", "titulo": e["titulo"].rstrip(". ") + ".",
-            "sitio": f"{sitio}." if sitio else "", "url": e["enlace"]})
+            "sitio": f"{sitio}." if sitio else "", "url": sin_rastreo(e["enlace"])})
     referencias.sort(key=lambda r: r["orden"])
     return referencias
 

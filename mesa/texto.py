@@ -44,6 +44,14 @@ def sin_html(texto):
 ENLACE = re.compile(r"(https?://\S+|www\.\S+)", re.I)
 
 
+def sin_rastreo(url):
+    """La dirección sin los parámetros de seguimiento (utm_…), que no hacen parte de una referencia."""
+    base, signo, resto = str(url or "").partition("?")
+    consulta, almohadilla, ancla = resto.partition("#")
+    propios = [p for p in consulta.split("&") if p and not p.lower().startswith("utm_")]
+    return base + ("?" + "&".join(propios) if propios else "") + (almohadilla + ancla if ancla else "")
+
+
 def una_linea(texto, maximo=None):
     t = re.sub(r"\s+", " ", ENLACE.sub("", str(texto or ""))).strip()
     if maximo and len(t) > maximo:

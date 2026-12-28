@@ -2,3 +2,5 @@ google-genai>=1.0
 feedparser>=6.0
 reportlab>=4.0
 trafilatura>=1.12
+pypdfium2>=4.30
+pillow>=10
