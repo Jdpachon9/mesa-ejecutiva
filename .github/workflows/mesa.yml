@@ -2,7 +2,9 @@ name: Informe diario
 
 on:
   schedule:
-    - cron: "41 10 * * *"   # todos los días a las 5:41 a. m. de Colombia (10:41 UTC)
+    # GitHub suele iniciar estas tareas con horas de retraso. Por eso hay un intento cada hora durante la madrugada de
+    # Colombia (12:17 a 5:17 a. m.): el primero que corre prepara la edición y los demás comprueban que ya salió.
+    - cron: "17 5-10 * * *"
   workflow_dispatch:
     inputs:
       rehacer:
@@ -25,26 +27,44 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write   # guardar el informe y la lista de noticias publicadas
+    outputs:
+      trabajar: ${{ steps.hoy.outputs.trabajar }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # lo último que hay en la rama, aunque la tarea haya esperado su turno
+
+      - name: Comprobar si la edición de hoy ya salió
+        id: hoy
+        run: |
+          hoy=$(TZ=America/Bogota date +%F)
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -f "informes/$hoy.pdf" ]; then
+            echo "La edición del $hoy ya está publicada."
+            echo "trabajar=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "trabajar=si" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-python@v5
+        if: ${{ steps.hoy.outputs.trabajar == 'si' }}
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Instalar dependencias
+        if: ${{ steps.hoy.outputs.trabajar == 'si' }}
         run: pip install -r requirements.txt
 
       - name: Pruebas del código
+        if: ${{ steps.hoy.outputs.trabajar == 'si' }}
         run: python -m unittest discover -s pruebas
 
       - name: Navegador que imprime la edición
+        if: ${{ steps.hoy.outputs.trabajar == 'si' }}
         run: google-chrome --version || echo "::warning::Sin Chrome, el informe sale en el formato clásico."
 
-      - name: Preparar y enviar el informe
-        if: ${{ github.event_name != 'push' }}
-        id: informe
+      - name: Preparar la edición y enviarla
+        if: ${{ steps.hoy.outputs.trabajar == 'si' && github.event_name != 'push' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
@@ -52,14 +72,20 @@ jobs:
           CORREO_DESTINO: ${{ secrets.CORREO_DESTINO }}
           MESA_MODELO: ${{ vars.MESA_MODELO }}
           MESA_REHACER: ${{ inputs.rehacer }}
-        run: python -m mesa.informe_diario
+        run: |
+          python -m mesa.informe_diario || codigo=$?
+          if [ "${codigo:-0}" = 3 ]; then
+            echo "::notice::La edición quedó lista. Para recibirla por correo faltan los secretos GMAIL_USUARIO y GMAIL_CLAVE_APP."
+          elif [ "${codigo:-0}" != 0 ]; then
+            exit "$codigo"
+          fi
 
       - name: Rehacer la página con las ediciones guardadas
         if: ${{ github.event_name == 'push' }}
         run: python -m mesa.sitio
 
       - name: Guardar el informe en el repositorio
-        if: ${{ !cancelled() && github.event_name != 'push' }}
+        if: ${{ !cancelled() && steps.hoy.outputs.trabajar == 'si' && github.event_name != 'push' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -73,13 +99,13 @@ jobs:
           fi
 
       - uses: actions/upload-pages-artifact@v3
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.hoy.outputs.trabajar == 'si' }}
         with:
           path: sitio
 
   publicar:
     needs: informe
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.informe.outputs.trabajar == 'si' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

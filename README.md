@@ -2,7 +2,7 @@
 
 # Mesa ejecutiva
 
-Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente de un área, revisan todas las mañanas sus propias fuentes especializadas y preparan un informe ejecutivo de máximo dos páginas sobre las novedades de la IA aplicada a los negocios y a los procesos empresariales. Se publica todos los días como una edición numerada, con forma de periódico, que se puede leer y descargar en línea. También llega por correo electrónico antes de las seis de la mañana.
+Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente de un área, revisan todas las mañanas sus propias fuentes especializadas y preparan un informe ejecutivo de máximo dos páginas sobre las novedades de la IA aplicada a los negocios y a los procesos empresariales. Se publica todos los días como una edición numerada, con forma de periódico, que se puede leer y descargar en línea.
 
 [Leer la edición de hoy](https://juandavidpachonmoya.com/mesa/)
 
@@ -13,7 +13,7 @@ Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente d
 1. Cada vicepresidencia lee sus fuentes (feeds RSS de medios especializados) y conserva las notas sobre IA publicadas en las últimas 30 horas que no hayan aparecido en informes anteriores.
 2. Gemini evalúa esas candidatas desde la perspectiva del área y elige hasta dos. Para cada una redacta un titular, el hecho y su implicación para las empresas.
 3. Un editor selecciona las tres noticias que un gerente debería conocer ese día y abre el informe con ellas.
-4. El programa arma la edición, la ajusta a dos páginas, la envía por Gmail en PDF y la publica junto con el archivo de las anteriores.
+4. El programa arma la edición, la ajusta a dos páginas y la publica junto con el archivo de las anteriores. Si hay una cuenta de Gmail configurada, también la envía en PDF.
 
 ## Vicepresidencias y fuentes
 
@@ -34,7 +34,7 @@ El modelo redacta, pero el código verifica antes de publicar:
 
 - Solo se aceptan noticias que estaban en la lista entregada al modelo. Los enlaces, autores y fechas provienen del feed, nunca del texto generado.
 - Toda cifra del resumen debe aparecer en la nota original. Si no aparece, se solicita una corrección; si el error persiste, la noticia queda por fuera.
-- Si el modelo no responde, el informe se envía de todos modos con los titulares originales de cada área y una advertencia al pie.
+- Si el modelo no responde, el informe se publica de todos modos con los titulares originales de cada área.
 - Una noticia publicada no se repite durante las tres semanas siguientes, aunque la cubran otros medios.
 
 La implicación que acompaña cada noticia es un análisis del área, no un dato verificado, y así se indica en la página.
@@ -45,19 +45,19 @@ Cada edición abre con el resumen ejecutivo, que reúne las noticias que eligió
 
 - Las citas y las referencias siguen las normas APA, séptima edición: autor y año en el texto, orden alfabético y sangría francesa.
 - El texto va en 11 puntos. Si el contenido supera las dos páginas, el programa reduce la letra de forma gradual, nunca por debajo de 10 puntos; si aun así no cabe, retira primero la segunda noticia de las áreas con más material.
-- El PDF se imprime con Chrome a partir de la misma página que se lee en línea. Si el navegador no está disponible, el informe se genera en un formato APA convencional, de modo que el envío no se interrumpe.
+- El PDF se imprime con Chrome a partir de la misma página que se lee en línea. Si el navegador no está disponible, el informe se genera en un formato APA convencional, de modo que siempre hay edición.
 
 La página publica, además del archivo de ediciones, dos listas de datos (`ediciones.json` y `archivo.json`) que otros sitios pueden consultar.
 
 ## Puesta en marcha
 
-El flujo de GitHub Actions se ejecuta todos los días a las 5:41 a. m., hora de Colombia, y también puede lanzarse manualmente desde la pestaña *Actions*. Requiere estos secretos del repositorio:
+El flujo de GitHub Actions se programa cada hora entre las 12:17 y las 5:17 a. m., hora de Colombia, porque el servicio suele iniciar estas tareas con retraso. La primera ejecución prepara la edición y las siguientes terminan al comprobar que ya existe. También puede lanzarse manualmente desde la pestaña *Actions*. Utiliza estos secretos del repositorio:
 
 | Secreto | Contenido |
 |---|---|
 | `GEMINI_API_KEY` | Clave de la API de Gemini |
-| `GMAIL_USUARIO` | Cuenta de Gmail que envía el informe |
-| `GMAIL_CLAVE_APP` | Contraseña de aplicación de esa cuenta (16 caracteres) |
+| `GMAIL_USUARIO` | Opcional. Cuenta de Gmail que envía el informe |
+| `GMAIL_CLAVE_APP` | Opcional. Contraseña de aplicación de esa cuenta (16 caracteres) |
 | `CORREO_DESTINO` | Opcional. Si no existe, el informe llega a la misma cuenta |
 
 Ninguna dirección de correo queda escrita en el código. Cada ejecución hace entre siete y trece consultas al modelo, de modo que cabe en el nivel gratuito de Gemini.
