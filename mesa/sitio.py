@@ -29,7 +29,7 @@ PLANTILLA = """<!DOCTYPE html>
 </head>
 <body>
 <main>
-<a class="firma" href="https://github.com/Jdpachon9"><img src="jd-linea.svg" width="236" height="30" alt="Juan David Pachón Moya"></a>
+<a class="firma" href="https://juandavidpachonmoya.com/"><img src="jd-linea.svg" width="236" height="30" alt="Juan David Pachón Moya"></a>
 <div class="intro">Cada mañana, seis vicepresidencias de IA revisan sus propias fuentes y resumen lo más relevante de
 la inteligencia artificial aplicada a los negocios: tecnología, marketing, monetización, rentabilidad, procesos y
 gobernanza. El informe llega por correo en PDF, con un máximo de dos páginas y referencias en normas APA.
