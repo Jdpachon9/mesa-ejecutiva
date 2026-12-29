@@ -5,7 +5,7 @@
  "esencial": [
   {
    "area": "Sector financiero",
-   "frase": "Morgan Stanley implementó un agente de inteligencia artificial para procesar 18.000 registros contables y reducir errores financieros.",
+   "frase": "Morgan Stanley investigó 18.000 diferencias contables en un mes con un agente de inteligencia artificial que sus controladores supervisan.",
    "cita": "(PYMNTS, 2026)"
   },
   {
@@ -21,11 +21,6 @@
  ],
  "cifras": [
   {
-   "valor": "2027",
-   "que": "inicio de despliegue industrial de la plataforma de inteligencia artificial",
-   "cita": "(Chakraborty, 2026)"
-  },
-  {
    "valor": "US$ 15.000 millones",
    "que": "gasto previsto en software logístico con inteligencia artificial",
    "cita": "(Bowman, 2026)"
@@ -34,6 +29,11 @@
    "valor": "US$ 1.000 millones",
    "que": "inversión anual de Bank of America en ciberseguridad",
    "cita": "(Insurance Journal, 2026)"
+  },
+  {
+   "valor": "878 millones de euros",
+   "que": "plan de la Comunidad de Madrid para digitalizar su administración hasta 2028",
+   "cita": "(Vallejo, 2026)"
   }
  ],
  "secciones": [
@@ -42,14 +42,14 @@
    "nota": "",
    "noticias": [
     {
-     "titular": "Morgan Stanley automatiza la conciliación de registros financieros mediante agentes de inteligencia artificial",
-     "hecho": "Morgan Stanley implementó un agente de inteligencia artificial para investigar las discrepancias en sus registros contables, proceso conocido como conciliación. Este software compara datos financieros para identificar inconsistencias y verificar que los números coincidan. Durante su primer mes de operación, la herramienta procesó 18.000 discrepancias con el apoyo técnico de la empresa Anthropic. La entidad bancaria desarrolló esta solución en menos de un año para agilizar la revisión de saldos. La automatización de estas tareas repetitivas permite a los controladores bancarios reducir el tiempo dedicado a la auditoría manual, mejorando la precisión en el cierre de cuentas.",
+     "titular": "Morgan Stanley investiga sus diferencias contables con un agente de inteligencia artificial",
+     "hecho": "Morgan Stanley usa un agente de inteligencia artificial para investigar las diferencias entre sus registros contables, un proceso conocido como conciliación. Cuando los datos de dos sistemas no coinciden, el agente reúne la información, identifica la causa y propone qué hacer. En su primer mes procesó 18.000 casos, según un estudio de la empresa Anthropic, que participó en el desarrollo. La meta es que los controladores financieros dediquen menos tiempo a rastrear cada diferencia y más a analizar y decidir.",
      "cita": "(PYMNTS, 2026)",
-     "implicacion": "Evalúe las áreas de contabilidad donde la revisión de registros manuales genera cuellos de botella. La adopción de agentes autónomos permite delegar tareas rutinarias y aumentar la velocidad en la detección de errores financieros.",
+     "implicacion": "Conviene empezar por el proceso donde el personal pasa más tiempo buscando por qué dos registros no coinciden, y dejar siempre a una persona a cargo de aprobar.",
      "claves": [
-      "El agente de inteligencia artificial procesó 18.000 discrepancias financieras en un solo mes",
-      "Anthropic colaboró directamente con el banco en la construcción de la herramienta tecnológica",
-      "La automatización agiliza la comparación de registros contables que antes requerían auditoría manual"
+      "El desarrollo tomó menos de cinco meses",
+      "Los controladores revisan cada propuesta y responden por el resultado",
+      "El 22 % de los directores financieros de grandes empresas coordina procesos entre sistemas con IA"
      ]
     },
     {
@@ -152,7 +152,7 @@
   {
    "autor": "Bowman, N.",
    "fecha": "(2026, 28 de diciembre).",
-   "titulo": "Can AI Live Up to Its Promises for Supply Chains in 2027?.",
+   "titulo": "Can AI Live Up to Its Promises for Supply Chains in 2027?",
    "sitio": "SupplyChainBrain.",
    "url": "https://www.supplychainbrain.com/technology/artificial-intelligence/article/16582819/can-ai-live-up-to-its-promises-for-supply-chains-in-2027"
   },
@@ -194,7 +194,7 @@
   {
    "autor": "Montti, R.",
    "fecha": "(2026, 28 de diciembre).",
-   "titulo": "Google’s New Topic Discovery Algorithm For Classifying Shopping Queries via @sejournal, @martinibuster.",
+   "titulo": "Google’s New Topic Discovery Algorithm For Classifying Shopping Queries.",
    "sitio": "Search Engine Journal.",
    "url": "https://www.searchenginejournal.com/googles-new-topic-discovery-algorithm-for-classifying-shopping-queries/603110/"
   },
@@ -208,7 +208,7 @@
   {
    "autor": "Tang, A.",
    "fecha": "(2026, 29 de diciembre).",
-   "titulo": "Consumers hate AI ads. What if they can’t tell?.",
+   "titulo": "Consumers hate AI ads. What if they can’t tell?",
    "sitio": "Modern Retail.",
    "url": "https://www.modernretail.co/operations/consumers-hate-ai-ads-what-if-they-cant-tell/"
   },

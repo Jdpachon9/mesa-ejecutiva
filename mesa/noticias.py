@@ -67,6 +67,9 @@ def _fecha(entrada):
     return None
 
 
+# «Título de la nota via @medio, @autor»: los usuarios de redes no hacen parte del título
+SIN_USUARIOS = re.compile(r"\s+via(\s+@\w+,?)+$", re.I)
+
 # Firmas que no son un autor: usuarios genéricos del sitio. En esos casos firma el medio.
 SIN_FIRMA = {"admin", "administrator", "administrador", "author", "autor", "contributor", "editor", "editors", "guest",
              "guest author", "guest contributor", "news editor", "staff", "staff writer", "redaccion", "root", "team",
@@ -118,7 +121,7 @@ def leer_feed(fuente, bajar=descargar):
     entradas = []
     for e in feed.entries:
         enlace = (e.get("link") or "").strip()
-        titulo = una_linea(sin_html(e.get("title") or ""), 220)
+        titulo = SIN_USUARIOS.sub("", una_linea(sin_html(e.get("title") or ""), 220))
         fecha = _fecha(e)
         if not enlace.startswith("http") or not titulo or not fecha:
             continue

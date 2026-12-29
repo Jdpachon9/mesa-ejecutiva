@@ -126,12 +126,25 @@ class TestTexto(unittest.TestCase):
         self.assertEqual(cifras_sin_respaldo("creció 40 %", "las ventas crecieron"), [40.0])
         self.assertEqual(cifras_sin_respaldo("en 3 plantas", "it runs in three plants"), [])
 
+    def test_plazos(self):
+        fuente = "The bank built it in less than five months. A 14-day forecast, 12 months of data and a year-long pilot, two years later."
+        for resumen in ("en menos de cinco meses", "pronósticos de catorce días", "con un año de datos", "dos años después",
+                        "durante el primer mes", "crece al año", "en los últimos años", "cada día", "pasó de días a horas"):
+            self.assertEqual(cifras_sin_respaldo(resumen, fuente), [], resumen)
+        self.assertEqual(cifras_sin_respaldo("en menos de un mes", fuente), ["«un mes»"])
+        self.assertEqual(cifras_sin_respaldo("tras treinta y cinco semanas", fuente), ["«treinta y cinco semanas»"])
+
     def test_porcentajes_en_cifras(self):
         for letras, cifras in (("cayó cincuenta y dos por ciento", "cayó 52 %"), ("el diez por ciento", "el 10 %"),
                                ("entre veinte y treinta por ciento", "entre veinte y 30 %"), ("un 45 por ciento", "un 45 %"),
                                ("sube 3,5% al año", "sube 3,5 % al año"), ("dieciséis por ciento", "16 %"),
                                ("una parte por ciento", "una parte por ciento")):
             self.assertEqual(porcentajes_en_cifras(letras), cifras)
+
+    def test_el_titulo_no_lleva_usuarios_de_redes(self):
+        quitar = lambda t: noticias.SIN_USUARIOS.sub("", t)
+        self.assertEqual(quitar("Google changes search via @sejournal, @martinibuster"), "Google changes search")
+        self.assertEqual(quitar("Pagos via Bre-B crecen"), "Pagos via Bre-B crecen")
 
     def test_los_usuarios_genericos_no_firman(self):
         firma = lambda *n: noticias._autores({"authors": [{"name": x} for x in n]})
@@ -173,6 +186,8 @@ class TestApa(unittest.TestCase):
         openai = next(r for r in refs if r["id"] == "3")
         self.assertEqual((openai["autor"], openai["fecha"], openai["sitio"]), ("OpenAI.", "(2026, 17 de diciembre).", ""))
         self.assertEqual(refs[0]["fecha"], "(2026a, 17 de diciembre).")
+        pregunta = apa.construir([{**entradas[2], "titulo": "¿Sirve la IA?"}])[0]
+        self.assertEqual((pregunta["titulo"], openai["titulo"]), ("¿Sirve la IA?", "Nuevo modelo."))
 
 
 class TestRedaccion(unittest.TestCase):
@@ -195,6 +210,7 @@ class TestRedaccion(unittest.TestCase):
         nota = lambda valor: redaccion.revisar([{**self.NOTA, "cifra": {"valor": valor, "que": "de ahorro en costos"}}],
                                                [self.NOTICIA])[0][0]["cifra"]
         self.assertEqual(nota("20 %"), {"valor": "20 %", "que": "de ahorro en costos"})
+        self.assertIsNone(nota("2027"))
         self.assertIsNone(nota("35 %"))
         self.assertIsNone(nota("una parte"))
 

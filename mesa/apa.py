@@ -41,6 +41,11 @@ def separar(nombre, espanol=False):
     return " ".join(palabras[corte:]), palabras[:corte]
 
 
+def _con_cierre(titulo):
+    """El título lleva punto, salvo que ya cierre con un signo de interrogación o de exclamación."""
+    return titulo if titulo[-1:] in "?!…" else titulo + "."
+
+
 def autor_referencia(nombre, espanol=False):
     """«Andrew Hutchinson» -> «Hutchinson, A.»; una organización queda igual."""
     if not es_persona(nombre):
@@ -108,7 +113,7 @@ def construir(entradas):
         referencias.append({
             "id": e["id"], "orden": normalizar(f"{autor} {e['anio_cita']} {e['titulo']}"),
             "autor": autor if autor.endswith(".") else autor + ".",
-            "fecha": f"({fecha}).", "titulo": e["titulo"].rstrip(". ") + ".",
+            "fecha": f"({fecha}).", "titulo": _con_cierre(e["titulo"].rstrip(". ")),
             "sitio": f"{sitio}." if sitio else "", "url": sin_rastreo(e["enlace"])})
     referencias.sort(key=lambda r: r["orden"])
     return referencias

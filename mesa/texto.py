@@ -120,9 +120,43 @@ def cifras(texto):
     return encontradas
 
 
+# Plazos: «menos de cinco meses», «under five months», «14-day». Se comparan en días, porque la noticia puede decir
+# «12 months» y el resumen «un año»
+_CANTIDADES = {p: n for p, n in EN_LETRAS.items() if n <= 90 and p not in ("half", "mitad")} | _HASTA_CIEN | {"a": 1, "an": 1}
+_DIAS_DE = {"hora": 1 / 24, "hour": 1 / 24, "dia": 1, "day": 1, "semana": 7, "week": 7, "mes": 30.4, "month": 30.4,
+            "trimestre": 91, "quarter": 91, "ano": 365, "year": 365, "decada": 3650, "decade": 3650}
+_PLAZO = re.compile(r"\b(?:([a-z]+)[\s-](?:y[\s-]([a-z]+)[\s-])?|(\d[\d.,]*)[\s-])(?:de\s)?("
+                    + "|".join(sorted(_DIAS_DE, key=len, reverse=True)) + r")(?:e?s)?\b")
+
+
+def plazos(texto):
+    """[(plazo como está escrito, días)] de un texto en español o en inglés."""
+    encontrados = []
+    for m in _PLAZO.finditer(normalizar(texto)):
+        decena, unidad, digitos, medida = m.groups()
+        if decena in ("a", "an") and not re.search(r"(hour|day|week|month|quarter|year|decade)$", m.group(0)):
+            continue        # «de días a horas»: esa «a» no es una cantidad
+        if digitos:
+            cantidad = next(iter(cifras(digitos)), None)
+        elif unidad:
+            cantidad = _CANTIDADES[decena] + _CANTIDADES[unidad] if decena in _CANTIDADES and unidad in _CANTIDADES else None
+        else:
+            cantidad = _CANTIDADES.get(decena)
+        if cantidad:
+            encontrados.append((m.group(0), cantidad * _DIAS_DE[medida]))
+    return encontrados
+
+
+def plazos_sin_respaldo(resumen, fuente):
+    """Plazos del resumen que no aparecen en la fuente, con un margen del 5 % por la conversión de unidades."""
+    disponibles = [dias for _, dias in plazos(fuente)]
+    return [f"«{t}»" for t, dias in plazos(resumen) if not any(abs(dias - d) <= 0.05 * d for d in disponibles)]
+
+
 def cifras_sin_respaldo(resumen, fuente):
-    """Cifras del resumen que no aparecen en la fuente. Se acepta el cambio de escala entre «billion» y «mil
+    """Cifras y plazos del resumen que no aparecen en la fuente. Se acepta el cambio de escala entre «billion» y «mil
     millones» (1,5 frente a 1.500) y los porcentajes escritos de otra forma."""
+    sin_plazo = plazos_sin_respaldo(resumen, fuente)
     fuente, resumen = normalizar(fuente), normalizar(resumen)
     disponibles = cifras(fuente) | {float(EN_LETRAS[p]) for p in re.findall(r"[a-z]+", fuente) if p in EN_LETRAS}
     disponibles |= {100.0 * EN_LETRAS[p] for p in re.findall(r"\b([a-z]+) hundred\b", fuente) if p in EN_LETRAS}
@@ -132,7 +166,7 @@ def cifras_sin_respaldo(resumen, fuente):
         if n in disponibles or any(abs(n - d * f) < 1e-6 for d in disponibles for f in (1000, 0.001, 100, 0.01)):
             continue
         faltan.append(n)
-    return faltan
+    return faltan + sin_plazo
 
 
 def fecha_larga(fecha, con_dia=False):

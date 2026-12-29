@@ -144,6 +144,8 @@ def _cifra(valor, fuente):
     if not isinstance(valor, dict):
         return None
     numero, que = una_linea(valor.get("valor", ""), 40), una_linea(valor.get("que", ""), 160).rstrip(". ")
+    if re.fullmatch(r"(19|20)\d\d", numero):      # un año no es una cifra del día
+        return None
     if not re.search(r"\d", numero) or len(numero) > 24 or not que or len(que) > 130 or cifras_sin_respaldo(
             f"{numero} {que}", fuente):
         return None
