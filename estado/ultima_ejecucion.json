@@ -1,7 +1,7 @@
 {
- "fecha": "2026-12-28",
+ "fecha": "2026-12-29",
  "paginas": 3,
- "noticias": 8,
+ "noticias": 7,
  "fuentes": [
   {
    "medio": "Banking Dive",
@@ -424,6 +424,6 @@
    "vp": "Estrategia y riesgo"
   }
  ],
- "consultas_al_modelo": 13,
- "costo_usd": 0.05363
+ "consultas_al_modelo": 14,
+ "costo_usd": 0.06126
 }

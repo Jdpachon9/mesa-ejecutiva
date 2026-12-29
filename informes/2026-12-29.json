@@ -1,0 +1,181 @@
+{
+ "fecha": "2026-12-29",
+ "numero": 12,
+ "lectura": "Cobrar por cada usuario deja de funcionar cuando los programas reducen el personal necesario en las oficinas. Conviene revisar los contratos actuales para cobrar según el volumen de trabajo real antes de perder clientes.",
+ "esencial": [
+  {
+   "area": "Sector financiero",
+   "frase": "Morgan Stanley usa un agente de inteligencia artificial para investigar registros financieros y acelerar los cierres contables.",
+   "cita": "(PYMNTS, 2026)"
+  },
+  {
+   "area": "Logística y cadena de suministro",
+   "frase": "Air India implementó una solución digital para generar pronósticos dinámicos de capacidad de carga y reducir la intervención manual.",
+   "cita": "(Gair, 2026)"
+  },
+  {
+   "area": "Estrategia y riesgo",
+   "frase": "Las compañías que cobran por uso aceleran su ritmo de clientes mientras las tarifas por puesto sufren caídas.",
+   "cita": "(Lemkin, 2026)"
+  }
+ ],
+ "cifras": [
+  {
+   "valor": "500.000 t",
+   "que": "carga y correo manejados por Air India en 2026",
+   "cita": "(Gair, 2026)"
+  },
+  {
+   "valor": "52 %",
+   "que": "caída interanual de clientes nuevos reportada por la firma HubSpot",
+   "cita": "(Lemkin, 2026)"
+  },
+  {
+   "valor": "US$ 1.000 millones",
+   "que": "presupuesto anual de ciberseguridad destinado por Bank of America",
+   "cita": "(Admin, 2026)"
+  }
+ ],
+ "secciones": [
+  {
+   "nombre": "Sector financiero",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Morgan Stanley automatiza conciliaciones financieras con un agente de inteligencia artificial",
+     "hecho": "Morgan Stanley implementó un agente de inteligencia artificial para ayudar a sus controladores a investigar rupturas de conciliación, es decir, registros financieros que no coinciden. La herramienta procesó 18.000 de estos casos durante su primer mes de funcionamiento. La institución bancaria desarrolló esta tecnología con la colaboración de la firma Anthropic en un tiempo reducido. El sistema acelera la revisión de desajustes contables complejos mediante el procesamiento automatizado de datos, según un caso de estudio oficial.",
+     "cita": "(PYMNTS, 2026)",
+     "implicacion": "Evaluar alianzas con proveedores tecnológicos especializados permite reducir los plazos de creación para herramientas internas de control financiero, automatizando tareas complejas de conciliación y mejorando la precisión operativa.",
+     "claves": [
+      "Anthropic participó directamente en la construcción de la tecnología implementada por la entidad",
+      "El tiempo total de desarrollo del sistema tecnológico fue inferior a un mes",
+      "La firma Anthropic elaboró un caso de estudio sobre el funcionamiento del software bancario"
+     ]
+    },
+    {
+     "titular": "Bancos globales redirigen presupuestos de tecnología a ciberdefensa por la inteligencia artificial",
+     "hecho": "Las herramientas de inteligencia artificial facilitan que los piratas informáticos detecten vulnerabilidades en los sistemas bancarios. Por ello, las entidades redirigen presupuestos hacia la ciberdefensa. Bank of America destina US$ 1.000 millones a este rubro y la autoridad de protección de datos de España multiplicó por cinco las notificaciones de brechas de datos.",
+     "cita": "(Admin, 2026)",
+     "implicacion": "El incremento de ataques impulsados por algoritmos obliga a priorizar la protección de sistemas por encima de otras inversiones tecnológicas.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Industria y operaciones",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "What is PCBA? How Printed Circuit Boards Are Assembled, Tested and Manufactured",
+     "hecho": "PCBA stands for printed circuit board assembly. It can mean the process of mounting and soldering electronic components onto a printed circuit board (PCB), or the populated board that comes off the line. An industrial controller combines surface-mount electronics with terminals for field wiring.…",
+     "cita": "(Edwards, 2026)",
+     "implicacion": "",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Logística y cadena de suministro",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Air India adopta sistema digital para gestionar capacidad de carga",
+     "hecho": "Air India implementó la solución Velocity de Revenue Technology Services en su red nacional e internacional. El sistema genera pronósticos dinámicos de capacidad de carga por vuelo para un periodo de 14 días, integrándose con la plataforma iCargo. Esto reduce la intervención manual y alinea la oferta con la disponibilidad real.",
+     "cita": "(Gair, 2026)",
+     "implicacion": "Automatizar el pronóstico de bodega previene sobreventas y mejora la asignación de cupos sin depender de cálculos estáticos.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Mercadeo y ventas",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "WordPress Ecosystem In 2027 Will Be Shaped By These 5 Trends via @sejournal, @martinibuster",
+     "hecho": "The WordPress ecosystem is facing five trends in 2027, including declining market share, shrinking plugin sales, and AI-generated websites. The post WordPress Ecosystem In 2027 Will Be Shaped By These 5 Trends appeared first on Search Engine Journal .",
+     "cita": "(Montti, 2026)",
+     "implicacion": "",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Tecnología y producto",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Anthropic retira de su aplicación una función que escaneaba equipos",
+     "hecho": "Anthropic eliminó de su aplicación un módulo que recopilaba datos de los equipos de los usuarios sin aviso previo. La prueba operó entre el 15 y el 27 de diciembre en menos del 10 % de las cuentas para frenar la creación de perfiles falsos. La empresa borró el código y los datos recolectados.",
+     "cita": "(Weatherbed, 2026)",
+     "implicacion": "Las auditorías de código evitan que funciones de seguridad excedan su propósito y generen crisis reputacionales imprevistas.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Estrategia y riesgo",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Cobros por uso superan el modelo por puesto ante la inteligencia artificial",
+     "hecho": "Las compañías que cobran por puesto sufrieron caídas de clientes nuevos, como el descenso de cincuenta y dos por ciento en HubSpot y de ochenta y seis por ciento en Monday. En contraste, las firmas con cobro por uso como Cloudflare y Twilio aceleraron su ritmo de adiciones gracias al tráfico de agentes.",
+     "cita": "(Lemkin, 2026)",
+     "implicacion": "Migrar hacia cobros por consumo protege los ingresos cuando la automatización reduce la cantidad de licencias requeridas por cada cuenta corporativa activa.",
+     "claves": []
+    }
+   ]
+  }
+ ],
+ "referencias": [
+  {
+   "autor": "Admin.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "Global Banks Focusing Tech Resources on Cyber Defenses as AI Fuels Hacking Threats.",
+   "sitio": "Insurance Journal.",
+   "url": "https://www.insurancejournal.com/news/international/2026/12/29/897224.htm"
+  },
+  {
+   "autor": "Edwards, D.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "What is PCBA? How Printed Circuit Boards Are Assembled, Tested and Manufactured.",
+   "sitio": "Robotics and Automation News.",
+   "url": "https://roboticsandautomationnews.com/2026/12/29/what-is-pcba-how-printed-circuit-boards-are-assembled-tested-and-manufactured/109482/"
+  },
+  {
+   "autor": "Gair, J.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "Air India targets cargo boost through digital capacity and allotment upgrade.",
+   "sitio": "Air Cargo Week.",
+   "url": "https://aircargoweek.com/air-india-targets-cargo-boost-through-digital-capacity-and-allotment-upgrade/"
+  },
+  {
+   "autor": "Lemkin, J.",
+   "fecha": "(2026, 28 de diciembre).",
+   "titulo": "Net New Customers Are the First Number AI Breaks: HubSpot Down 52%, Monday Down 86%, Cloudflare Up 110%.",
+   "sitio": "SaaStr.",
+   "url": "https://www.saastr.com/net-new-customers-are-the-first-number-ai-breaks-hubspot-down-52-monday-down-86-cloudflare-up-110/"
+  },
+  {
+   "autor": "Montti, R.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "WordPress Ecosystem In 2027 Will Be Shaped By These 5 Trends via @sejournal, @martinibuster.",
+   "sitio": "Search Engine Journal.",
+   "url": "https://www.searchenginejournal.com/wordpress-ecosystem-in-2027-will-be-shaped-by-these-5-trends/603146/"
+  },
+  {
+   "autor": "PYMNTS.",
+   "fecha": "(2026, 28 de diciembre).",
+   "titulo": "Morgan Stanley Puts AI to Work When the Numbers Don’t Add Up.",
+   "sitio": "PYMNTS.",
+   "url": "https://www.pymnts.com/news/artificial-intelligence/2026/morgan-stanley-puts-ai-work-when-numbers-do-not-add-up/"
+  },
+  {
+   "autor": "Weatherbed, J.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "Anthropic removes Claude feature that silently scanned your devices.",
+   "sitio": "The Verge.",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
+  }
+ ]
+}
