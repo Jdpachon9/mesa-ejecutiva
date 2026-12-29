@@ -1,39 +1,39 @@
 {
  "fecha": "2026-12-29",
  "numero": 12,
- "lectura": "Cobrar por cada usuario deja de funcionar cuando los programas reducen el personal necesario en las oficinas. Conviene revisar los contratos actuales para cobrar según el volumen de trabajo real antes de perder clientes.",
+ "lectura": "Las empresas gastan más en tecnología, pero pocos directivos comprueban el beneficio financiero real. Antes de comprar nuevas herramientas, conviene medir cuánto dinero ahorra cada sistema en operación.",
  "esencial": [
   {
    "area": "Sector financiero",
-   "frase": "Morgan Stanley usa un agente de inteligencia artificial para investigar registros financieros y acelerar los cierres contables.",
+   "frase": "Morgan Stanley implementó un agente de inteligencia artificial para procesar 18.000 registros contables y reducir errores financieros.",
    "cita": "(PYMNTS, 2026)"
   },
   {
-   "area": "Logística y cadena de suministro",
-   "frase": "Air India implementó una solución digital para generar pronósticos dinámicos de capacidad de carga y reducir la intervención manual.",
-   "cita": "(Gair, 2026)"
+   "area": "Industria y operaciones",
+   "frase": "La petrolera INPEX desplegará en 2027 una plataforma digital para monitorear equipos críticos en su planta australiana.",
+   "cita": "(Chakraborty, 2026)"
   },
   {
-   "area": "Estrategia y riesgo",
-   "frase": "Las compañías que cobran por uso aceleran su ritmo de clientes mientras las tarifas por puesto sufren caídas.",
-   "cita": "(Lemkin, 2026)"
+   "area": "Logística y cadena de suministro",
+   "frase": "Las compañías gastarán US$ 15.000 millones en software logístico autónomo, aunque pocos directivos miden el impacto financiero.",
+   "cita": "(Bowman, 2026)"
   }
  ],
  "cifras": [
   {
-   "valor": "500.000 t",
-   "que": "carga y correo manejados por Air India en 2026",
-   "cita": "(Gair, 2026)"
+   "valor": "2027",
+   "que": "inicio de despliegue industrial de la plataforma de inteligencia artificial",
+   "cita": "(Chakraborty, 2026)"
   },
   {
-   "valor": "52 %",
-   "que": "caída interanual de clientes nuevos reportada por la firma HubSpot",
-   "cita": "(Lemkin, 2026)"
+   "valor": "US$ 15.000 millones",
+   "que": "gasto previsto en software logístico con inteligencia artificial",
+   "cita": "(Bowman, 2026)"
   },
   {
    "valor": "US$ 1.000 millones",
-   "que": "presupuesto anual de ciberseguridad destinado por Bank of America",
-   "cita": "(Admin, 2026)"
+   "que": "inversión anual de Bank of America en ciberseguridad",
+   "cita": "(Insurance Journal, 2026)"
   }
  ],
  "secciones": [
@@ -42,21 +42,21 @@
    "nota": "",
    "noticias": [
     {
-     "titular": "Morgan Stanley automatiza conciliaciones financieras con un agente de inteligencia artificial",
-     "hecho": "Morgan Stanley implementó un agente de inteligencia artificial para ayudar a sus controladores a investigar rupturas de conciliación, es decir, registros financieros que no coinciden. La herramienta procesó 18.000 de estos casos durante su primer mes de funcionamiento. La institución bancaria desarrolló esta tecnología con la colaboración de la firma Anthropic en un tiempo reducido. El sistema acelera la revisión de desajustes contables complejos mediante el procesamiento automatizado de datos, según un caso de estudio oficial.",
+     "titular": "Morgan Stanley automatiza la conciliación de registros financieros mediante agentes de inteligencia artificial",
+     "hecho": "Morgan Stanley implementó un agente de inteligencia artificial para investigar las discrepancias en sus registros contables, proceso conocido como conciliación. Este software compara datos financieros para identificar inconsistencias y verificar que los números coincidan. Durante su primer mes de operación, la herramienta procesó 18.000 discrepancias con el apoyo técnico de la empresa Anthropic. La entidad bancaria desarrolló esta solución en menos de un año para agilizar la revisión de saldos. La automatización de estas tareas repetitivas permite a los controladores bancarios reducir el tiempo dedicado a la auditoría manual, mejorando la precisión en el cierre de cuentas.",
      "cita": "(PYMNTS, 2026)",
-     "implicacion": "Evaluar alianzas con proveedores tecnológicos especializados permite reducir los plazos de creación para herramientas internas de control financiero, automatizando tareas complejas de conciliación y mejorando la precisión operativa.",
+     "implicacion": "Evalúe las áreas de contabilidad donde la revisión de registros manuales genera cuellos de botella. La adopción de agentes autónomos permite delegar tareas rutinarias y aumentar la velocidad en la detección de errores financieros.",
      "claves": [
-      "Anthropic participó directamente en la construcción de la tecnología implementada por la entidad",
-      "El tiempo total de desarrollo del sistema tecnológico fue inferior a un mes",
-      "La firma Anthropic elaboró un caso de estudio sobre el funcionamiento del software bancario"
+      "El agente de inteligencia artificial procesó 18.000 discrepancias financieras en un solo mes",
+      "Anthropic colaboró directamente con el banco en la construcción de la herramienta tecnológica",
+      "La automatización agiliza la comparación de registros contables que antes requerían auditoría manual"
      ]
     },
     {
-     "titular": "Bancos globales redirigen presupuestos de tecnología a ciberdefensa por la inteligencia artificial",
-     "hecho": "Las herramientas de inteligencia artificial facilitan que los piratas informáticos detecten vulnerabilidades en los sistemas bancarios. Por ello, las entidades redirigen presupuestos hacia la ciberdefensa. Bank of America destina US$ 1.000 millones a este rubro y la autoridad de protección de datos de España multiplicó por cinco las notificaciones de brechas de datos.",
-     "cita": "(Admin, 2026)",
-     "implicacion": "El incremento de ataques impulsados por algoritmos obliga a priorizar la protección de sistemas por encima de otras inversiones tecnológicas.",
+     "titular": "Bancos globales aumentan presupuestos de ciberseguridad ante amenazas de inteligencia artificial",
+     "hecho": "Las entidades financieras enfrentan mayores riesgos de ciberataques impulsados por inteligencia artificial que detecta vulnerabilidades. Instituciones como Bank of America destinan US$ 1.000 millones a ciberseguridad, mientras otras otorgan presupuestos ilimitados a sus responsables de seguridad. La industria posterga proyectos tecnológicos para priorizar la defensa y preparar sistemas contra ataques cuánticos.",
+     "cita": "(Insurance Journal, 2026)",
+     "implicacion": "La seguridad debe integrarse desde el diseño de cada nueva inversión tecnológica, puesto que los costos de defensa superarán las ganancias operativas previstas.",
      "claves": []
     }
    ]
@@ -66,10 +66,17 @@
    "nota": "",
    "noticias": [
     {
-     "titular": "What is PCBA? How Printed Circuit Boards Are Assembled, Tested and Manufactured",
-     "hecho": "PCBA stands for printed circuit board assembly. It can mean the process of mounting and soldering electronic components onto a printed circuit board (PCB), or the populated board that comes off the line. An industrial controller combines surface-mount electronics with terminals for field wiring.…",
-     "cita": "(Edwards, 2026)",
-     "implicacion": "",
+     "titular": "INPEX implementará inteligencia artificial de Cognite en planta de gas australiana",
+     "hecho": "Tras completar una prueba de concepto en 2026, INPEX iniciará en 2027 el despliegue de la plataforma de Cognite en la planta Ichthys LNG. El sistema integra datos de campo en un modelo lógico para monitorear el estado de equipos críticos, apoyando la toma de decisiones para mejorar la seguridad y confiabilidad operativa.",
+     "cita": "(Chakraborty, 2026)",
+     "implicacion": "Priorizar la integración y contextualización de datos industriales permite automatizar el mantenimiento de activos críticos y reducir los tiempos de respuesta ante fallas operativas.",
+     "claves": []
+    },
+    {
+     "titular": "Chips neuromórficos llegan a dispositivos de consumo en 2027",
+     "hecho": "En 2027 debutarán dispositivos con chips neuromórficos, procesadores inspirados en la arquitectura cerebral para ejecutar inteligencia artificial localmente con bajo consumo. Esta tecnología permite que monitores de bebés, detectores de humo y gafas médicas procesen información sin conexión a la nube, activándose únicamente cuando los sensores detectan patrones específicos.",
+     "cita": "(Genkina, 2026)",
+     "implicacion": "Ejecutar algoritmos localmente reduce la dependencia de la nube y mejora la eficiencia energética en dispositivos donde el espacio y la batería son limitados.",
      "claves": []
     }
    ]
@@ -79,10 +86,17 @@
    "nota": "",
    "noticias": [
     {
-     "titular": "Air India adopta sistema digital para gestionar capacidad de carga",
-     "hecho": "Air India implementó la solución Velocity de Revenue Technology Services en su red nacional e internacional. El sistema genera pronósticos dinámicos de capacidad de carga por vuelo para un periodo de 14 días, integrándose con la plataforma iCargo. Esto reduce la intervención manual y alinea la oferta con la disponibilidad real.",
+     "titular": "Air India adopta un sistema digital para gestionar su carga",
+     "hecho": "Air India implementó la herramienta Velocity, desarrollada por Revenue Technology Services, en su red nacional e internacional. El programa genera pronósticos dinámicos de capacidad por vuelo para catorce días y se integra con el sistema de reservas iCargo. La aerolínea busca reducir el riesgo de sobreventa y el uso incompleto del espacio.",
      "cita": "(Gair, 2026)",
-     "implicacion": "Automatizar el pronóstico de bodega previene sobreventas y mejora la asignación de cupos sin depender de cálculos estáticos.",
+     "implicacion": "Automatizar los pronósticos de espacio exige conectar los sistemas de reservas con las herramientas de predicción para evitar errores operativos.",
+     "claves": []
+    },
+    {
+     "titular": "El gasto en software logístico con inteligencia artificial subirá en 2027",
+     "hecho": "Las empresas gastarán cerca de US$ 15.000 millones en software de gestión de cadena de suministro con inteligencia artificial autónoma en 2027, según proyecciones de Gartner. El monto supera los US$ 2.000 millones registrados dos años antes. Pese al aumento, el 13 % de los ejecutivos percibe impactos financieros medibles.",
+     "cita": "(Bowman, 2026)",
+     "implicacion": "Justificar los presupuestos tecnológicos requiere medir el impacto financiero real antes de ampliar las compras de herramientas avanzadas.",
      "claves": []
     }
    ]
@@ -92,10 +106,17 @@
    "nota": "",
    "noticias": [
     {
-     "titular": "WordPress Ecosystem In 2027 Will Be Shaped By These 5 Trends via @sejournal, @martinibuster",
-     "hecho": "The WordPress ecosystem is facing five trends in 2027, including declining market share, shrinking plugin sales, and AI-generated websites. The post WordPress Ecosystem In 2027 Will Be Shaped By These 5 Trends appeared first on Search Engine Journal .",
+     "titular": "Google implementa modelos de lenguaje para clasificar consultas de búsqueda comercial",
+     "hecho": "Google sustituyó el uso de representaciones vectoriales por modelos de lenguaje extenso (LLM) para entender la intención detrás de cada búsqueda. Este sistema analiza el contexto de los usuarios en lugar de solo identificar palabras clave, permitiendo una categorización más precisa. La tecnología ya funciona dentro de la herramienta Google Merchant Center.",
      "cita": "(Montti, 2026)",
-     "implicacion": "",
+     "implicacion": "Conviene ajustar las estrategias de contenido hacia la intención del usuario, pues los buscadores ahora priorizan el motivo de la búsqueda sobre las palabras exactas.",
+     "claves": []
+    },
+    {
+     "titular": "Marcas de moda reducen costos de producción con fotografía generada por inteligencia artificial",
+     "hecho": "Compañías de moda emplean inteligencia artificial para generar imágenes de prendas sobre modelos virtuales, eliminando la necesidad de sesiones fotográficas tradicionales. Esta tecnología permite ajustar poses, etnias y fondos rápidamente, reduciendo los tiempos de entrega y costos operativos. Algunas empresas han reportado incrementos en la conversión de ventas mediante esta personalización visual.",
+     "cita": "(Tang, 2026)",
+     "implicacion": "La automatización de la producción visual permite mayor flexibilidad en los lanzamientos de colecciones sin aumentar los costos operativos que implican los modelos y estudios tradicionales.",
      "claves": []
     }
    ]
@@ -105,10 +126,10 @@
    "nota": "",
    "noticias": [
     {
-     "titular": "Anthropic retira de su aplicación una función que escaneaba equipos",
-     "hecho": "Anthropic eliminó de su aplicación un módulo que recopilaba datos de los equipos de los usuarios sin aviso previo. La prueba operó entre el 15 y el 27 de diciembre en menos del 10 % de las cuentas para frenar la creación de perfiles falsos. La empresa borró el código y los datos recolectados.",
-     "cita": "(Weatherbed, 2026)",
-     "implicacion": "Las auditorías de código evitan que funciones de seguridad excedan su propósito y generen crisis reputacionales imprevistas.",
+     "titular": "Comunidad de Madrid destinará 878 millones de euros a digitalizar su administración",
+     "hecho": "La administración madrileña ejecutará un plan de digitalización hasta 2028 con 877,8 millones de euros. La iniciativa automatizará trámites públicos, personalizará la atención mediante una plataforma en línea e integrará inteligencia artificial en servicios sanitarios. Además, el proyecto asigna 70 millones de euros para fortalecer la ciberseguridad en hospitales, transportes y municipios.",
+     "cita": "(Vallejo, 2026)",
+     "implicacion": "Integrar IA en servicios públicos reduce carga administrativa, pero requiere supervisión constante de riesgos ante el aumento de amenazas digitales detectadas en infraestructuras críticas.",
      "claves": []
     }
    ]
@@ -118,10 +139,10 @@
    "nota": "",
    "noticias": [
     {
-     "titular": "Cobros por uso superan el modelo por puesto ante la inteligencia artificial",
-     "hecho": "Las compañías que cobran por puesto sufrieron caídas de clientes nuevos, como el descenso de cincuenta y dos por ciento en HubSpot y de ochenta y seis por ciento en Monday. En contraste, las firmas con cobro por uso como Cloudflare y Twilio aceleraron su ritmo de adiciones gracias al tráfico de agentes.",
+     "titular": "Empresas de software por uso superan a modelos de suscripción por usuario",
+     "hecho": "HubSpot, Monday y Figma, que cobran por licencia, registraron caídas en la adquisición de clientes nuevos tras el despliegue de la IA. En contraste, Cloudflare y Twilio aceleraron su crecimiento gracias a un modelo de negocio basado en el consumo de datos y llamadas ejecutadas por agentes de inteligencia artificial.",
      "cita": "(Lemkin, 2026)",
-     "implicacion": "Migrar hacia cobros por consumo protege los ingresos cuando la automatización reduce la cantidad de licencias requeridas por cada cuenta corporativa activa.",
+     "implicacion": "Conviene evaluar si el modelo de precios por usuario limita la adopción de agentes autónomos y revisar la transición hacia esquemas de cobro por uso.",
      "claves": []
     }
    ]
@@ -129,18 +150,18 @@
  ],
  "referencias": [
   {
-   "autor": "Admin.",
-   "fecha": "(2026, 29 de diciembre).",
-   "titulo": "Global Banks Focusing Tech Resources on Cyber Defenses as AI Fuels Hacking Threats.",
-   "sitio": "Insurance Journal.",
-   "url": "https://www.insurancejournal.com/news/international/2026/12/29/897224.htm"
+   "autor": "Bowman, N.",
+   "fecha": "(2026, 28 de diciembre).",
+   "titulo": "Can AI Live Up to Its Promises for Supply Chains in 2027?.",
+   "sitio": "SupplyChainBrain.",
+   "url": "https://www.supplychainbrain.com/technology/artificial-intelligence/article/16582819/can-ai-live-up-to-its-promises-for-supply-chains-in-2027"
   },
   {
-   "autor": "Edwards, D.",
-   "fecha": "(2026, 29 de diciembre).",
-   "titulo": "What is PCBA? How Printed Circuit Boards Are Assembled, Tested and Manufactured.",
-   "sitio": "Robotics and Automation News.",
-   "url": "https://roboticsandautomationnews.com/2026/12/29/what-is-pcba-how-printed-circuit-boards-are-assembled-tested-and-manufactured/109482/"
+   "autor": "Chakraborty, S.",
+   "fecha": "(2026, 28 de diciembre).",
+   "titulo": "INPEX to deploy Cognite industrial AI at Ichthys LNG in 2027.",
+   "sitio": "Engineering.com.",
+   "url": "https://www.engineering.com/inpex-to-deploy-cognite-industrial-ai-at-ichthys-lng-in-2027/"
   },
   {
    "autor": "Gair, J.",
@@ -148,6 +169,20 @@
    "titulo": "Air India targets cargo boost through digital capacity and allotment upgrade.",
    "sitio": "Air Cargo Week.",
    "url": "https://aircargoweek.com/air-india-targets-cargo-boost-through-digital-capacity-and-allotment-upgrade/"
+  },
+  {
+   "autor": "Genkina, D.",
+   "fecha": "(2026, 28 de diciembre).",
+   "titulo": "Brain-Like Computing Is Coming to Consumers in 2027.",
+   "sitio": "IEEE Spectrum.",
+   "url": "https://spectrum.ieee.org/neuromorphic-gadgets"
+  },
+  {
+   "autor": "Insurance Journal.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "Global Banks Focusing Tech Resources on Cyber Defenses as AI Fuels Hacking Threats.",
+   "sitio": "",
+   "url": "https://www.insurancejournal.com/news/international/2026/12/29/897224.htm"
   },
   {
    "autor": "Lemkin, J.",
@@ -158,10 +193,10 @@
   },
   {
    "autor": "Montti, R.",
-   "fecha": "(2026, 29 de diciembre).",
-   "titulo": "WordPress Ecosystem In 2027 Will Be Shaped By These 5 Trends via @sejournal, @martinibuster.",
+   "fecha": "(2026, 28 de diciembre).",
+   "titulo": "Google’s New Topic Discovery Algorithm For Classifying Shopping Queries via @sejournal, @martinibuster.",
    "sitio": "Search Engine Journal.",
-   "url": "https://www.searchenginejournal.com/wordpress-ecosystem-in-2027-will-be-shaped-by-these-5-trends/603146/"
+   "url": "https://www.searchenginejournal.com/googles-new-topic-discovery-algorithm-for-classifying-shopping-queries/603110/"
   },
   {
    "autor": "PYMNTS.",
@@ -171,11 +206,18 @@
    "url": "https://www.pymnts.com/news/artificial-intelligence/2026/morgan-stanley-puts-ai-work-when-numbers-do-not-add-up/"
   },
   {
-   "autor": "Weatherbed, J.",
+   "autor": "Tang, A.",
    "fecha": "(2026, 29 de diciembre).",
-   "titulo": "Anthropic removes Claude feature that silently scanned your devices.",
-   "sitio": "The Verge.",
-   "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
+   "titulo": "Consumers hate AI ads. What if they can’t tell?.",
+   "sitio": "Modern Retail.",
+   "url": "https://www.modernretail.co/operations/consumers-hate-ai-ads-what-if-they-cant-tell/"
+  },
+  {
+   "autor": "Vallejo, A.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "Madrid tiene un plan de 878 millones de euros para digitalizar su Administración: más IA, menos papeleo y un escudo contra ciberataques.",
+   "sitio": "Xataka.",
+   "url": "https://www.xataka.com/seguridad/madrid-tiene-plan-878-millones-euros-para-digitalizar-su-administracion-ia-papeleo-escudo-ciberataques"
   }
  ]
 }
