@@ -10,10 +10,10 @@ from email.utils import format_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from mesa import apa, config, documento, edicion, informe_diario, noticias, redaccion, sitio
+from mesa import apa, config, documento, edicion, informe_diario, noticias, redaccion, sitio, turno
 from mesa.fuentes import VICEPRESIDENCIAS
 from mesa.llm import ErrorDelModelo
-from mesa.texto import cifras_sin_respaldo, sin_rastreo
+from mesa.texto import cifras_sin_respaldo, porcentajes_en_cifras, sin_rastreo
 
 AHORA = datetime(2026, 12, 18, 5, 45, tzinfo=ZoneInfo("America/Bogota"))
 
@@ -62,13 +62,18 @@ class Bajar:
 class Modelo:
     """Escoge las dos primeras candidatas y las redacta con cifras que sí están en la noticia."""
 
-    def __init__(self, inventar=False, fallar=False, largo=1):
+    def __init__(self, inventar=False, fallar=False, largo=1, saturado=None):
         self.inventar, self.fallar, self.largo, self.uso, self.pasos = inventar, fallar, largo, {"consultas": 0}, []
+        self.saturado = dict(saturado or {})      # {vicepresidencia: consultas seguidas que fallan}
 
     def json(self, sistema, contenido, razonamiento="minimal"):
         self.uso["consultas"] += 1
         if self.fallar:
             raise ErrorDelModelo("Gemini no respondió (prueba)")
+        for nombre, veces in self.saturado.items():
+            if veces and nombre in sistema and '"noticias"' in sistema:
+                self.saturado[nombre] -= 1
+                raise ErrorDelModelo("Gemini no respondió (503)")
         datos = json.loads(contenido.split("\n\nTu respuesta anterior")[0])
         cifra = "75 %" if self.inventar else "30 %"
         hecho = f"La compañía anunció un agente que reduce en {cifra} el tiempo de atención, con US$ 1,5 mil millones."
@@ -120,6 +125,18 @@ class TestTexto(unittest.TestCase):
         self.assertEqual(cifras_sin_respaldo("US$ 1,5 mil millones y 30 %", "$1.5 billion, 30%"), [])
         self.assertEqual(cifras_sin_respaldo("creció 40 %", "las ventas crecieron"), [40.0])
         self.assertEqual(cifras_sin_respaldo("en 3 plantas", "it runs in three plants"), [])
+
+    def test_porcentajes_en_cifras(self):
+        for letras, cifras in (("cayó cincuenta y dos por ciento", "cayó 52 %"), ("el diez por ciento", "el 10 %"),
+                               ("entre veinte y treinta por ciento", "entre veinte y 30 %"), ("un 45 por ciento", "un 45 %"),
+                               ("sube 3,5% al año", "sube 3,5 % al año"), ("dieciséis por ciento", "16 %"),
+                               ("una parte por ciento", "una parte por ciento")):
+            self.assertEqual(porcentajes_en_cifras(letras), cifras)
+
+    def test_los_usuarios_genericos_no_firman(self):
+        firma = lambda *n: noticias._autores({"authors": [{"name": x} for x in n]})
+        self.assertEqual(firma("admin"), [])
+        self.assertEqual(firma("Staff Writer", "Ana Pérez"), ["Ana Pérez"])
 
     def test_enlaces_sin_rastreo(self):
         self.assertEqual(sin_rastreo("https://a.co/n/?utm_source=rss&utm_medium=feed"), "https://a.co/n/")
@@ -184,8 +201,39 @@ class TestRedaccion(unittest.TestCase):
 
 class TestInforme(Base):
     def correr(self, **kw):
-        return informe_diario.principal(entorno=kw.pop("entorno", {}), bajar=kw.pop("bajar", Bajar()),
-                                        modelo=kw.pop("modelo", Modelo()), ahora=kw.pop("ahora", AHORA))
+        return informe_diario.principal(entorno=kw.pop("entorno", {}), bajar=kw.pop("bajar", Bajar()), modelo=kw.pop(
+            "modelo", Modelo()), ahora=kw.pop("ahora", AHORA), esperar=self.esperas.append)
+
+    def setUp(self):
+        super().setUp()
+        self.esperas = []
+
+    def test_la_edicion_cierra_la_noche_anterior(self):
+        turnos = lambda evento, h: turno.decidir(evento, AHORA.replace(hour=h, minute=59))
+        self.assertEqual([turnos("schedule", h)["fecha"] for h in (5, 17, 18, 23)],
+                         ["2026-12-18", "2026-12-18", "2026-12-19", "2026-12-19"])
+        self.assertEqual(turnos("workflow_dispatch", 20), {"fecha": "2026-12-18", "trabajar": "si", "rehacer": ""})
+        self.correr(entorno={"MESA_FECHA": "2026-12-19"}, ahora=AHORA.replace(hour=20))
+        self.assertTrue((config.CARPETA_INFORMES / "2026-12-19.pdf").exists())
+        self.assertFalse((config.CARPETA_INFORMES / "2026-12-18.pdf").exists())
+        self.assertEqual((turnos("schedule", 17)["trabajar"], turnos("schedule", 21)["trabajar"]), ("si", "no"))
+
+    def test_vuelve_a_las_secciones_que_quedaron_sin_redactar(self):
+        areas = [vp["nombre"] for vp in VICEPRESIDENCIAS]
+        self.correr(modelo=Modelo(saturado={areas[1]: 1, areas[3]: 2}))
+        self.assertEqual(self.esperas, list(config.VUELTAS_EXTRA))
+        self.assertTrue(all(x["noticias"] for x in self.leer()["secciones"]))
+        self.assertEqual(turno.pendientes(AHORA.date()), [])
+
+    def test_una_seccion_pendiente_se_completa_antes_de_que_empiece_el_dia(self):
+        area, noche = VICEPRESIDENCIAS[1]["nombre"], AHORA.replace(hour=21)
+        self.correr(modelo=Modelo(saturado={area: 99}), entorno={"MESA_FECHA": "2026-12-19"}, ahora=noche)
+        vacia = [x for x in self.leer("2026-12-19")["secciones"] if not x["noticias"]]
+        self.assertEqual([(x["nombre"], x["nota"]) for x in vacia], [(area, "Esta sección no tiene notas en la edición de hoy.")])
+        self.assertEqual(turno.decidir("schedule", noche), {"fecha": "2026-12-19", "trabajar": "si", "rehacer": "true"})
+        manana = AHORA + timedelta(days=1)
+        self.assertEqual(turno.decidir("schedule", manana)["trabajar"], "si")
+        self.assertEqual(turno.decidir("schedule", manana.replace(hour=9))["trabajar"], "no")
 
     def leer(self, dia="2026-12-18"):
         return edicion.leer(config.CARPETA_INFORMES / f"{dia}.md")
@@ -214,14 +262,14 @@ class TestInforme(Base):
 
     def test_cifras_inventadas_no_entran(self):
         self.correr(modelo=Modelo(inventar=True))
-        self.assertNotIn("75 %", (config.CARPETA_INFORMES / "2026-12-18.md").read_text(encoding="utf-8"))
+        self.assertFalse((config.CARPETA_INFORMES / "2026-12-18.pdf").exists())
 
-    def test_si_el_modelo_falla_igual_hay_edicion(self):
+    def test_sin_redaccion_en_espanol_no_se_publica(self):
+        self.correr()
         for modelo in (Modelo(fallar=True), None):
-            self.assertEqual(self.correr(modelo=modelo, entorno={"MESA_REHACER": "true"}), 0)
-            e = self.leer()
-            self.assertEqual((e["esencial"], e["lectura"], e["cifras"]), ([], "", []))
-            self.assertTrue(all(s["noticias"] for s in e["secciones"]))
+            self.assertEqual(self.correr(modelo=modelo, ahora=AHORA + timedelta(days=1)), 0)
+            self.assertFalse((config.CARPETA_INFORMES / "2026-12-19.pdf").exists())
+            self.assertIn("viernes 18", (config.CARPETA_SITIO / "index.html").read_text(encoding="utf-8").lower())
 
     def test_no_repite_noticias_de_dias_anteriores(self):
         self.correr()

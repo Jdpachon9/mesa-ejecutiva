@@ -3,15 +3,17 @@
 1. Cada vicepresidencia revisa sus fuentes y escoge hasta dos noticias de IA que no hayan salido antes.
 2. Lee el artículo completo de las escogidas y las redacta; el código comprueba identificadores y cifras.
 3. El editor escribe el resumen ejecutivo y desarrolla la noticia que abre la edición.
+   Si el modelo está saturado, las secciones que faltan se intentan de nuevo. Nada se publica sin redactar en español.
 4. Se arma la edición (máximo tres páginas), se guarda en informes/ y se actualiza la página.
 
 Uso: python -m mesa.informe_diario
-Variables: GEMINI_API_KEY y, opcionales, MESA_MODELO y MESA_REHACER=true.
+Variables: GEMINI_API_KEY y, opcionales, MESA_MODELO, MESA_FECHA (el día de la edición) y MESA_REHACER=true.
 """
 import json
 import os
 import sys
-from datetime import datetime, timedelta
+import time
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from . import config, documento, edicion, noticias, redaccion, sitio
@@ -39,24 +41,21 @@ def guardar_estado(publicadas, incluidas, hoy, ruta=None):
 
 
 def trabajo_del_area(modelo, vp, candidatas, robots, bajar):
-    """(noticias, observación) de una vicepresidencia. Si el modelo no responde, quedan los titulares originales."""
+    """(noticias, observación) de una vicepresidencia. Las noticias son None si no se pudieron redactar: el modelo no
+    respondió o nada pasó la revisión."""
     if not candidatas:
         return [], ""
-    if modelo is None:
-        return redaccion.respaldo(candidatas), "sin modelo"
     try:
         elegidas = [noticias.leer_articulo(c, robots, bajar) for c in redaccion.seleccionar(modelo, vp, candidatas)]
         redactadas, problemas = redaccion.redactar(modelo, vp, elegidas)
     except ErrorDelModelo as error:
-        return redaccion.respaldo(candidatas), str(error)
-    if elegidas and not redactadas:     # el modelo respondió, pero nada pasó la revisión: mejor los titulares que nada
-        return redaccion.respaldo(elegidas), problemas
-    return redactadas, problemas
+        return None, str(error)
+    return (redactadas or None) if elegidas else [], problemas
 
 
 def abrir_edicion(modelo, secciones):
     """El resumen ejecutivo del editor y, desarrollada, la noticia que abre la edición."""
-    redactadas = [x for s in secciones for x in s["noticias"] if not x.get("sin_resumen")]
+    redactadas = [x for s in secciones for x in s["noticias"]]
     apertura = redaccion.editar(modelo, redactadas)
     if apertura["esencial"]:
         abre = apertura["esencial"][0]["id"]
@@ -65,10 +64,10 @@ def abrir_edicion(modelo, secciones):
     return apertura
 
 
-def principal(entorno=None, bajar=noticias.descargar, modelo=None, ahora=None):
+def principal(entorno=None, bajar=noticias.descargar, modelo=None, ahora=None, esperar=time.sleep):
     entorno = os.environ if entorno is None else entorno
     ahora = ahora or datetime.now(ZoneInfo(config.ZONA))
-    hoy = ahora.date()
+    hoy = date.fromisoformat(entorno["MESA_FECHA"]) if entorno.get("MESA_FECHA") else ahora.date()
     config.CARPETA_INFORMES.mkdir(parents=True, exist_ok=True)
     ruta = config.CARPETA_INFORMES / f"{hoy.isoformat()}.pdf"
 
@@ -86,20 +85,51 @@ def principal(entorno=None, bajar=noticias.descargar, modelo=None, ahora=None):
         modelo = Gemini(entorno["GEMINI_API_KEY"])
     robots = noticias.Robots(bajar)
 
-    secciones, vistas, registro = [], [], []
+    if modelo is None:
+        print("::warning::Falta GEMINI_API_KEY: no se preparó la edición.")
+        sitio.construir()
+        return 0
+
+    trabajo, vistas, registro = {}, [], []
     for vp in VICEPRESIDENCIAS:
         candidatas, fuentes = noticias.candidatas(vp, ahora, previas, bajar, vistas)
         registro += [{**f, "vp": vp["nombre"]} for f in fuentes]
         elegidas, observacion = trabajo_del_area(modelo, vp, candidatas, robots, bajar)
-        elegidas = [{**x, "vp": vp["nombre"]} for x in elegidas]
-        vistas += elegidas
-        nota = "" if elegidas else ("Sus fuentes no trajeron hoy novedades relevantes para esta área." if candidatas else
+        trabajo[vp["clave"]] = {"candidatas": candidatas, "noticias": elegidas, "observacion": observacion}
+        vistas += elegidas or []
+    for pausa in config.VUELTAS_EXTRA:      # la saturación suele durar minutos: se vuelve a las secciones que faltan
+        faltan = [vp for vp in VICEPRESIDENCIAS if trabajo[vp["clave"]]["noticias"] is None]
+        if not faltan:
+            break
+        esperar(pausa)
+        for vp in faltan:
+            t = trabajo[vp["clave"]]
+            libres = [c for c in t["candidatas"] if not noticias.es_repetida(c, vistas)]
+            t["noticias"], t["observacion"] = trabajo_del_area(modelo, vp, libres, robots, bajar)
+            vistas += t["noticias"] or []
+
+    secciones, pendientes = [], []
+    for vp in VICEPRESIDENCIAS:
+        t = trabajo[vp["clave"]]
+        elegidas = [{**x, "vp": vp["nombre"]} for x in t["noticias"] or []]
+        if t["noticias"] is None:
+            pendientes.append(vp["nombre"])
+        nota = "" if elegidas else ("Esta sección no tiene notas en la edición de hoy." if t["noticias"] is None else
+                                    "Sus fuentes no trajeron hoy novedades relevantes para esta área." if t["candidatas"] else
                                     "Sus fuentes no publicaron novedades sobre IA en los últimos días.")
         secciones.append({"clave": vp["clave"], "nombre": vp["nombre"], "noticias": elegidas, "nota": nota})
-        print(f"{vp['nombre']}: {len(candidatas)} candidatas, {len(elegidas)} en el informe"
-              + (f" ({observacion})" if observacion else ""))
+        print(f"{vp['nombre']}: {len(t['candidatas'])} candidatas, {len(elegidas)} en el informe"
+              + (f" ({t['observacion']})" if t["observacion"] else ""))
+    if len(VICEPRESIDENCIAS) - len(pendientes) < config.SECCIONES_MINIMAS or not any(s["noticias"] for s in secciones):
+        print(f"::warning::La edición del {hoy} no se publicó: el modelo no redactó {', '.join(pendientes) or 'ninguna sección'}. "
+              "Queda para el próximo intento.")
+        sitio.construir()
+        return 0
 
-    informe, paginas = edicion.pdf_del_dia(hoy, secciones, abrir_edicion(modelo, secciones), ruta)
+    apertura = abrir_edicion(modelo, secciones)
+    if not apertura["esencial"]:
+        pendientes.append("Resumen ejecutivo")
+    informe, paginas = edicion.pdf_del_dia(hoy, secciones, apertura, ruta)
     incluidas = [x for s in informe["secciones"] for x in s["noticias"]]
     ruta.with_suffix(".md").write_text(documento.markdown(informe), encoding="utf-8")
     edicion.guardar(edicion.de_informe(informe), ruta.with_suffix(".json"))
@@ -113,7 +143,7 @@ def principal(entorno=None, bajar=noticias.descargar, modelo=None, ahora=None):
     uso = modelo.uso if isinstance(getattr(modelo, "uso", None), dict) else {}
     (config.ARCHIVO_ESTADO.parent / "ultima_ejecucion.json").write_text(json.dumps({
         "fecha": hoy.isoformat(), "paginas": paginas, "noticias": len(incluidas), "fuentes": registro,
-        "consultas_al_modelo": uso.get("consultas", 0), "costo_usd": costo_usd(uso) if uso else 0},
+        "pendientes": pendientes, "consultas_al_modelo": uso.get("consultas", 0), "costo_usd": costo_usd(uso) if uso else 0},
         ensure_ascii=False, indent=1), encoding="utf-8")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         caidas = [f"- {f['vp']}: {f['medio']} ({f.get('error', '')})" for f in registro if not f["ok"]]

@@ -75,6 +75,32 @@ CENTENAS = {"doscient": 200, "trescient": 300, "cuatrocient": 400, "quinient": 5
             "ochocient": 800, "novecient": 900}
 
 
+# Porcentajes escritos en letras, para dejarlos en cifras
+_UNIDADES = "cero uno dos tres cuatro cinco seis siete ocho nueve".split()
+_HASTA_CIEN = {p: n for n, p in enumerate(
+    _UNIDADES + "diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos "
+                "veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve".split())}
+_HASTA_CIEN |= {p: 10 * n for n, p in enumerate("treinta cuarenta cincuenta sesenta setenta ochenta noventa cien".split(), 3)}
+_HASTA_CIEN |= {"un": 1, "veintiun": 21}
+_EN_PORCENTAJE = re.compile(r"\b(?:([a-záéíóúü]+)\s+y\s+)?([a-záéíóúü]+|\d[\d.,]*)\s+por\s+ciento\b", re.I)
+
+
+def porcentajes_en_cifras(texto):
+    """«cincuenta y dos por ciento» -> «52 %», «45 por ciento» -> «45 %» y «45%» -> «45 %»."""
+    def cambiar(m):
+        decena, final = (sin_tildes(g or "").lower() for g in m.groups())
+        if final[0].isdigit():
+            return f"{m.group(1)} y {final} %" if decena else f"{final} %"
+        if final not in _HASTA_CIEN:
+            return m.group(0)
+        if not decena:
+            return f"{_HASTA_CIEN[final]} %"
+        if _HASTA_CIEN.get(decena, 0) >= 30 and _HASTA_CIEN[final] < 10:
+            return f"{_HASTA_CIEN[decena] + _HASTA_CIEN[final]} %"
+        return f"{m.group(1)} y {_HASTA_CIEN[final]} %"
+    return re.sub(r"(\d)%", r"\1 %", _EN_PORCENTAJE.sub(cambiar, str(texto or "")))
+
+
 def cifras(texto):
     """Las cifras de un texto, normalizadas: «$4.000» -> 4000, «1,5» -> 1.5, «61 %» -> 61.
     Sirve para comprobar que el resumen no trae números que la noticia no tiene."""

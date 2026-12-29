@@ -14,7 +14,7 @@ import urllib.robotparser
 from datetime import datetime, timedelta, timezone
 
 from . import config
-from .texto import parecido, sin_html, una_linea
+from .texto import normalizar, parecido, sin_html, una_linea
 
 PATRON_IA = re.compile(
     r"\b(AI|A\.I\.|IA|GenAI|LLMs?|GPT[-\s]?\d*\w*|ChatGPT|OpenAI|Anthropic|Claude|Gemini|Copilot|DeepSeek|Mistral|"
@@ -67,6 +67,12 @@ def _fecha(entrada):
     return None
 
 
+# Firmas que no son un autor: usuarios genéricos del sitio. En esos casos firma el medio.
+SIN_FIRMA = {"admin", "administrator", "administrador", "author", "autor", "contributor", "editor", "editors", "guest",
+             "guest author", "guest contributor", "news editor", "staff", "staff writer", "redaccion", "root", "team",
+             "unknown", "web editor", "webmaster", "wpadmin"}
+
+
 def _autores(entrada):
     nombres = []
     for autor in entrada.get("authors") or []:
@@ -81,7 +87,8 @@ def _autores(entrada):
         nombre = re.sub(r"\([^)]*\)", "", nombre)           # «Ana Pérez (ana@medio.com)»
         for parte in re.split(r",\s*|\s+and\s+|\s+y\s+|\s*&\s*", nombre):
             parte = parte.strip(" .")
-            if parte and "@" not in parte and len(parte) <= 60 and parte not in separados:
+            if (parte and "@" not in parte and len(parte) <= 60 and parte not in separados
+                    and normalizar(parte) not in SIN_FIRMA):
                 separados.append(parte)
     return separados[:6]
 
@@ -130,6 +137,11 @@ def _ya_publicada(entrada, publicadas):
     return any(parecido(entrada["titulo"], t) >= config.UMBRAL_PARECIDO for t in publicadas.get("titulos", []))
 
 
+def es_repetida(entrada, vistas):
+    return any(entrada["enlace"] == v["enlace"] or parecido(entrada["titulo"], v["titulo"]) >= config.UMBRAL_PARECIDO
+               for v in vistas)
+
+
 def candidatas(vp, ahora, publicadas, bajar=descargar, vistas=None):
     """(candidatas de la vicepresidencia, registro de fuentes). `vistas` evita que dos vicepresidencias lleven la misma
     noticia el mismo día."""
@@ -154,8 +166,7 @@ def candidatas(vp, ahora, publicadas, bajar=descargar, vistas=None):
             continue
         if _ya_publicada(e, publicadas):
             continue
-        if any(e["enlace"] == v["enlace"] or parecido(e["titulo"], v["titulo"]) >= config.UMBRAL_PARECIDO
-               for v in vistas + elegidas):
+        if es_repetida(e, vistas + elegidas):
             continue
         elegidas.append({**e, "reciente": e["fecha"] >= ahora - timedelta(hours=config.HORAS_RECIENTES)})
         if len(elegidas) >= config.CANDIDATAS_POR_VP:

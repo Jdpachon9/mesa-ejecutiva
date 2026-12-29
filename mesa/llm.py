@@ -1,5 +1,6 @@
 """La conexión con Gemini. La clave llega por la variable GEMINI_API_KEY (un secreto de GitHub), nunca en el código.
-Todas las respuestas se piden en JSON y el código las valida antes de usarlas."""
+Todas las respuestas se piden en JSON y el código las valida antes de usarlas. Si el modelo principal está saturado,
+espera e insiste, y se turna con uno suplente."""
 import json
 import re
 import time
@@ -39,7 +40,8 @@ class Gemini:
     def __init__(self, clave, modelo=config.MODELO):
         from google import genai
         self.cliente = genai.Client(api_key=clave)
-        self.modelo = modelo
+        self.modelo, self.suplente = modelo, config.MODELO_SUPLENTE
+        self.paciencia = config.ESPERA_TOTAL
         self.uso = {"consultas": 0, "tokens_entrada": 0, "tokens_salida": 0}
         self._ultima = 0.0
         self.razona = True
@@ -54,18 +56,25 @@ class Gemini:
         if espera > 0:
             time.sleep(espera)
         ultimo_error = None
-        for intento in range(config.INTENTOS):
+        ultimo = len(config.ESPERAS)
+        for intento in range(ultimo + 1):
+            modelo = self.suplente if intento % 2 and self.suplente else self.modelo     # se turnan si hay saturación
             try:
                 respuesta = self.cliente.models.generate_content(
-                    model=self.modelo, contents=contenido, config=types.GenerateContentConfig(**ajustes))
+                    model=modelo, contents=contenido, config=types.GenerateContentConfig(**ajustes))
             except Exception as error:
                 ultimo_error = error
+                if modelo != self.modelo and not _pasajero(error):      # el suplente no sirve para esta clave
+                    self.suplente = None
+                    continue
                 if "thinking" in str(error).lower() and self.razona:      # un modelo que no admite este ajuste
                     self.razona = ajustes.pop("thinking_config") and False
                     continue
-                if not _pasajero(error) or intento == config.INTENTOS - 1:
+                if not _pasajero(error) or intento == ultimo:
                     break
-                time.sleep(15 * (intento + 1))
+                espera = min(config.ESPERAS[intento], self.paciencia)
+                self.paciencia -= espera
+                time.sleep(espera)
                 continue
             finally:
                 self._ultima = time.time()

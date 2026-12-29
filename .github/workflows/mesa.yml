@@ -2,9 +2,10 @@ name: Informe diario
 
 on:
   schedule:
-    # GitHub suele iniciar estas tareas con horas de retraso. Por eso hay un intento cada hora durante la madrugada de
-    # Colombia (12:17 a 5:17 a. m.): el primero que corre prepara la edición y los demás comprueban que ya salió.
-    - cron: "17 5-10 * * *"
+    # GitHub inicia estas tareas con retrasos de 5 a 22 horas y omite algunas. Por eso hay un intento cada hora y la edición
+    # cierra la noche anterior: desde las 6 p. m. de Colombia, el primero que corre prepara la del día siguiente. Los demás
+    # comprueban que ya está y terminan en segundos. La página la muestra cuando empieza el día.
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       rehacer:
@@ -24,7 +25,7 @@ concurrency:
 jobs:
   informe:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: write   # guardar el informe y la lista de noticias publicadas
     outputs:
@@ -34,16 +35,9 @@ jobs:
         with:
           ref: ${{ github.ref_name }}   # lo último que hay en la rama, aunque la tarea haya esperado su turno
 
-      - name: Comprobar si la edición de hoy ya salió
+      - name: Decidir qué edición toca y si hace falta prepararla
         id: hoy
-        run: |
-          hoy=$(TZ=America/Bogota date +%F)
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -f "informes/$hoy.pdf" ]; then
-            echo "La edición del $hoy ya está publicada."
-            echo "trabajar=no" >> "$GITHUB_OUTPUT"
-          else
-            echo "trabajar=si" >> "$GITHUB_OUTPUT"
-          fi
+        run: python3 -m mesa.turno | tee -a "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5
         if: ${{ steps.hoy.outputs.trabajar == 'si' }}
@@ -68,7 +62,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MESA_MODELO: ${{ vars.MESA_MODELO }}
-          MESA_REHACER: ${{ inputs.rehacer }}
+          MESA_FECHA: ${{ steps.hoy.outputs.fecha }}
+          MESA_REHACER: ${{ inputs.rehacer || steps.hoy.outputs.rehacer }}
         run: python -m mesa.informe_diario
 
       - name: Rehacer la página con las ediciones guardadas
@@ -84,7 +79,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Sin cambios que guardar."
           else
-            git commit -m "Informe del $(TZ=America/Bogota date +%F)"
+            git commit -m "Informe del ${{ steps.hoy.outputs.fecha }}"
             git pull --rebase
             git push
           fi

@@ -77,8 +77,6 @@ def ajustar(fecha, secciones, apertura, ruta, dibujar, maximo=config.PAGINAS_MAX
 
 def _noticia_texto(x):
     claves = "".join(f"\n- {k}." for k in x.get("claves") or [])
-    if x.get("sin_resumen"):
-        return f"**{x['titular']}.** {con_cita(x['hecho'] or 'Resumen no disponible', x['cita'])}"
     return f"**{x['titular']}.** {con_cita(x['hecho'], x['cita'])} {x['implicacion']}" + (f"\n{claves}" if claves else "")
 
 

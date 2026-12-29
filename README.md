@@ -2,7 +2,7 @@
 
 # Mesa ejecutiva
 
-Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente de un área, revisan todas las madrugadas sus propias fuentes especializadas y preparan un informe ejecutivo sobre la IA aplicada a los negocios. Cuatro siguen un sector: financiero, industria, logística y mercadeo; los otros dos cubren tecnología y estrategia. El informe se publica todos los días como una edición numerada, con forma de periódico y hasta tres páginas, que se puede leer y descargar en línea.
+Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente de un área, revisan todos los días sus propias fuentes especializadas y preparan un informe ejecutivo sobre la IA aplicada a los negocios. Cuatro siguen un sector: financiero, industria, logística y mercadeo; los otros dos cubren tecnología y estrategia. El informe se publica todos los días como una edición numerada, con forma de periódico y hasta tres páginas, que se puede leer y descargar en línea.
 
 [Leer la edición de hoy](https://juandavidpachonmoya.com/mesa/)
 
@@ -52,7 +52,7 @@ Cada edición se guarda en [`informes/`](informes) en tres versiones: los datos 
 
 ## Puesta en marcha
 
-El flujo de GitHub Actions se programa cada hora entre las 12:17 y las 5:17 a. m., hora de Colombia, porque el servicio suele iniciar estas tareas con retraso. La primera ejecución prepara la edición y las siguientes terminan al comprobar que ya existe. También puede lanzarse manualmente desde la pestaña *Actions*. Solo necesita un secreto del repositorio, `GEMINI_API_KEY`, con la clave de la API de Gemini; la variable opcional `MESA_MODELO` permite cambiar de modelo.
+El flujo de GitHub Actions se programa cada hora, porque el servicio suele iniciar estas tareas con mucho retraso. La edición cierra la noche anterior, como en un periódico: desde las 6 p. m. de Colombia, la primera ejecución prepara la del día siguiente y las demás terminan al comprobar que ya existe. El sitio la muestra cuando empieza el día. También puede lanzarse manualmente desde la pestaña *Actions*. Solo necesita un secreto del repositorio, `GEMINI_API_KEY`, con la clave de la API de Gemini; la variable opcional `MESA_MODELO` permite cambiar de modelo.
 
 Cada ejecución hace entre 14 y 20 consultas al modelo.
 
