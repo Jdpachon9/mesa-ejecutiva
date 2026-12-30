@@ -46,7 +46,7 @@ def trabajo_del_area(modelo, vp, candidatas, robots, bajar):
     if not candidatas:
         return [], ""
     try:
-        elegidas = [noticias.leer_articulo(c, robots, bajar) for c in redaccion.seleccionar(modelo, vp, candidatas)]
+        elegidas = noticias.leer_escogidas(redaccion.seleccionar(modelo, vp, candidatas), vp["noticias"], robots, bajar)
         redactadas, problemas = redaccion.redactar(modelo, vp, elegidas)
     except ErrorDelModelo as error:
         return None, str(error)
@@ -54,13 +54,17 @@ def trabajo_del_area(modelo, vp, candidatas, robots, bajar):
 
 
 def abrir_edicion(modelo, secciones):
-    """El resumen ejecutivo del editor y, desarrollada, la noticia que abre la edición."""
+    """El resumen ejecutivo del editor y, desarrollada, la noticia que abre la edición: la primera que escogió el editor
+    entre las que se pudieron leer completas."""
     redactadas = [x for s in secciones for x in s["noticias"]]
     apertura = redaccion.editar(modelo, redactadas)
     if apertura["esencial"]:
-        abre = apertura["esencial"][0]["id"]
-        for s in secciones:
-            s["noticias"] = [redaccion.desarrollar(modelo, x) if x["id"] == abre else x for x in s["noticias"]]
+        largo = {x["id"]: noticias.palabras(x) for x in redactadas}
+        abre = next((f for f in apertura["esencial"] if largo[f["id"]] >= config.PALABRAS_PRINCIPAL), apertura["esencial"][0])
+        apertura["esencial"] = [abre] + [f for f in apertura["esencial"] if f is not abre]
+        if largo[abre["id"]] >= config.PALABRAS_COMPLETA:
+            for s in secciones:
+                s["noticias"] = [redaccion.desarrollar(modelo, x) if x["id"] == abre["id"] else x for x in s["noticias"]]
     return apertura
 
 

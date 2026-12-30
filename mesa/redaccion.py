@@ -32,7 +32,8 @@ significativa», «resulta clave», «lo que evidencia», «optimizar», «blind
 SISTEMA_SELECCION = """Eres la vicepresidencia de {nombre} de una mesa ejecutiva que publica un informe diario sobre \
 inteligencia artificial en los negocios. Tu campo: {enfoque}.
 
-Recibes noticias reales. Escoge hasta {n}, de mayor a menor importancia para quien dirige una empresa de tu campo:
+Recibes noticias reales. Escoge hasta {n}, de mayor a menor importancia para quien dirige una empresa de tu campo. \
+Se publican las primeras {publica}; las demás son la reserva, por si alguna no se puede leer completa:
 1. Primero los hechos con consecuencias: implementaciones con resultados, inversiones, acuerdos, regulación y estudios \
 con cifras.
 2. Luego lo que una empresa pueda aplicar o anticipar, en especial en América Latina.
@@ -47,6 +48,8 @@ SISTEMA_REDACCION = """Eres redactor de la sección «{nombre}» de un informe e
 artificial en los negocios. Su campo: {enfoque}.
 
 {estilo}
+
+Si el texto de una noticia viene cortado, cuenta solo lo que sí dice y no anuncies un dato que no aparece.
 
 Para cada noticia escribe:
 - "titular": máximo 12 palabras, con el actor y el hecho. Sin dos puntos ni punto final.
@@ -123,8 +126,9 @@ def seleccionar(modelo, vp, candidatas):
     """Las noticias que escogió la vicepresidencia, en su orden. Lanza ErrorDelModelo si el modelo no responde."""
     if not candidatas:
         return []
-    n = vp["noticias"]
-    sistema = SISTEMA_SELECCION.format(nombre=vp["nombre"], enfoque=vp["enfoque"], n=n, seguridad=SEGURIDAD)
+    n = vp["noticias"] + config.RESERVAS
+    sistema = SISTEMA_SELECCION.format(nombre=vp["nombre"], enfoque=vp["enfoque"], n=n, publica=vp["noticias"],
+                                       seguridad=SEGURIDAD)
     contenido = json.dumps([{"id": c["id"], "medio": c["medio"], "fecha": c["fecha"].date().isoformat(),
                              "reciente": c.get("reciente", True), "titulo": c["titulo"],
                              "ruta": urlsplit(c["enlace"]).path[:120],
@@ -139,8 +143,12 @@ def seleccionar(modelo, vp, candidatas):
     return elegidas[:n]
 
 
-def _cifra(valor, fuente):
-    """La cifra del día de una noticia, si tiene respaldo y cabe en su casilla."""
+MATIZ = r"\b((?:menos|más|cerca|alrededor) del?|casi(?: el)?|hasta(?: el)?|al menos(?: el)?)\s+"
+
+
+def _cifra(valor, fuente, hecho=""):
+    """La cifra del día de una noticia, si tiene respaldo y cabe en su casilla. Si la nota la matiza, como en «menos del
+    10 %», la cifra conserva el matiz."""
     if not isinstance(valor, dict):
         return None
     numero, que = una_linea(valor.get("valor", ""), 40), una_linea(valor.get("que", ""), 160).rstrip(". ")
@@ -149,7 +157,8 @@ def _cifra(valor, fuente):
     if not re.search(r"\d", numero) or len(numero) > 24 or not que or len(que) > 130 or cifras_sin_respaldo(
             f"{numero} {que}", fuente):
         return None
-    return {"valor": numero, "que": que}
+    matiz = re.search(MATIZ + re.escape(numero), hecho, re.I)
+    return {"valor": matiz.group(0) if matiz else numero, "que": que}
 
 
 def revisar(notas, elegidas):
@@ -178,7 +187,7 @@ def revisar(notas, elegidas):
             problemas.append(f"en {ident} hay cifras que no están en la noticia: {', '.join(map(str, faltan))}")
             continue
         aceptadas[ident] = {**por_id[ident], "titular": titular.rstrip(". "), "hecho": con_punto(hecho),
-                            "implicacion": con_punto(implicacion), "cifra": _cifra(s.get("cifra"), fuente)}
+                            "implicacion": con_punto(implicacion), "cifra": _cifra(s.get("cifra"), fuente, hecho)}
     return [aceptadas[c["id"]] for c in elegidas if c["id"] in aceptadas], problemas
 
 

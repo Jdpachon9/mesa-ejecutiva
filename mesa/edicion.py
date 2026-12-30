@@ -332,11 +332,14 @@ def _principal(area, x):
 
 
 def _cifra(c):
-    """El número en grande y su unidad, si la tiene, en un tamaño menor: «US$ 14.000» y «millones»."""
-    m = re.match(r"^(.*\d(?:\s?%)?)\s*(.*)$", c["valor"])
-    numero, unidad = m.groups() if m else (c["valor"], "")
+    """El número en grande; su matiz y su unidad, si los tiene, en un tamaño menor: «menos del», «US$ 14.000», «millones»."""
+    m = re.match(r"^((?:[a-záéíóúñ]+\s)*)(.*\d(?:\s?%)?)\s*(.*)$", c["valor"], re.I)
+    matiz, numero, unidad = m.groups() if m else ("", c["valor"], "")
+    if matiz.strip().isupper() or not matiz:        # «US$» no es un matiz
+        matiz, numero = "", matiz + numero
+    matiz = f"<span>{escape(matiz.strip().capitalize())}</span> " if matiz else ""
     unidad = f" <span>{escape(unidad)}</span>" if unidad else ""
-    return f'<li><b>{_texto(numero)}{unidad}</b><p>{_texto(documento.con_cita(c["que"], c["cita"]))}</p></li>'
+    return f'<li><b>{matiz}{_texto(numero)}{unidad}</b><p>{_texto(documento.con_cita(c["que"], c["cita"]))}</p></li>'
 
 
 def _con_claves(e):

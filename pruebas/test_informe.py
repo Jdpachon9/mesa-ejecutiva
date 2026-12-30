@@ -98,6 +98,24 @@ class Modelo:
                 "claves": ["Atiende 4.200 casos al mes.", "Funciona en tres bancos", "Requiere una persona que apruebe"]}
 
 
+class TestLectura(unittest.TestCase):
+    """Una noticia de la que solo se tiene el resumen cortado cede su lugar y no abre la edición."""
+    def test_las_completas_van_primero(self):
+        largos = {"a": 40, "b": 300, "c": 30, "d": 200}
+        leer = lambda ids, n: [x["id"] for x in noticias.leer_escogidas(
+            [{"id": i, "enlace": i, "texto": "palabra " * largos[i]} for i in ids], n, type("R", (), {"permite": lambda s, u: False})())]
+        self.assertEqual(leer("abcd", 2), ["b", "d"])
+        self.assertEqual(leer("abc", 2), ["a", "b"])
+        self.assertEqual(leer("ac", 2), ["a", "c"])
+
+    def test_no_abre_con_una_noticia_cortada(self):
+        x = lambda i, n: {"id": i, "vp": "Área", "titulo": "Título 30 %", "titular": "Titular", "medio": "Medio", "hecho": "Hecho 30 %.",
+                          "implicacion": "Nota.", "texto": "texto 30 % " * n, "cita": ""}
+        secciones = [{"noticias": [x(str(i), 20 if i == 2 else 120)]} for i in range(5)]
+        apertura = informe_diario.abrir_edicion(Modelo(), secciones)
+        self.assertEqual([f["id"] for f in apertura["esencial"]], ["3", "2", "4"])
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -211,6 +229,10 @@ class TestRedaccion(unittest.TestCase):
                                                [self.NOTICIA])[0][0]["cifra"]
         self.assertEqual(nota("20 %"), {"valor": "20 %", "que": "de ahorro en costos"})
         self.assertIsNone(nota("2027"))
+        matiz = lambda hecho: redaccion._cifra({"valor": "10 %", "que": "de los usuarios"}, "less than 10% of users", hecho)["valor"]
+        self.assertEqual((matiz("Afectó a menos del 10 % de los usuarios."), matiz("Afectó al 10 %.")), ("menos del 10 %", "10 %"))
+        self.assertIn("<b><span>Menos del</span> 10", edicion._cifra({"valor": "menos del 10 %", "que": "x", "cita": "(A, 2026)"}))
+        self.assertIn("<b>US$", edicion._cifra({"valor": "US$ 14.000 millones", "que": "x", "cita": "(A, 2026)"}))
         self.assertIsNone(nota("35 %"))
         self.assertIsNone(nota("una parte"))
 

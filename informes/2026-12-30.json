@@ -1,11 +1,11 @@
 {
  "fecha": "2026-12-30",
  "numero": 13,
- "lectura": "Automatizar tareas acelera la operación, pero traslada nuevos riesgos a la seguridad técnica. Conviene revisar los contratos tecnológicos antes de acelerar cambios operativos.",
+ "lectura": "La inteligencia artificial acorta los plazos, tanto los del trabajo como los de la seguridad. Una tarea que tomaba horas hoy toma minutos, y un riesgo previsto para dentro de varios años exige un plan desde ahora.",
  "esencial": [
   {
    "area": "Sector financiero",
-   "frase": "Las investigaciones de Anthropic y OpenAI aceleraron el reemplazo de encriptación bancaria, elevando la demanda por servicios de transición tecnológica.",
+   "frase": "Los bancos adelantan el cambio de su cifrado: Anthropic y OpenAI hallaron debilidades en parte del que protege internet.",
    "cita": "(PYMNTS, 2026a)"
   },
   {
@@ -31,9 +31,9 @@
    "cita": "(Lemkin, 2026)"
   },
   {
-   "valor": "10 %",
-   "que": "porcentaje de usuarios de Anthropic alcanzados por la prueba",
-   "cita": "(PYMNTS, 2026b)"
+   "valor": "US$ 25.000 millones",
+   "que": "costo para la banca mundial de un cambio de cifrado apresurado, según Boston Consulting Group",
+   "cita": "(PYMNTS, 2026a)"
   }
  ],
  "secciones": [
@@ -42,14 +42,14 @@
    "nota": "",
    "noticias": [
     {
-     "titular": "Anthropic y OpenAI acortan el plazo de encriptación para los bancos",
-     "hecho": "Los bancos consideraban que contaban con un plazo de varios años para reemplazar el cifrado encargado de proteger los pagos y los datos de sus clientes. No obstante, la inteligencia artificial acortó este periodo y provocó una urgencia que impulsa el mercado de servicios de transición postcuántica. Este escenario acelerado data de principios de diciembre. Las compañías Anthropic y OpenAI informaron el 5 de diciembre que sus investigadores hallaron resultados por separado mientras probaban modelos de inteligencia artificial que todavía no habían sido lanzados.",
+     "titular": "Los bancos adelantan el cambio de su cifrado tras un hallazgo con inteligencia artificial",
+     "hecho": "Los bancos aceleran el reemplazo del cifrado que protege los pagos y los datos de sus clientes. El 5 de diciembre, Anthropic y OpenAI informaron que sus investigadores, al probar modelos de inteligencia artificial sin lanzar, hallaron por separado debilidades matemáticas en parte del cifrado que protege internet. Ninguna vio una amenaza inmediata, y el cifrado poscuántico, diseñado para resistir a los computadores cuánticos, no tiene esas fallas. JPMorgan quiere usarlo en parte de su operación a más tardar el 1 de julio de 2027.",
      "cita": "(PYMNTS, 2026a)",
-     "implicacion": "Conviene auditar los cronogramas internos de ciberseguridad y evaluar contratos con proveedores de infraestructura tecnológica para anticipar la adopción de estándares criptográficos avanzados frente al avance acelerado de los modelos.",
+     "implicacion": "El primer paso es un inventario: en qué sistemas y proveedores se usa cifrado, y cuáles protegen datos que deben seguir en secreto por muchos años. Conviene empezar el cambio por ellos.",
      "claves": [
-      "El cifrado actual protege tanto los pagos como la información confidencial de los clientes bancarios",
-      "La nueva demanda se enfoca en servicios orientados a la transición hacia tecnologías postcuánticas",
-      "Las pruebas con modelos inéditos se realizaron de forma separada por ambas empresas tecnológicas"
+      "Según Boston Consulting Group, el cambio costaría a la banca mundial US$ 12.000 millones si es ordenado y US$ 25.000 millones si es apresurado",
+      "De 85 bancos europeos encuestados, solo el 8 % tiene en marcha un plan de migración",
+      "Fiserv, Mastercard e IBM ya ofrecen servicios para esta transición"
      ]
     },
     {
@@ -139,7 +139,7 @@
    "nota": "",
    "noticias": [
     {
-     "titular": "SaaStr escala sus ingresos un 60 % mediante automatización con agentes IA",
+     "titular": "SaaStr aumenta sus ingresos un 60 % con 21 agentes de inteligencia artificial",
      "hecho": "La empresa reemplazó tareas de su equipo administrativo por 21 agentes de inteligencia artificial. Esta estrategia redujo el tiempo de cierre fiscal de dos meses a un solo día y disminuyó las facturas vencidas del 56 % al 8 %. La productividad aumentó mientras los ingresos crecieron un 60 % anual.",
      "cita": "(Lemkin, 2026)",
      "implicacion": "Priorizar la automatización de procesos operativos como cobranzas genera retornos rápidos, pero requiere personal dedicado a supervisar la agenda y el desempeño de los agentes.",

@@ -204,6 +204,23 @@ class Robots:
         return self.sitios[base].can_fetch("mesa-ejecutiva", url)
 
 
+def palabras(entrada):
+    return len(entrada.get("texto", "").split())
+
+
+def leer_escogidas(escogidas, n, robots, bajar=descargar):
+    """Las primeras n que se pudieron leer completas, en el orden en que se escogieron. Si no alcanzan, se completa con
+    las que solo traen el resumen del medio."""
+    leidas = []
+    for e in escogidas:
+        leidas.append(leer_articulo(e, robots, bajar))
+        if sum(palabras(x) >= config.PALABRAS_COMPLETA for x in leidas) >= n:
+            break
+    completas = [x for x in leidas if palabras(x) >= config.PALABRAS_COMPLETA][:n]
+    cortas = [x for x in leidas if palabras(x) < config.PALABRAS_COMPLETA][:n - len(completas)]
+    return [x for x in leidas if x in completas or x in cortas]
+
+
 def leer_articulo(entrada, robots, bajar=descargar):
     """La noticia con el texto completo de su página, si se puede leer y dice más que el feed. Nunca falla: en el peor
     caso queda el texto del feed."""

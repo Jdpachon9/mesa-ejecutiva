@@ -20,6 +20,9 @@ UMBRAL_PARECIDO = 0.6         # titulares con esta similitud cuentan como la mis
 # Lectura
 MAX_CARACTERES_SELECCION = 600    # de cada candidata, para escoger
 MAX_CARACTERES_ARTICULO = 9000    # de cada noticia escogida, para redactar
+RESERVAS = 2                  # noticias de más que escoge cada sección, por si alguna no se puede leer completa
+PALABRAS_COMPLETA = 120       # con menos, solo se tiene el resumen del medio, que suele venir cortado
+PALABRAS_PRINCIPAL = 220      # lo que necesita la noticia que abre la edición
 TIEMPO_DE_DESCARGA = 20
 MAX_BYTES_PAGINA = 3_000_000
 AGENTE_WEB = "mesa-ejecutiva/3.0 (+https://github.com/Jdpachon9/mesa-ejecutiva)"
