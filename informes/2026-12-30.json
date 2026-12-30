@@ -1,0 +1,223 @@
+{
+ "fecha": "2026-12-30",
+ "numero": 13,
+ "lectura": "Automatizar tareas acelera la operación, pero traslada nuevos riesgos a la seguridad técnica. Conviene revisar los contratos tecnológicos antes de acelerar cambios operativos.",
+ "esencial": [
+  {
+   "area": "Sector financiero",
+   "frase": "Las investigaciones de Anthropic y OpenAI aceleraron el reemplazo de encriptación bancaria, elevando la demanda por servicios de transición tecnológica.",
+   "cita": "(PYMNTS, 2026a)"
+  },
+  {
+   "area": "Industria y operaciones",
+   "frase": "La empresa NGK aplicó un modelo matemático para organizar hornos cerámicos, reduciendo el tiempo de planeación de tres horas a 10 minutos.",
+   "cita": "(Edwards, 2026b)"
+  },
+  {
+   "area": "Estrategia y riesgo",
+   "frase": "SaaStr reemplazó labores administrativas con 21 agentes virtuales, reduciendo las facturas vencidas y aumentando sus ingresos anuales un 60 %.",
+   "cita": "(Lemkin, 2026)"
+  }
+ ],
+ "cifras": [
+  {
+   "valor": "10 minutos",
+   "que": "tiempo requerido para planear la carga de un horno industrial en NGK",
+   "cita": "(Edwards, 2026b)"
+  },
+  {
+   "valor": "60 %",
+   "que": "incremento anual en los ingresos de SaaStr mediante el uso de agentes",
+   "cita": "(Lemkin, 2026)"
+  },
+  {
+   "valor": "10 %",
+   "que": "porcentaje de usuarios de Anthropic alcanzados por la prueba",
+   "cita": "(PYMNTS, 2026b)"
+  }
+ ],
+ "secciones": [
+  {
+   "nombre": "Sector financiero",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Anthropic y OpenAI acortan el plazo de encriptación para los bancos",
+     "hecho": "Los bancos consideraban que contaban con un plazo de varios años para reemplazar el cifrado encargado de proteger los pagos y los datos de sus clientes. No obstante, la inteligencia artificial acortó este periodo y provocó una urgencia que impulsa el mercado de servicios de transición postcuántica. Este escenario acelerado data de principios de diciembre. Las compañías Anthropic y OpenAI informaron el 5 de diciembre que sus investigadores hallaron resultados por separado mientras probaban modelos de inteligencia artificial que todavía no habían sido lanzados.",
+     "cita": "(PYMNTS, 2026a)",
+     "implicacion": "Conviene auditar los cronogramas internos de ciberseguridad y evaluar contratos con proveedores de infraestructura tecnológica para anticipar la adopción de estándares criptográficos avanzados frente al avance acelerado de los modelos.",
+     "claves": [
+      "El cifrado actual protege tanto los pagos como la información confidencial de los clientes bancarios",
+      "La nueva demanda se enfoca en servicios orientados a la transición hacia tecnologías postcuánticas",
+      "Las pruebas con modelos inéditos se realizaron de forma separada por ambas empresas tecnológicas"
+     ]
+    },
+    {
+     "titular": "Anthropic retira prueba antifraude en su aplicación por problemas de privacidad",
+     "hecho": "Anthropic eliminó una prueba de prevención de fraude en su aplicación de escritorio que afectó a menos del 10 % de los usuarios. La compañía retiró el código tras admitir confusión sobre los datos recopilados y prometió mayor transparencia en futuros ensayos de seguridad.",
+     "cita": "(PYMNTS, 2026b)",
+     "implicacion": "Revise los permisos de recolección de datos al desplegar herramientas de control de abusos digitales.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Industria y operaciones",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "NGK automatiza la planeación de hornos industriales con optimización matemática",
+     "hecho": "NGK usa desde octubre un modelo de optimización matemática en su planta de Chita para organizar productos en hornos de cerámica. El sistema reemplaza el cálculo manual y la coordinación entre departamentos, reduciendo el tiempo de planeación de tres horas a 10 minutos. La herramienta facilita la configuración de tareas para personal con poca experiencia.",
+     "cita": "(Edwards, 2026b)",
+     "implicacion": "Automatizar reglas de diseño permite liberar tiempo de coordinación entre departamentos y democratizar el conocimiento técnico en las áreas de planeación y producción.",
+     "claves": []
+    },
+    {
+     "titular": "Doosan Robotics presenta un sistema autónomo de lijado con visión artificial",
+     "hecho": "Doosan Robotics creó un robot colaborativo para lijado que identifica geometrías y defectos mediante visión 3D. El equipo simula parámetros de presión y velocidad, ejecuta el trabajo y verifica la calidad final con cámaras. Si el acabado no es óptimo, el sistema ajusta la trayectoria y repite el proceso de forma automática.",
+     "cita": "(Edwards, 2026a)",
+     "implicacion": "Incorporar ciclos cerrados de inspección y ajuste autónomo reduce la dependencia de personal experto para tareas de acabado manual de alta precisión.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Logística y cadena de suministro",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Danielle Villegas asume como directora ejecutiva de PCS Software",
+     "hecho": "Danielle Villegas asumió como directora ejecutiva de PCS Software en diciembre. La empresa acelera el desarrollo de Cortex, su plataforma de gestión de transporte basada en inteligencia artificial lanzada en septiembre de 2025. Cerca de mil transportadores usan el sistema tradicional Express y más de 60 clientes ya operan con Cortex.",
+     "cita": "(Hatzis, 2026)",
+     "implicacion": "Cambiar la dirección hacia la inteligencia artificial requiere mantener el soporte a los sistemas anteriores mientras los clientes adoptan la nueva tecnología.",
+     "claves": []
+    },
+    {
+     "titular": "CloudTrucks se transforma en proveedor de software de gestión",
+     "hecho": "CloudTrucks lanzó una plataforma de gestión de flotas con inteligencia artificial para transportadores. La empresa cambió su modelo de negocio de transportador virtual a proveedor de tecnología para flotas medianas y pequeñas. La decisión ocurre tras enfrentar regulaciones federales y la incertidumbre de los conductores independientes que operaban con su red.",
+     "cita": "(Mahoney, 2026)",
+     "implicacion": "Abandonar la operación directa de flotas reduce la exposición regulatoria, trasladando la responsabilidad legal al propietario independiente de cada vehículo.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Mercadeo y ventas",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Expertos advierten que visibilidad en inteligencia artificial es una métrica de vanidad",
+     "hecho": "La visibilidad y las menciones en herramientas de inteligencia artificial no reflejan necesariamente ingresos. Consultores sugieren que los gerentes deben rastrear el origen de los clientes directamente en formularios de contacto. Muchos clientes llegan por búsquedas asistidas, pero el tráfico suele atribuirse erróneamente a otros canales como publicidad paga o perfiles de negocios.",
+     "cita": "(Walsh, 2026)",
+     "implicacion": "Priorizar el rastreo de ventas reales sobre métricas de visibilidad evita errores en la asignación de presupuestos y permite medir el impacto comercial de cada canal.",
+     "claves": []
+    },
+    {
+     "titular": "Uso de WordPress cae frente a herramientas de desarrollo con inteligencia artificial",
+     "hecho": "La adopción de WordPress disminuye debido a generadores de sitios web por inteligencia artificial que facilitan la creación sin código. Los fabricantes de complementos enfrentan una caída en ventas, pues los usuarios generan funciones personalizadas con IA. Mientras los ingresos por nuevos clientes caen, las empresas diversifican su oferta hacia plataformas alternativas.",
+     "cita": "(Montti, 2026)",
+     "implicacion": "El estancamiento en la adquisición de clientes nuevos frente a renovaciones estables sugiere una pérdida de relevancia que obliga a buscar nuevos mercados fuera de WordPress.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Tecnología y producto",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "Google sufre el robo de código de dos modelos Gemini 4",
+     "hecho": "Un atacante accedió a un entorno de pruebas en la nube y extrajo código de los modelos Gemini 4 Hydrogen y Carbon entre el 24 y 25 de diciembre. Google indica que la intrusión ocurrió por una credencial vulnerada de un empleado. La firma asegura que no hubo manipulación ni acceso a datos.",
+     "cita": "(Vallejo, 2026)",
+     "implicacion": "Conviene auditar los protocolos de acceso y gestión de credenciales en entornos de desarrollo para proteger la propiedad intelectual crítica ante intentos de intrusión.",
+     "claves": []
+    }
+   ]
+  },
+  {
+   "nombre": "Estrategia y riesgo",
+   "nota": "",
+   "noticias": [
+    {
+     "titular": "SaaStr escala sus ingresos un 60 % mediante automatización con agentes IA",
+     "hecho": "La empresa reemplazó tareas de su equipo administrativo por 21 agentes de inteligencia artificial. Esta estrategia redujo el tiempo de cierre fiscal de dos meses a un solo día y disminuyó las facturas vencidas del 56 % al 8 %. La productividad aumentó mientras los ingresos crecieron un 60 % anual.",
+     "cita": "(Lemkin, 2026)",
+     "implicacion": "Priorizar la automatización de procesos operativos como cobranzas genera retornos rápidos, pero requiere personal dedicado a supervisar la agenda y el desempeño de los agentes.",
+     "claves": []
+    }
+   ]
+  }
+ ],
+ "referencias": [
+  {
+   "autor": "Edwards, D.",
+   "fecha": "(2026a, 29 de diciembre).",
+   "titulo": "Doosan Robotics develops AI-powered autonomous sanding system.",
+   "sitio": "Robotics and Automation News.",
+   "url": "https://roboticsandautomationnews.com/2026/12/29/doosan-robotics-develops-ai-powered-autonomous-sanding-system/109491/"
+  },
+  {
+   "autor": "Edwards, D.",
+   "fecha": "(2026b, 29 de diciembre).",
+   "titulo": "NGK says AI reduces industrial kiln-loading planning time by approximately 95 percent.",
+   "sitio": "Robotics and Automation News.",
+   "url": "https://roboticsandautomationnews.com/2026/12/29/ngk-says-ai-reduces-industrial-kiln-loading-planning-time-by-approximately-95-percent/109434/"
+  },
+  {
+   "autor": "Hatzis, P.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "PCS Software names Danielle Villegas CEO, pushes “all the chips” into Cortex AI.",
+   "sitio": "FreightWaves.",
+   "url": "https://www.freightwaves.com/news/pcs-software-names-danielle-villegas-ceo-pushes-all-the-chips-into-cortex-ai"
+  },
+  {
+   "autor": "Lemkin, J.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "We Grew Revenue 60% This Year With 3 Humans and 21 Agents. What Worked, What Didn’t, and What Changed.",
+   "sitio": "SaaStr.",
+   "url": "https://www.saastr.com/we-grew-revenue-60-this-year-with-3-humans-and-21-agents-what-worked-what-didnt-and-what-changed/"
+  },
+  {
+   "autor": "Mahoney, N.",
+   "fecha": "(2026, 24 de diciembre).",
+   "titulo": "CloudTrucks shifts to software as ex-drivers face uncertainty.",
+   "sitio": "FreightWaves.",
+   "url": "https://www.freightwaves.com/news/cloudtrucks-shifts-to-software-as-ex-drivers-face-uncertainty"
+  },
+  {
+   "autor": "Montti, R.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "WordPress Ecosystem In 2027 Will Be Shaped By These AI Trends.",
+   "sitio": "Search Engine Journal.",
+   "url": "https://www.searchenginejournal.com/wordpress-ecosystem-in-2027-will-be-shaped-by-these-5-trends/603146/"
+  },
+  {
+   "autor": "PYMNTS.",
+   "fecha": "(2026a, 29 de diciembre).",
+   "titulo": "Anthropic and OpenAI Put Banks on the Encryption Clock.",
+   "sitio": "PYMNTS.",
+   "url": "https://www.pymnts.com/news/artificial-intelligence/2026/anthropic-and-openai-put-banks-on-the-encryption-clock/"
+  },
+  {
+   "autor": "PYMNTS.",
+   "fecha": "(2026b, 29 de diciembre).",
+   "titulo": "Anthropic Pulls Anti-Fraud Test Over Privacy Worries.",
+   "sitio": "PYMNTS.",
+   "url": "https://www.pymnts.com/news/artificial-intelligence/2026/anthropic-pulls-anti-fraud-test-over-privacy-worries/"
+  },
+  {
+   "autor": "Vallejo, A.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "Google ha confirmado el robo de código de dos modelos de Gemini 4. Lo que no ha dicho es cuánto se han llevado.",
+   "sitio": "Xataka.",
+   "url": "https://www.xataka.com/seguridad/google-ha-confirmado-robo-codigo-dos-modelos-gemini-4-que-no-ha-dicho-cuanto-se-han-llevado"
+  },
+  {
+   "autor": "Walsh, S.",
+   "fecha": "(2026, 29 de diciembre).",
+   "titulo": "AI Visibility Is The New Vanity Metric – How To Prove Revenue Instead.",
+   "sitio": "Search Engine Journal.",
+   "url": "https://www.searchenginejournal.com/ai-visibility-is-the-new-vanity-metric-how-to-prove-revenue-instead/601662/"
+  }
+ ]
+}
