@@ -54,6 +54,7 @@ def de_informe(informe):
             {"titular": x["titular"], "hecho": x["hecho"], "cita": x["cita"], "implicacion": x["implicacion"],
              "claves": x.get("claves") or []} for x in s["noticias"]]} for s in informe["secciones"]],
         "referencias": [{k: r[k] for k in ("autor", "fecha", "titulo", "sitio", "url")} for r in informe["referencias"]],
+        **({"montos": informe["montos"]} if informe.get("montos") else {}),
     }
 
 
@@ -77,6 +78,8 @@ def leer(ruta):
             e["secciones"].append({"nombre": linea[4:], "nota": "", "noticias": []})
         elif not linea:
             continue
+        elif linea.startswith("Los montos se convirtieron a pesos"):
+            e["montos"] = linea
         elif parte.startswith("Lo esencial") and linea.startswith("- "):
             frase, cita, _ = _separar(linea[2:])
             e["esencial"].append({"area": "", "frase": frase, "cita": cita})
@@ -277,7 +280,7 @@ PLANTILLA = """<!DOCTYPE html>
 {portada}
 </div>
 {cuerpo}
-<footer class="pie">Seis agentes de IA leen fuentes especializadas, eligen las noticias y las redactan; un programa verifica que cada cifra esté en la noticia original. La lectura del día y las implicaciones son análisis, no datos. Proyecto de Juan David Pachón Moya: <a href="{autor}" target="_blank" rel="noopener">juandavidpachonmoya.com</a></footer>
+<footer class="pie">Seis agentes de IA leen fuentes especializadas, eligen las noticias y las redactan; un programa verifica que cada cifra esté en la noticia original. La lectura del día y las implicaciones son análisis, no datos. {montos}Proyecto de Juan David Pachón Moya: <a href="{autor}" target="_blank" rel="noopener">juandavidpachonmoya.com</a></footer>
 </article>
 {archivo}</body>
 </html>
@@ -299,9 +302,10 @@ def _letras(origen):
 
 
 def _texto(texto):
-    """El texto listo para la página. Los nombres como «GPT-5.5», las cifras con su signo y el año de una cita no se
+    """El texto listo para la página. Los nombres como «GPT-5.5», los montos con su unidad y el año de una cita no se
     parten entre líneas."""
     t = re.sub(r"(US\$|[$€]) (?=\d)", "\\1\u00a0", str(texto or ""))
+    t = re.sub(r"(\$\u00a0?\d[\d.,]*) (?=m[ií]ll[oó]n|bill[oó]n|mil )", "\\1\u00a0", t)
     t = re.sub(r"(?<=\d) (?=%)", "\u00a0", t)
     t = re.sub(r"\b(\S{1,11}), (?=\d{4}[a-z]?\))", "\\1,\u00a0", t)
     return re.sub(r"\b[A-Za-z]\w*(?:-\w+)*-\d+(?:\.\d+)*\w*\b", r'<span class="j">\g<0></span>', escape(t))
@@ -399,7 +403,7 @@ def pagina(e, raiz=None, barra="", archivo="", cabeza="", escala=1, primera=1):
         letras=_letras(None if raiz is None else f"{raiz}fuentes/"), escala=f' style="--escala:{escala}"' if escala != 1 else "",
         estilos=ESTILOS.replace("@MARCA@", marca).replace("@FOLIO@", f"Mesa ejecutiva, {fecha_larga(fecha)}"),
         entera=" primera--entera" if _con_claves(e) else "", primera=f' style="--primera:{primera}"' if primera != 1 else "",
-        portada=primera_pagina(e), cuerpo=cuerpo(e), barra=barra, archivo=archivo, cabeza=cabeza)
+        portada=primera_pagina(e), cuerpo=cuerpo(e), montos=_texto(e["montos"]) + " " if e.get("montos") else "", barra=barra, archivo=archivo, cabeza=cabeza)
 
 
 def marca_de_agua():

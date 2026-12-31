@@ -31,8 +31,8 @@
    "cita": "(Lemkin, 2026)"
   },
   {
-   "valor": "US$ 25.000 millones",
-   "que": "costo para la banca mundial de un cambio de cifrado apresurado, según Boston Consulting Group",
+   "valor": "$85,5 billones",
+   "que": "costo para la banca mundial de un cambio de cifrado apresurado, según Boston Consulting Group (US$ 25.000 millones)",
    "cita": "(PYMNTS, 2026a)"
   }
  ],
@@ -47,7 +47,7 @@
      "cita": "(PYMNTS, 2026a)",
      "implicacion": "El primer paso es un inventario: en qué sistemas y proveedores se usa cifrado, y cuáles protegen datos que deben seguir en secreto por muchos años. Conviene empezar el cambio por ellos.",
      "claves": [
-      "Según Boston Consulting Group, el cambio costaría a la banca mundial US$ 12.000 millones si es ordenado y US$ 25.000 millones si es apresurado",
+      "Según Boston Consulting Group, el cambio costaría a la banca mundial $41 billones (US$ 12.000 millones) si es ordenado y $85,5 billones (US$ 25.000 millones) si es apresurado",
       "De 85 bancos europeos encuestados, solo el 8 % tiene en marcha un plan de migración",
       "Fiserv, Mastercard e IBM ya ofrecen servicios para esta transición"
      ]
@@ -219,5 +219,6 @@
    "sitio": "Search Engine Journal.",
    "url": "https://www.searchenginejournal.com/ai-visibility-is-the-new-vanity-metric-how-to-prove-revenue-instead/601662/"
   }
- ]
+ ],
+ "montos": "Los montos se convirtieron a pesos con la TRM del 30 de diciembre de 2026 ($3.419,64 por dólar)."
 }

@@ -43,7 +43,7 @@
    "noticias": [
     {
      "titular": "Amazon evalúa alianzas con Meta y OpenAI para agentes de compras",
-     "hecho": "La compañía Amazon discute posibles acuerdos con Meta y OpenAI para incorporar sus agentes de inteligencia artificial en el proceso de compras. Estos programas, denominados Muse y Dots, funcionan como asistentes digitales que facilitan la búsqueda de mercancías. La decisión protege los ingresos por publicidad de Amazon, los cuales superaron los US$ 70.000 millones en un periodo de doce meses. Este acercamiento representa un cambio para la empresa, que antes resistió la entrada de terceros y demandó a rivales por transacciones directas.",
+     "hecho": "La compañía Amazon discute posibles acuerdos con Meta y OpenAI para incorporar sus agentes de inteligencia artificial en el proceso de compras. Estos programas, denominados Muse y Dots, funcionan como asistentes digitales que facilitan la búsqueda de mercancías. La decisión protege los ingresos por publicidad de Amazon, los cuales superaron los $239 billones (US$ 70.000 millones) en un periodo de doce meses. Este acercamiento representa un cambio para la empresa, que antes resistió la entrada de terceros y demandó a rivales por transacciones directas.",
      "cita": "(PYMNTS, 2026)",
      "implicacion": "Evaluar la integración con asistentes externos para no perder clientes que inician su búsqueda fuera de los canales propios, equilibrando la protección de los ingresos publicitarios con la captación de nuevas audiencias.",
      "claves": [
@@ -67,7 +67,7 @@
     },
     {
      "titular": "Seis empresas de construcción recaudan capital para tecnologías digitales",
-     "hecho": "Seis empresas emergentes del sector de la construcción recaudaron un total de US$ 188 millones para finalizar el año. Los fondos se destinaron a tecnologías de inteligencia artificial, gestión de permisos y captura de realidad orientadas a simplificar la etapa previa a las obras.",
+     "hecho": "Seis empresas emergentes del sector de la construcción recaudaron un total de $643.000 millones (US$ 188 millones) para finalizar el año. Los fondos se destinaron a tecnologías de inteligencia artificial, gestión de permisos y captura de realidad orientadas a simplificar la etapa previa a las obras.",
      "cita": "(Thibault, 2026)",
      "implicacion": "La inversión en herramientas digitales para trámites y captura de datos acelera la fase previa de los proyectos, un cuello de botella frecuente en el sector.",
      "claves": []
@@ -190,5 +190,6 @@
    "sitio": "Search Engine Journal.",
    "url": "https://www.searchenginejournal.com/ai-visibility-without-sentiment-is-missing-the-critical-metric/600083/"
   }
- ]
+ ],
+ "montos": "Los montos se convirtieron a pesos con la TRM del 30 de diciembre de 2026 ($3.419,64 por dólar)."
 }

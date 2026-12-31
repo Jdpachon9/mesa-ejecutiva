@@ -14,7 +14,7 @@ Seis agentes de inteligencia artificial, cada uno con el rol de vicepresidente d
 2. Gemini evalúa esas candidatas desde la perspectiva del área y elige hasta dos.
 3. El programa abre el artículo completo de cada noticia elegida, si el sitio lo permite, y Gemini lo resume: titular, hecho, implicación para las empresas y la cifra más reveladora.
 4. Un editor escribe el resumen ejecutivo, elige la noticia que abre la edición y la desarrolla.
-5. El programa arma la edición, la ajusta a tres páginas y la publica junto con el archivo de las anteriores.
+5. El programa pasa los montos a pesos colombianos, arma la edición, la ajusta a tres páginas y la publica junto con el archivo de las anteriores.
 
 ## Vicepresidencias y fuentes
 
@@ -35,6 +35,7 @@ El modelo redacta, pero el código verifica antes de publicar:
 
 - Solo se aceptan noticias que estaban en la lista entregada al modelo. Los enlaces, autores y fechas provienen del feed, nunca del texto generado.
 - Toda cifra del informe debe aparecer en la noticia original, también las que se destacan en «Cifras del día». Si no aparece, se solicita una corrección; si el error persiste, la noticia queda por fuera.
+- La escala y la moneda de cada monto deben ser las de la noticia: el error más frecuente es leer *billion* (mil millones) como un billón. Solo entonces el programa lo convierte a pesos con la TRM que certifica la Superintendencia Financiera y, para otras monedas, con los tipos de referencia del Banco Central Europeo. El valor en dólares queda entre paréntesis y cada edición indica la tasa.
 - Si el modelo no responde, el informe se publica de todos modos con los titulares originales de cada área.
 - Una noticia publicada no se repite durante las tres semanas siguientes, aunque la cubran otros medios.
 

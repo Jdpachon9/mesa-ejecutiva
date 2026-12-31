@@ -4,13 +4,15 @@ Reglas que el código hace cumplir:
 - Solo se aceptan noticias de la lista que recibió el modelo (por su identificador).
 - Ninguna cifra puede faltar en el texto de la noticia. Si falta, se pide una corrección; si vuelve a fallar, esa
   noticia no entra.
+- La escala y la moneda de cada monto deben ser las de la noticia. El modelo lo escribe como viene; moneda.py lo pasa a
+  pesos al final. Lo que no se puede convertir se cuenta sin el monto.
 - Los enlaces, autores y fechas salen del feed, nunca del modelo.
 """
 import json
 import re
 from urllib.parse import urlsplit
 
-from . import config
+from . import config, moneda
 from .llm import ErrorDelModelo
 from .texto import cifras_sin_respaldo, con_punto, porcentajes_en_cifras, una_linea
 
@@ -22,7 +24,10 @@ ESTILO = """Escribes para gerentes en Colombia, con la sobriedad de un buen peri
 - Frases cortas, con sujeto y verbo concretos: quién hizo qué, desde cuándo y con qué resultado. Redacta con tus \
 palabras; no traduzcas frases completas.
 - Escribe con cifras los números mayores de nueve, al modo español: «$1.5 billion» es «US$ 1.500 millones», \
-«$20 million» es «US$ 20 millones» y «3.5%» es «3,5 %». Los porcentajes van siempre en cifras.
+«$20 million» es «US$ 20 millones», «$2 trillion» es «US$ 2 billones» y «3.5%» es «3,5 %». Los porcentajes van siempre \
+en cifras.
+- Escribe cada monto en cifras, con la moneda de la noticia y su escala: «US$ 1.500 millones», «20 millones de euros». \
+No lo conviertas: el programa lo pasa a pesos al final. Usa «$» solo para pesos colombianos.
 - Explica en pocas palabras las siglas y los términos que un gerente podría no conocer, y traduce los que tengan \
 equivalente.
 - No generalices: si pasó una vez o en una empresa, dilo así. No uses días relativos, como «ayer» o «el miércoles».
@@ -146,7 +151,7 @@ def seleccionar(modelo, vp, candidatas):
 MATIZ = r"\b((?:menos|más|cerca|alrededor) del?|casi(?: el)?|hasta(?: el)?|al menos(?: el)?)\s+"
 
 
-def _cifra(valor, fuente, hecho=""):
+def _cifra(valor, fuente, hecho="", idioma="en", tasas=None):
     """La cifra del día de una noticia, si tiene respaldo y cabe en su casilla. Si la nota la matiza, como en «menos del
     10 %», la cifra conserva el matiz."""
     if not isinstance(valor, dict):
@@ -155,14 +160,15 @@ def _cifra(valor, fuente, hecho=""):
     if re.fullmatch(r"(19|20)\d\d", numero):      # un año no es una cifra del día
         return None
     if not re.search(r"\d", numero) or len(numero) > 24 or not que or len(que) > 130 or cifras_sin_respaldo(
-            f"{numero} {que}", fuente):
+            f"{numero} {que}", fuente) or moneda.problemas(f"{numero}: {que}", fuente, idioma, tasas):
         return None
     matiz = re.search(MATIZ + re.escape(numero), hecho, re.I)
     return {"valor": matiz.group(0) if matiz else numero, "que": que}
 
 
-def revisar(notas, elegidas):
-    """(aceptadas, problemas). Una noticia se acepta solo si es una de las escogidas y sus cifras tienen respaldo."""
+def revisar(notas, elegidas, tasas=None):
+    """(aceptadas, problemas). Una noticia se acepta solo si es una de las escogidas, sus cifras tienen respaldo y sus
+    montos se pueden pasar a pesos."""
     por_id, aceptadas, problemas = {c["id"]: c for c in elegidas}, {}, []
     for s in notas if isinstance(notas, list) else []:
         if not isinstance(s, dict):
@@ -186,32 +192,37 @@ def revisar(notas, elegidas):
         if faltan:
             problemas.append(f"en {ident} hay cifras que no están en la noticia: {', '.join(map(str, faltan))}")
             continue
+        idioma = por_id[ident].get("idioma", "en")
+        de_moneda = moneda.problemas(f"{titular}. {hecho} {implicacion}", fuente, idioma, tasas)
+        if de_moneda:
+            problemas.append(f"en {ident}, " + "; ".join(dict.fromkeys(de_moneda)))
+            continue
         aceptadas[ident] = {**por_id[ident], "titular": titular.rstrip(". "), "hecho": con_punto(hecho),
-                            "implicacion": con_punto(implicacion), "cifra": _cifra(s.get("cifra"), fuente, hecho)}
+                            "implicacion": con_punto(implicacion), "cifra": _cifra(s.get("cifra"), fuente, hecho, idioma, tasas)}
     return [aceptadas[c["id"]] for c in elegidas if c["id"] in aceptadas], problemas
 
 
-def redactar(modelo, vp, elegidas):
+def redactar(modelo, vp, elegidas, tasas=None):
     """(noticias redactadas, problemas). Lanza ErrorDelModelo si el modelo no responde."""
     if not elegidas:
         return [], ""
     sistema = SISTEMA_REDACCION.format(nombre=vp["nombre"], enfoque=vp["enfoque"], estilo=ESTILO, seguridad=SEGURIDAD)
     contenido = json.dumps([{"id": c["id"], "medio": c["medio"], "fecha": c["fecha"].date().isoformat(),
                              "titulo": c["titulo"], "texto": c["texto"]} for c in elegidas], ensure_ascii=False)
-    notas, problemas = revisar(_dict(modelo.json(sistema, contenido, "medium")).get("noticias"), elegidas)
+    notas, problemas = revisar(_dict(modelo.json(sistema, contenido, "medium")).get("noticias"), elegidas, tasas)
     if len(notas) < len(elegidas):
         pendientes = [c for c in elegidas if c["id"] not in {x["id"] for x in notas}]
         correccion = (contenido + "\n\nTu respuesta anterior tuvo estos problemas: " + "; ".join(problemas or ["faltan noticias"])
                       + ". Escribe de nuevo solo estas noticias, con el mismo formato: "
                       + ", ".join(c["id"] for c in pendientes))
-        nuevas, problemas = revisar(_dict(modelo.json(sistema, correccion, "medium")).get("noticias"), pendientes)
+        nuevas, problemas = revisar(_dict(modelo.json(sistema, correccion, "medium")).get("noticias"), pendientes, tasas)
         notas = [x for c in elegidas for x in notas + nuevas if x["id"] == c["id"]]
     return notas, "; ".join(problemas)
 
 
 # ------------------------------------------------------------------ el editor
 
-def editar(modelo, noticias, n=config.FRASES_ESENCIALES):
+def editar(modelo, noticias, tasas=None, n=config.FRASES_ESENCIALES):
     """{"esencial": [...], "lectura": "..."}: lo que abre la edición. Si el modelo falla, queda vacío."""
     vacia = {"esencial": [], "lectura": ""}
     if not modelo or len(noticias) < 2:
@@ -230,7 +241,8 @@ def editar(modelo, noticias, n=config.FRASES_ESENCIALES):
         if ident not in por_id or ident in usados or not frase:
             continue
         x = por_id[ident]
-        if cifras_sin_respaldo(frase, f"{x['titulo']} {x['texto']} {x['hecho']}"):
+        fuente = f"{x['titulo']} {x['texto']}"
+        if cifras_sin_respaldo(frase, f"{fuente} {x['hecho']}") or moneda.problemas(frase, fuente, x.get("idioma", "en"), tasas):
             continue
         usados.add(ident)
         frases.append({"id": ident, "frase": con_punto(frase).rstrip(".")})
@@ -243,7 +255,7 @@ def editar(modelo, noticias, n=config.FRASES_ESENCIALES):
     return {"esencial": frases, "lectura": con_punto(lectura)}
 
 
-def desarrollar(modelo, noticia):
+def desarrollar(modelo, noticia, tasas=None):
     """La noticia principal, con más detalle y tres claves. Si algo no pasa la revisión, queda como estaba."""
     sistema = SISTEMA_PRINCIPAL.format(nombre=noticia["vp"], estilo=ESTILO, seguridad=SEGURIDAD)
     contenido = json.dumps({"titulo": noticia["titulo"], "medio": noticia["medio"], "texto": noticia["texto"],
@@ -256,10 +268,12 @@ def desarrollar(modelo, noticia):
             return noticia
         hecho, implicacion = _texto(r.get("hecho", ""), 1000), _texto(r.get("implicacion", ""), 420)
         claves = [_texto(k, 170).rstrip(". ") for k in r.get("claves") or [] if isinstance(k, str) and k.strip()][:3]
-        faltan = cifras_sin_respaldo(f"{hecho} {implicacion} {' '.join(claves)}", fuente)
-        if hecho and implicacion and not faltan and en_espanol(f"{hecho} {implicacion}"):
+        todo = f"{hecho} {implicacion} {'. '.join(claves)}"
+        faltan, de_moneda = cifras_sin_respaldo(todo, fuente), moneda.problemas(todo, fuente, noticia.get("idioma", "en"), tasas)
+        if hecho and implicacion and not faltan and not de_moneda and en_espanol(f"{hecho} {implicacion}"):
             return {**noticia, "hecho": con_punto(hecho), "implicacion": con_punto(implicacion), "claves": claves}
         contenido += (f"\n\nTu respuesta anterior usó cifras que no están en la noticia: "
                       f"{', '.join(map(str, faltan))}. Escríbela de nuevo sin ellas." if faltan else
+                      f"\n\nTu respuesta anterior tuvo un problema: {'; '.join(de_moneda)}. Escríbela de nuevo." if de_moneda else
                       "\n\nTu respuesta anterior estaba incompleta. Escríbela de nuevo, en español.")
     return noticia

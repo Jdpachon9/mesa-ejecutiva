@@ -1,6 +1,7 @@
 """El informe armado: citas y referencias en normas APA, las cifras del día y la copia en Markdown que queda en el
 repositorio. También guarda un PDF de formato sencillo, por si el navegador que imprime la edición no está disponible.
 """
+import re
 from xml.sax.saxutils import escape
 
 from . import apa, config
@@ -11,12 +12,15 @@ SIN_NOVEDADES = "Sin novedades verificables en sus fuentes."
 
 
 def con_cita(texto, cita):
-    """«Texto.» + «(Autor, 2026)» -> «Texto (Autor, 2026).»"""
+    """«Texto.» + «(Autor, 2026)» -> «Texto (Autor, 2026).» Si el texto termina en un monto en dólares entre paréntesis, la
+    cita va en ese mismo paréntesis, como piden las normas APA: «$5.130 millones (US$ 1,5 millones; Autor, 2026)»."""
     texto = (texto or "").strip()
     if not texto:
         return cita + "."
     final = texto[-1] if texto[-1] in ".!?…" else ""
     cuerpo = texto[:-1] if final else texto
+    if cita.startswith("(") and re.search(r"\(US\$[^()]*\)$", cuerpo):
+        return f"{cuerpo[:-1]}; {cita[1:]}{final or '.'}"
     return f"{cuerpo} {cita}{final or '.'}"
 
 
@@ -46,6 +50,7 @@ def armar(fecha, secciones, apertura):
         "fecha": fecha, "titulo": TITULO, "subtitulo": f"Mesa ejecutiva · {fecha_larga(fecha, con_dia=True)}",
         "lectura": apertura.get("lectura", ""), "esencial": esencial, "cifras": cifras_del_dia(incluidas, esencial),
         "secciones": secciones, "referencias": referencias,
+        "montos": apertura.get("montos", "") if any("$" in f"{x['hecho']}{x['implicacion']}" for x in incluidas) else "",
     }
 
 
@@ -105,6 +110,8 @@ def markdown(informe):
         for r in informe["referencias"]:
             sitio = f" {r['sitio']}" if r["sitio"] else ""
             lineas += [f"{r['autor']} {r['fecha']} *{r['titulo']}*{sitio} {r['url']}", ""]
+    if informe.get("montos"):
+        lineas += [informe["montos"], ""]
     return "\n".join(lineas).rstrip() + "\n"
 
 
@@ -160,6 +167,8 @@ def _flujo(informe):
             sitio, url = f" {_t(r['sitio'])}" if r["sitio"] else "", escape(r["url"])
             f.append(Paragraph(f"{_t(r['autor'])} {_t(r['fecha'])} <i>{_t(r['titulo'])}</i>{sitio} "
                                f'<a href="{url}" color="black">{url}</a>', e["referencia"]))
+    if informe.get("montos"):
+        f.append(Paragraph(_t(informe["montos"]), e["parrafo"]))
     return f
 
 

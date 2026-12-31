@@ -15,23 +15,23 @@
   },
   {
    "area": "Logística y cadena de suministro",
-   "frase": "Las compañías gastarán US$ 15.000 millones en software logístico autónomo, aunque pocos directivos miden el impacto financiero.",
+   "frase": "Las compañías gastarán $51,3 billones (US$ 15.000 millones) en software logístico autónomo, aunque pocos directivos miden el impacto financiero.",
    "cita": "(Bowman, 2026)"
   }
  ],
  "cifras": [
   {
-   "valor": "US$ 15.000 millones",
-   "que": "gasto previsto en software logístico con inteligencia artificial",
+   "valor": "$51,3 billones",
+   "que": "gasto previsto en software logístico con inteligencia artificial (US$ 15.000 millones)",
    "cita": "(Bowman, 2026)"
   },
   {
-   "valor": "US$ 1.000 millones",
-   "que": "inversión anual de Bank of America en ciberseguridad",
+   "valor": "$3,42 billones",
+   "que": "inversión anual de Bank of America en ciberseguridad (US$ 1.000 millones)",
    "cita": "(Insurance Journal, 2026)"
   },
   {
-   "valor": "878 millones de euros",
+   "valor": "$3,18 billones",
    "que": "plan de la Comunidad de Madrid para digitalizar su administración hasta 2028",
    "cita": "(Vallejo, 2026)"
   }
@@ -54,7 +54,7 @@
     },
     {
      "titular": "Bancos globales aumentan presupuestos de ciberseguridad ante amenazas de inteligencia artificial",
-     "hecho": "Las entidades financieras enfrentan mayores riesgos de ciberataques impulsados por inteligencia artificial que detecta vulnerabilidades. Instituciones como Bank of America destinan US$ 1.000 millones a ciberseguridad, mientras otras otorgan presupuestos ilimitados a sus responsables de seguridad. La industria posterga proyectos tecnológicos para priorizar la defensa y preparar sistemas contra ataques cuánticos.",
+     "hecho": "Las entidades financieras enfrentan mayores riesgos de ciberataques impulsados por inteligencia artificial que detecta vulnerabilidades. Instituciones como Bank of America destinan $3,42 billones (US$ 1.000 millones) a ciberseguridad, mientras otras otorgan presupuestos ilimitados a sus responsables de seguridad. La industria posterga proyectos tecnológicos para priorizar la defensa y preparar sistemas contra ataques cuánticos.",
      "cita": "(Insurance Journal, 2026)",
      "implicacion": "La seguridad debe integrarse desde el diseño de cada nueva inversión tecnológica, puesto que los costos de defensa superarán las ganancias operativas previstas.",
      "claves": []
@@ -94,7 +94,7 @@
     },
     {
      "titular": "El gasto en software logístico con inteligencia artificial subirá en 2027",
-     "hecho": "Las empresas gastarán cerca de US$ 15.000 millones en software de gestión de cadena de suministro con inteligencia artificial autónoma en 2027, según proyecciones de Gartner. El monto supera los US$ 2.000 millones registrados dos años antes. Pese al aumento, el 13 % de los ejecutivos percibe impactos financieros medibles.",
+     "hecho": "Las empresas gastarán cerca de $51,3 billones (US$ 15.000 millones) en software de gestión de cadena de suministro con inteligencia artificial autónoma en 2027, según proyecciones de Gartner. El monto supera los $6,84 billones (US$ 2.000 millones) registrados dos años antes. Pese al aumento, el 13 % de los ejecutivos percibe impactos financieros medibles.",
      "cita": "(Bowman, 2026)",
      "implicacion": "Justificar los presupuestos tecnológicos requiere medir el impacto financiero real antes de ampliar las compras de herramientas avanzadas.",
      "claves": []
@@ -126,8 +126,8 @@
    "nota": "",
    "noticias": [
     {
-     "titular": "Comunidad de Madrid destinará 878 millones de euros a digitalizar su administración",
-     "hecho": "La administración madrileña ejecutará un plan de digitalización hasta 2028 con 877,8 millones de euros. La iniciativa automatizará trámites públicos, personalizará la atención mediante una plataforma en línea e integrará inteligencia artificial en servicios sanitarios. Además, el proyecto asigna 70 millones de euros para fortalecer la ciberseguridad en hospitales, transportes y municipios.",
+     "titular": "Comunidad de Madrid destinará $3,18 billones a digitalizar su administración",
+     "hecho": "La administración madrileña ejecutará un plan de digitalización hasta 2028 con $3,18 billones. La iniciativa automatizará trámites públicos, personalizará la atención mediante una plataforma en línea e integrará inteligencia artificial en servicios sanitarios. Además, el proyecto asigna $254.000 millones para fortalecer la ciberseguridad en hospitales, transportes y municipios.",
      "cita": "(Vallejo, 2026)",
      "implicacion": "Integrar IA en servicios públicos reduce carga administrativa, pero requiere supervisión constante de riesgos ante el aumento de amenazas digitales detectadas en infraestructuras críticas.",
      "claves": []
@@ -219,5 +219,6 @@
    "sitio": "Xataka.",
    "url": "https://www.xataka.com/seguridad/madrid-tiene-plan-878-millones-euros-para-digitalizar-su-administracion-ia-papeleo-escudo-ciberataques"
   }
- ]
+ ],
+ "montos": "Los montos se convirtieron a pesos con la TRM del 30 de diciembre de 2026 ($3.419,64 por dólar)."
 }

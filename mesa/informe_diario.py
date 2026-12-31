@@ -3,8 +3,9 @@
 1. Cada vicepresidencia revisa sus fuentes y escoge hasta dos noticias de IA que no hayan salido antes.
 2. Lee el artículo completo de las escogidas y las redacta; el código comprueba identificadores y cifras.
 3. El editor escribe el resumen ejecutivo y desarrolla la noticia que abre la edición.
+4. Los montos pasan a pesos colombianos con las tasas oficiales del día.
    Si el modelo está saturado, las secciones que faltan se intentan de nuevo. Nada se publica sin redactar en español.
-4. Se arma la edición (máximo tres páginas), se guarda en informes/ y se actualiza la página.
+5. Se arma la edición (máximo tres páginas), se guarda en informes/ y se actualiza la página.
 
 Uso: python -m mesa.informe_diario
 Variables: GEMINI_API_KEY y, opcionales, MESA_MODELO, MESA_FECHA (el día de la edición) y MESA_REHACER=true.
@@ -16,7 +17,7 @@ import time
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import config, documento, edicion, noticias, redaccion, sitio
+from . import config, documento, edicion, moneda, noticias, redaccion, sitio
 from .fuentes import VICEPRESIDENCIAS
 from .llm import ErrorDelModelo, Gemini, costo_usd
 from .texto import fecha_larga
@@ -40,31 +41,31 @@ def guardar_estado(publicadas, incluidas, hoy, ruta=None):
     ruta.write_text(json.dumps({"publicadas": vigentes}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def trabajo_del_area(modelo, vp, candidatas, robots, bajar):
+def trabajo_del_area(modelo, vp, candidatas, robots, bajar, tasas=None):
     """(noticias, observación) de una vicepresidencia. Las noticias son None si no se pudieron redactar: el modelo no
     respondió o nada pasó la revisión."""
     if not candidatas:
         return [], ""
     try:
         elegidas = noticias.leer_escogidas(redaccion.seleccionar(modelo, vp, candidatas), vp["noticias"], robots, bajar)
-        redactadas, problemas = redaccion.redactar(modelo, vp, elegidas)
+        redactadas, problemas = redaccion.redactar(modelo, vp, elegidas, tasas)
     except ErrorDelModelo as error:
         return None, str(error)
     return (redactadas or None) if elegidas else [], problemas
 
 
-def abrir_edicion(modelo, secciones):
+def abrir_edicion(modelo, secciones, tasas=None):
     """El resumen ejecutivo del editor y, desarrollada, la noticia que abre la edición: la primera que escogió el editor
     entre las que se pudieron leer completas."""
     redactadas = [x for s in secciones for x in s["noticias"]]
-    apertura = redaccion.editar(modelo, redactadas)
+    apertura = redaccion.editar(modelo, redactadas, tasas)
     if apertura["esencial"]:
         largo = {x["id"]: noticias.palabras(x) for x in redactadas}
         abre = next((f for f in apertura["esencial"] if largo[f["id"]] >= config.PALABRAS_PRINCIPAL), apertura["esencial"][0])
         apertura["esencial"] = [abre] + [f for f in apertura["esencial"] if f is not abre]
         if largo[abre["id"]] >= config.PALABRAS_COMPLETA:
             for s in secciones:
-                s["noticias"] = [redaccion.desarrollar(modelo, x) if x["id"] == abre["id"] else x for x in s["noticias"]]
+                s["noticias"] = [redaccion.desarrollar(modelo, x, tasas) if x["id"] == abre["id"] else x for x in s["noticias"]]
     return apertura
 
 
@@ -94,11 +95,12 @@ def principal(entorno=None, bajar=noticias.descargar, modelo=None, ahora=None, e
         sitio.construir()
         return 0
 
+    tasas = moneda.tasas_del_dia(bajar, hoy)
     trabajo, vistas, registro = {}, [], []
     for vp in VICEPRESIDENCIAS:
         candidatas, fuentes = noticias.candidatas(vp, ahora, previas, bajar, vistas)
         registro += [{**f, "vp": vp["nombre"]} for f in fuentes]
-        elegidas, observacion = trabajo_del_area(modelo, vp, candidatas, robots, bajar)
+        elegidas, observacion = trabajo_del_area(modelo, vp, candidatas, robots, bajar, tasas)
         trabajo[vp["clave"]] = {"candidatas": candidatas, "noticias": elegidas, "observacion": observacion}
         vistas += elegidas or []
     for pausa in config.VUELTAS_EXTRA:      # la saturación suele durar minutos: se vuelve a las secciones que faltan
@@ -109,7 +111,7 @@ def principal(entorno=None, bajar=noticias.descargar, modelo=None, ahora=None, e
         for vp in faltan:
             t = trabajo[vp["clave"]]
             libres = [c for c in t["candidatas"] if not noticias.es_repetida(c, vistas)]
-            t["noticias"], t["observacion"] = trabajo_del_area(modelo, vp, libres, robots, bajar)
+            t["noticias"], t["observacion"] = trabajo_del_area(modelo, vp, libres, robots, bajar, tasas)
             vistas += t["noticias"] or []
 
     secciones, pendientes = [], []
@@ -130,9 +132,10 @@ def principal(entorno=None, bajar=noticias.descargar, modelo=None, ahora=None, e
         sitio.construir()
         return 0
 
-    apertura = abrir_edicion(modelo, secciones)
+    apertura = abrir_edicion(modelo, secciones, tasas)
     if not apertura["esencial"]:
         pendientes.append("Resumen ejecutivo")
+    secciones, apertura = moneda.edicion_en_pesos(secciones, apertura, tasas)
     informe, paginas = edicion.pdf_del_dia(hoy, secciones, apertura, ruta)
     incluidas = [x for s in informe["secciones"] for x in s["noticias"]]
     ruta.with_suffix(".md").write_text(documento.markdown(informe), encoding="utf-8")

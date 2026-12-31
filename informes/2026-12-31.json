@@ -10,7 +10,7 @@
   },
   {
    "area": "Sector financiero",
-   "frase": "La plataforma financiera Ramp gastó US$ 1,5 millones en una semana por el acceso sin restricciones de sus empleados a modelos inteligentes.",
+   "frase": "La plataforma financiera Ramp gastó $5.130 millones (US$ 1,5 millones) en una semana por el acceso sin restricciones de sus empleados a modelos inteligentes.",
    "cita": "(PYMNTS, 2026a)"
   },
   {
@@ -21,8 +21,8 @@
  ],
  "cifras": [
   {
-   "valor": "US$ 1,5 millones",
-   "que": "gasto semanal de Ramp por el uso irrestricto de inteligencia artificial",
+   "valor": "$5.130 millones",
+   "que": "gasto semanal de Ramp por el uso irrestricto de inteligencia artificial (US$ 1,5 millones)",
    "cita": "(PYMNTS, 2026a)"
   },
   {
@@ -31,8 +31,8 @@
    "cita": "(Spotfire, 2026)"
   },
   {
-   "valor": "US$ 900.000",
-   "que": "costo anual adicional por exceso de inventario en un segmento de menor margen",
+   "valor": "$3.080 millones",
+   "que": "costo anual adicional por exceso de inventario en un segmento de menor margen (US$ 900.000)",
    "cita": "(Frazer, 2026)"
   }
  ],
@@ -50,7 +50,7 @@
     },
     {
      "titular": "Fintech Ramp incurre en alto costo por uso desmedido de inteligencia artificial",
-     "hecho": "La plataforma Ramp registró un costo de US$ 1,5 millones en una sola semana al permitir que sus empleados accedieran sin restricciones a modelos de inteligencia artificial. El equipo financiero identificó este gasto mientras evaluaba el uso de herramientas internas para predecir costos y analizar transacciones corporativas de sus clientes.",
+     "hecho": "La plataforma Ramp registró un costo de $5.130 millones (US$ 1,5 millones) en una sola semana al permitir que sus empleados accedieran sin restricciones a modelos de inteligencia artificial. El equipo financiero identificó este gasto mientras evaluaba el uso de herramientas internas para predecir costos y analizar transacciones corporativas de sus clientes.",
      "cita": "(PYMNTS, 2026a)",
      "implicacion": "Los costos de procesamiento en modelos de inteligencia artificial escalan con rapidez si no se establecen límites claros para el acceso de los usuarios internos.",
      "claves": []
@@ -219,5 +219,6 @@
    "sitio": "The Verge.",
    "url": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi"
   }
- ]
+ ],
+ "montos": "Los montos se convirtieron a pesos con la TRM del 30 de diciembre de 2026 ($3.419,64 por dólar)."
 }

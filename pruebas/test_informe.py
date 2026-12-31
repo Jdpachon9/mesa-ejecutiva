@@ -10,7 +10,7 @@ from email.utils import format_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from mesa import apa, config, documento, edicion, informe_diario, noticias, redaccion, sitio, turno
+from mesa import apa, config, documento, edicion, informe_diario, moneda, noticias, redaccion, sitio, turno
 from mesa.fuentes import VICEPRESIDENCIAS
 from mesa.llm import ErrorDelModelo
 from mesa.texto import cifras_sin_respaldo, porcentajes_en_cifras, sin_rastreo
@@ -43,6 +43,14 @@ def feed(url, cantidad=4, horas=3, largo=1):
 <title>Medio {base}</title><link>https://medio-{base}.example.com</link>{''.join(items)}</channel></rss>""").encode()
 
 
+# Lo que responden los dos servicios de tasas de cambio, con el mismo formato
+TRM = b'[{"valor":"3419.64","unidad":"COP","vigenciadesde":"2026-12-18T00:00:00.000","vigenciahasta":"2026-12-18T00:00:00.000"}]'
+BCE = b"""<?xml version="1.0" encoding="UTF-8"?>
+<gesmes:Envelope xmlns:gesmes="http://www.gesmes.org/xml/2002-08-01" xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref">
+<Cube><Cube time='2026-12-17'><Cube currency='USD' rate='1.0597'/><Cube currency='JPY' rate='172.23'/><Cube currency='GBP' rate='0.83448'/>
+<Cube currency='AUD' rate='1.6370'/><Cube currency='INR' rate='99.2725'/></Cube></Cube></gesmes:Envelope>"""
+
+
 class Bajar:
     def __init__(self, caidas=(), largo=1):
         self.caidas, self.largo = set(caidas), largo
@@ -52,6 +60,8 @@ class Bajar:
             raise urllib.error.HTTPError(url, 404, "no hay", {}, None)
         if url in self.caidas:
             raise urllib.error.URLError("caída")
+        if url in (moneda.TRM, moneda.BCE):
+            return (TRM if url == moneda.TRM else BCE), "application/octet-stream"
         if "example.com/nota" in url:
             texto = ("La empresa anunció un agente de inteligencia artificial que reduce en 30 % el tiempo de atención "
                      "y costará $1.5 billion en inversión. Ya funciona en tres bancos y atiende 4.200 casos al mes. ")
@@ -237,6 +247,90 @@ class TestRedaccion(unittest.TestCase):
         self.assertIsNone(nota("una parte"))
 
 
+class TestMoneda(Base):
+    def setUp(self):
+        super().setUp()
+        self.tasas = moneda.tasas_del_dia(Bajar(), AHORA.date())
+
+    def convertir(self, texto, **k):
+        return moneda.convertir(texto, self.tasas, **k)
+
+    def test_tasas_oficiales_y_respaldo(self):
+        self.assertEqual((self.tasas["fecha"], self.tasas["pesos"]["USD"]), ("2026-12-18", 3419.64))
+        self.assertAlmostEqual(self.tasas["pesos"]["EUR"], 3419.64 * 1.0597, places=4)
+        self.assertAlmostEqual(self.tasas["pesos"]["GBP"], 3419.64 * 1.0597 / 0.83448, places=4)
+        caido = Bajar(caidas=[moneda.TRM])
+        self.assertEqual(moneda.tasas_del_dia(caido, AHORA.date() + timedelta(days=9)), self.tasas)     # las guardadas
+        self.assertIsNone(moneda.tasas_del_dia(caido, AHORA.date() + timedelta(days=40)))
+        rara = lambda url, tiempo=None: (TRM.replace(b"3419.64", b"3.41"), "") if url == moneda.TRM else Bajar()(url)
+        self.assertEqual(moneda.tasas_del_dia(rara, AHORA.date()), self.tasas)
+        self.assertIn("la TRM del 18 de diciembre de 2026 ($3.419,64 por dólar)", moneda.nota(self.tasas))
+
+    def test_dolares_en_pesos_con_el_valor_original(self):
+        for texto, esperado in {
+            "Gastó US$ 1,5 millones en una semana.": "Gastó $5.130 millones (US$ 1,5 millones) en una semana.",
+            "Recauda más de 2.000 millones de dólares.": "Recauda más de $6,84 billones (US$ 2.000 millones).",
+            "Cuesta US$ 20 al mes.": "Cuesta $68.400 (US$ 20) al mes.",
+            "Entre US$ 10 y US$ 20 millones.": "Entre $34.200 millones y $68.400 millones (US$ 10 y US$ 20 millones).",
+            "Entre US$ 1.500 y US$ 2.000 millones.": "Entre $5,13 billones y $6,84 billones (US$ 1.500 y US$ 2.000 millones).",
+            "De US$ 900.000 a US$ 1,5 millones.": "De $3.080 millones (US$ 900.000) a $5.130 millones (US$ 1,5 millones).",
+            "Cobra US$ 5 y 3 millones de personas lo usan.": "Cobra $17.100 (US$ 5) y 3 millones de personas lo usan.",
+            "Un plan básico (US$ 20 al mes).": "Un plan básico ($68.400 al mes).",
+        }.items():
+            self.assertEqual(self.convertir(texto), esperado)
+        self.assertEqual(self.convertir("Capta US$ 1,5 millones", breve=True), "Capta $5.130 millones")
+
+    def test_ninguna_otra_moneda_queda_a_la_vista(self):
+        for texto, esperado in {
+            "Un plan de 877,8 millones de euros.": "Un plan de $3,18 billones.", "Multa de €10 millones.": "Multa de $36.200 millones.",
+            "De 5 a 20 millones de euros.": "De $18.100 millones a $72.500 millones.", "Pagó £ 2 millones.": "Pagó $8.690 millones.",
+            "Cuesta 500.000 yenes.": "Cuesta $10,5 millones.", "Invertirá A$ 20 millones.": "Invertirá $44.300 millones."}.items():
+            self.assertEqual(self.convertir(texto), esperado)
+
+    def test_lo_que_no_es_un_monto_no_cambia(self):
+        for texto in ("Un modelo de 14.000 millones de parámetros.", "El euro digital llega en 2029.", "Invirtió $10.000 millones.",
+                      "Invirtió US$ 2,9 millones ($10.000 millones).", "Invirtió $10.000 millones (US$ 2,9 millones).", "Pagó US$ 1.5 billion.",
+                      "Cerró acuerdos de US$ 50K.", "GPT-5 cuesta 20 % menos."):
+            self.assertEqual(self.convertir(texto), texto)
+        self.assertEqual(moneda.convertir("Cuesta US$ 20.", None), "Cuesta US$ 20.")
+
+    def test_detecta_errores_de_escala_y_de_moneda(self):
+        problemas = lambda texto, fuente, idioma="en", tasas=self.tasas: " ".join(moneda.problemas(texto, fuente, idioma, tasas))
+        for texto, fuente in (("Recaudó US$ 1.500 millones.", "raised $1.5 billion"), ("Recaudó US$ 1,5 billones.", "raised $1.5 trillion"),
+                              ("Entre US$ 10 y US$ 20 millones.", "between $10 and $20 million"), ("Vale US$ 500 millones.", "worth half a billion dollars"),
+                              ("Pagó US$ 5 millones.", "paid $5M"), ("Pagó 5.000 millones de rupias.", "paid Rs 500 crore"),
+                              ("El euro digital llega.", "the digital euro"), ("Multa de 10 millones de euros.", "a €10m fine")):
+            self.assertEqual(problemas(texto, fuente), "", texto)
+        self.assertIn("escala", problemas("Recaudó US$ 1,5 billones.", "raised $1.5 billion"))
+        self.assertIn("la moneda", problemas("Multa de US$ 10 millones.", "a €10m fine"))
+        self.assertIn("la moneda", problemas("Invertirá US$ 20 millones.", "will invest A$20 million"))
+        self.assertIn("«US$»", problemas("Gastó $20 millones.", "spent $20 million"))
+        self.assertEqual(problemas("Gastó $20.000 millones.", "gastó $20.000 millones", "es"), "")
+        self.assertIn("no se puede convertir", problemas("Multa de 5 millones de soles.", "5 millones de soles", "es"))
+        self.assertIn("no se puede convertir", problemas("Costará cientos de millones de euros.", "cientos de millones de euros", "es"))
+        self.assertIn("no se puede convertir", problemas("Multa de 10 millones de euros.", "a €10m fine", tasas=None))
+        self.assertEqual(problemas("Pagó US$ 5 millones.", "paid $5M", tasas=None), "")
+
+    def test_una_nota_con_un_monto_imposible_se_corrige_o_no_entra(self):
+        noticia = {"id": "a1", "titulo": "Bank fined", "texto": "The bank was fined $1.5 billion on Monday.", "idioma": "en"}
+        nota = {**TestRedaccion.NOTA, "hecho": "El banco recibió una multa de US$ 1,5 billones por fallas en sus controles."}
+        aceptadas, problemas = redaccion.revisar([nota], [noticia], self.tasas)
+        self.assertEqual(aceptadas, [])
+        self.assertIn("«billion» son mil millones", problemas[0])
+        bien = {**nota, "hecho": nota["hecho"].replace("1,5 billones", "1.500 millones")}
+        self.assertEqual(len(redaccion.revisar([bien], [noticia], self.tasas)[0]), 1)
+
+    def test_la_nota_completa_queda_en_pesos(self):
+        x = moneda.nota_en_pesos({"titular": "Ramp gasta US$ 1,5 millones", "hecho": "Ramp gastó US$ 1,5 millones.", "claves": ["Fueron US$ 1,5 millones"],
+                                  "implicacion": "Los US$ 1,5 millones son una alerta.", "titulo": "Ramp spent $1.5 million",
+                                  "cifra": {"valor": "US$ 1,5 millones", "que": "gasto semanal de Ramp"}}, self.tasas)
+        self.assertEqual((x["titular"], x["hecho"]), ("Ramp gasta $5.130 millones", "Ramp gastó $5.130 millones (US$ 1,5 millones)."))
+        self.assertEqual((x["implicacion"], x["claves"]), ("Los $5.130 millones son una alerta.", ["Fueron $5.130 millones"]))
+        self.assertEqual(x["cifra"], {"valor": "$5.130 millones", "que": "gasto semanal de Ramp (US$ 1,5 millones)"})
+        self.assertEqual(x["titulo"], "Ramp spent $1.5 million")
+        self.assertEqual(documento.con_cita(x["hecho"], "(PYMNTS, 2026)"), "Ramp gastó $5.130 millones (US$ 1,5 millones; PYMNTS, 2026).")
+
+
 class TestInforme(Base):
     def correr(self, **kw):
         return informe_diario.principal(entorno=kw.pop("entorno", {}), bajar=kw.pop("bajar", Bajar()), modelo=kw.pop(
@@ -285,12 +379,21 @@ class TestInforme(Base):
         for parte in ("## Resumen ejecutivo", "## Cifras del día", "## Referencias", "(Pérez y van Romburgh, 2026"):
             self.assertIn(parte, texto)
         self.assertEqual(sum(len(s["noticias"]) for s in self.leer()["secciones"]), sum(vp["noticias"] for vp in VICEPRESIDENCIAS))
+        # Los montos quedan en pesos y la edición dice con qué tasa
+        self.assertIn("$5,13 billones (US$ 1,5 mil millones)", texto)
+        self.assertIn("la TRM del 18 de diciembre de 2026", self.leer()["montos"])
+        self.assertIn(self.leer()["montos"][:40], edicion.pagina(self.leer()))
         # No redacta dos veces el mismo día, salvo que se pida
         segundo = Modelo()
         self.assertEqual(self.correr(modelo=segundo), 0)
         self.assertEqual(segundo.pasos, [])
         self.assertEqual(self.correr(modelo=segundo, entorno={"MESA_REHACER": "true"}), 0)
         self.assertGreater(len(segundo.pasos), 0)
+
+    def test_sin_tasas_de_cambio_tambien_hay_edicion(self):
+        self.assertEqual(self.correr(bajar=Bajar(caidas=[moneda.TRM, moneda.BCE])), 0)
+        self.assertIn("US$ 1,5 mil millones", (config.CARPETA_INFORMES / "2026-12-18.md").read_text(encoding="utf-8"))
+        self.assertNotIn("montos", self.leer())
 
     def test_tres_paginas_como_maximo(self):
         self.correr(modelo=Modelo(largo=9))
