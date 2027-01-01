@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-31",
+ "fecha": "2027-01-01",
  "paginas": 3,
  "noticias": 10,
  "fuentes": [
@@ -425,6 +425,6 @@
   }
  ],
  "pendientes": [],
- "consultas_al_modelo": 14,
- "costo_usd": 0.04665
+ "consultas_al_modelo": 16,
+ "costo_usd": 0.08791
 }
