@@ -6,3 +6,14 @@ sitio/
 .env
 *.key
 credenciales*.json
+
+# Claves y credenciales: nunca se suben
+.env.*
+!.env.example
+*.pem
+*.p12
+secrets.toml
+credentials*.json
+client_secret*.json
+service-account*.json
+cuenta*.json
