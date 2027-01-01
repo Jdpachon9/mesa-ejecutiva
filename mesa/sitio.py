@@ -12,6 +12,12 @@ from html import escape
 from . import config, edicion
 from .texto import fecha_larga
 
+# Lo que el navegador acepta en cada edición: estilos, letras e imágenes del proyecto, y ningún programa. La dirección va
+# escrita porque juandavidpachonmoya.com/mesa muestra las ediciones en un marco, y allí «'self'» es el otro sitio.
+SITIO = "https://jdpachon9.github.io"
+POLITICA = (f"default-src 'none'; style-src 'unsafe-inline'; img-src 'self' {SITIO}; font-src 'self' {SITIO}; "
+            f"base-uri 'self' {SITIO}; form-action 'none'")
+
 
 def _barra(e, raiz):
     return (f'<nav class="barra"><a href="{edicion.AUTOR}">← juandavidpachonmoya.com</a>'
@@ -26,7 +32,9 @@ def _archivo(ediciones, actual, raiz):
 
 
 def _pagina(e, ediciones, raiz):
-    cabeza = (f'<link rel="icon" href="{raiz}mesa.svg" type="image/svg+xml">\n'
+    cabeza = (f'<meta http-equiv="Content-Security-Policy" content="{POLITICA}">\n'
+              '<meta name="referrer" content="strict-origin-when-cross-origin">\n'
+              f'<link rel="icon" href="{raiz}mesa.svg" type="image/svg+xml">\n'
               f'<link rel="canonical" href="{edicion.PAGINA}">\n'
               f'<meta property="og:title" content="Mesa ejecutiva, {fecha_larga(date.fromisoformat(e["fecha"]))}">\n'
               f'<meta property="og:image" content="https://jdpachon9.github.io/mesa-ejecutiva/compartir.jpg">\n')
