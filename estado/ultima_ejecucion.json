@@ -1,7 +1,7 @@
 {
- "fecha": "2027-01-01",
+ "fecha": "2027-01-02",
  "paginas": 3,
- "noticias": 10,
+ "noticias": 8,
  "fuentes": [
   {
    "medio": "Banking Dive",
@@ -425,6 +425,6 @@
   }
  ],
  "pendientes": [],
- "consultas_al_modelo": 16,
- "costo_usd": 0.08791
+ "consultas_al_modelo": 13,
+ "costo_usd": 0.05635
 }
